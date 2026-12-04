@@ -23,3 +23,5 @@ Use the setup in [README.md](README.md) to generate private development credenti
 The GitHub repository is `kalashagnihotri/aashradevango`. Its Vercel project is `aashradevango` and builds on Node 24 with `npm run build`. The public hostname is `aashradevango.vercel.app`.
 
 The standalone homepage and bundled assets can serve as a review deployment while the CMS database is provisioned. The full application requires a separate PostgreSQL database, `PAYLOAD_SECRET` and the deployed `APP_ORIGIN`. Use the existing migrations before publishing the initial CMS release. Production uploads require a durable storage adapter. The embedded database and sample staff accounts are for local development.
+
+The hosted build uses the isolated Neon PostgreSQL database and its private S3-compatible media bucket in Singapore. On the first deployment, the Vercel build runs the versioned migrations and publishes the bundled content when `AASHRAYALAYA_INITIALIZE_CMS=1` and the temporary administrator variables are present. Subsequent builds use the existing release and administrator. Operational intake and giving use their existing authorization gates.

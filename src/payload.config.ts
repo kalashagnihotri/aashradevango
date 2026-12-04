@@ -14,6 +14,7 @@ const databaseURL = process.env.DATABASE_URL
 if (!secret || secret.length < 32 || !databaseURL) throw new Error('Provide DATABASE_URL and a PAYLOAD_SECRET with at least 32 characters.')
 const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin
 const bucket = process.env.S3_BUCKET
+const storageEndpoint = process.env.S3_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3
 export default buildConfig({
   secret, sharp, serverURL:origin, csrf:[origin], cors:[origin], telemetry:false,
   graphQL:{ disable:true }, upload:{limits:{fileSize:8 * 1024 * 1024},abortOnLimit:true},
@@ -27,12 +28,12 @@ export default buildConfig({
   typescript:{outputFile:path.resolve('src/payload-types.ts'),autoGenerate:false},
   collections:[Users,Pages,Media,Releases,Audit,...workflowCollections,...financeCollections],
   globals:[Website,...workflowGlobals], endpoints:[releaseEndpoint],
-  plugins:bucket ? [s3Storage({
-    bucket,collections:{media:true},clientUploads:false,
-    config:{region:process.env.S3_REGION || 'us-east-1',endpoint:process.env.S3_ENDPOINT,
-      forcePathStyle:!!process.env.S3_ENDPOINT,
+  plugins:[s3Storage({
+    enabled: Boolean(bucket), alwaysInsertFields:true, bucket:bucket || '', collections:{media:true}, clientUploads:false,
+    config:{region:process.env.S3_REGION || process.env.AWS_REGION || 'us-east-1',endpoint:storageEndpoint,
+      forcePathStyle:!!storageEndpoint,
       credentials:process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY ? {
         accessKeyId:process.env.S3_ACCESS_KEY_ID,secretAccessKey:process.env.S3_SECRET_ACCESS_KEY,
       } : undefined},
-  })] : [],
+  })],
 })

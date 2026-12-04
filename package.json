@@ -22,7 +22,7 @@
     "cinematic:sync": "node cinematic-homepage/scripts/sync-legacy.mjs",
     "cinematic:test": "node --test cinematic-homepage/tests/*.test.mjs",
     "predev": "npm run cinematic:sync",
-    "prebuild": "npm run cinematic:sync",
+    "prebuild": "npm run cinematic:sync && node scripts/prepare-hosted-build.mjs",
     "qa:cinematic": "node --env-file=.env scripts/qa-cinematic.mjs"
   },
   "dependencies": {
