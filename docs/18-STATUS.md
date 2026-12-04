@@ -42,3 +42,9 @@ Copied the supplied atlas and installed the official `gsap-plugins` skill locall
 The public root now serves the approved Cinematic V2 homepage with local photographs, native-scroll handoffs and a static reading layout. The original Payload release store, staff workspace, intake, migrations and synthetic giving were exercised against a separate loopback database. The root reads published motion settings and available information pages. The eight chapters and photo crops remain editable in source. The experimental Shelter uses a still photograph.
 
 The production build, type checks, lint, 23 automated tests and Chromium checks passed. See [Cinematic verification](../cinematic-homepage/docs/QA.md) and [integration notes](../CINEMATIC-MIGRATION.md).
+
+## Configurable homepage photo cards
+
+The Website settings now control the count and ordered content of the homepage cards. The collage and reel adapt to the published list. Visible cards and the final postcard open a photo dialog during scrolling and in the static layout. The staff dashboard links to a private preview.
+
+The application build, type checks and lint passed, along with 18 PostgreSQL tests and six Cinematic tests. Chromium verified the default homepage at five viewport sizes and the 0, 1, 5 and 8 card layouts at desktop and mobile widths. The CMS checks verified private preview, publication and rollback to pre-gallery releases.

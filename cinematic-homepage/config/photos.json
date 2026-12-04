@@ -8,7 +8,9 @@
     "local": "assets/hills.webp",
     "credit": "Landscape — Swapnil RK",
     "creditUrl": "https://www.pexels.com/photo/scenic-valley-in-himachal-pradesh-with-lush-mountains-40719365/",
-    "illustrative": true
+    "illustrative": true,
+    "alt": "Clouds over a green valley in Himachal Pradesh",
+    "description": "A valley in the Himalayan foothills, the landscape that frames our vision for a home in Himachal Pradesh."
   },
   {
     "key": "portrait",
@@ -19,7 +21,9 @@
     "local": "assets/portrait.webp",
     "credit": "Portrait — Dev Raj",
     "creditUrl": "https://www.pexels.com/photo/elderly-woman-in-traditional-clothing-11461815/",
-    "illustrative": true
+    "illustrative": true,
+    "alt": "An older woman stands beside a timber doorway",
+    "description": "A familiar face at the doorway captures the welcome we hope to offer at Aashrayalaya."
   },
   {
     "key": "hands",
@@ -30,7 +34,9 @@
     "local": "assets/hands.webp",
     "credit": "Hands — Jsme MILA",
     "creditUrl": "https://www.pexels.com/photo/elderly-care-at-home-compassionate-support-29372724/",
-    "illustrative": true
+    "illustrative": true,
+    "alt": "One person rests a hand on another’s shoulder",
+    "description": "A steadying hand is a small gesture of care. The photograph reflects the everyday support we want to make possible for elders."
   },
   {
     "key": "room",
@@ -41,7 +47,9 @@
     "local": "assets/room.webp",
     "credit": "Interior — Bruna Foscile",
     "creditUrl": "https://www.pexels.com/photo/cozy-interior-with-warm-natural-lighting-29707939/",
-    "illustrative": true
+    "illustrative": true,
+    "alt": "A quiet room with warm light coming through a window",
+    "description": "A quiet room with a chair by the window illustrates the comfort and space to rest that we envision for our residents."
   },
   {
     "key": "village",
@@ -52,6 +60,8 @@
     "local": "assets/village.webp",
     "credit": "Village — Swapnil RK",
     "creditUrl": "https://www.pexels.com/photo/scenic-village-in-himachal-pradesh-hills-40719364/",
-    "illustrative": true
+    "illustrative": true,
+    "alt": "A village below a wooded Himachali hillside",
+    "description": "A hillside village evokes the sense of community and connection to place that guides the foundation’s work in Himachal Pradesh."
   }
 ]

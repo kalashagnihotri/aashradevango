@@ -23,7 +23,7 @@ export default async function Dashboard({payload,user,navGroups=[]}: ServerCompo
     <header className="staff-heading"><div><p>Aashrayalaya Seva Foundation</p><h1>Staff workspace</h1></div><a href="/">View website</a></header>
     {(content || finance) && <section aria-label="Site and finance shortcuts" className="staff-workspace">
     {content && <><h2>Website publication</h2><p>{head ? 'Active release ' + head.revision + '.' : 'The website has no active release.'}
-      {hasRole(user,'admin','publisher','editor') && <> <a href="/?preview=1">Preview saved changes</a></>}</p></>}
+      {hasRole(user,'admin','publisher','editor') && <> <a href="/?preview=1">Preview saved changes</a> · <a href="/cinematic/homepage?preview=1">Preview homepage photo cards</a></>}</p></>}
     {issue && <p role="status">{issue}</p>}
     {publisher && <ReleaseControls revision={Number(head?.revision ?? 0)} draftChecksum={hash}
       history={history.map(row => ({revision:Number(row.revision),checksum:String(row.checksum)}))}/>}

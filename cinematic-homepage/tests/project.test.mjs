@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { render, root } from '../scripts/build.mjs';
 import { migrate } from '../scripts/migrate-legacy.mjs';
+import { applyGallery } from '../scripts/gallery.mjs';
 const require=createRequire(import.meta.url),withCinematic=require('../scripts/cinematic-next.cjs');
 const configs=async()=>Promise.all(['site','photos'].map(n=>readFile(join(root,'config',n+'.json'),'utf8').then(JSON.parse)));
 
@@ -77,4 +78,20 @@ test('migration copies original admin and config, excludes secrets, and refuses 
     assert.equal((await config.rewrites()).beforeFiles[0].destination,'/cinematic/index.html');
     await assert.rejects(migrate({source,target}),/Refusing to overwrite/);
   }finally{await rm(folder,{recursive:true,force:true});}
+});
+
+test('gallery overrides keep the original markup with safe, matching motion data', async () => {
+  const [site, photos] = await configs();
+  const { html } = await render(site, photos);
+  const cards = [{title:'$& <A card>',description:'</script><script>alert(1)</script>', src:'/cinematic/assets/room.webp'}];
+  const custom = applyGallery(html, cards);
+  assert.match(custom, /data-gallery-size="1"/);
+  assert.equal((custom.match(/data-gallery-card="0"/g) ?? []).length, 2);
+  assert.match(custom, /\$&amp; &lt;A card&gt;/);
+  assert.doesNotMatch(custom, /<script>alert/);
+  const [, json] = custom.match(/<script id="cinematic-gallery" type="application\/json">([^<]+)<\/script>/);
+  assert.deepEqual(JSON.parse(json), cards);
+  const empty = applyGallery(html, []);
+  assert.match(empty, /data-gallery-size="0"/);
+  assert.doesNotMatch(empty, /data-gallery-card=|href="#memories"/);
 });

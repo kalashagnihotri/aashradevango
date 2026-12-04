@@ -1,12 +1,12 @@
 import { readFile, writeFile, mkdir, cp, rm, access } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHTML as escape, galleryFigures, galleryJSON } from './gallery.mjs';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const output = join(root, 'dist', 'cinematic');
 const chapterIds = ['home','mission','memories','reel','home-life','values','roots','participate'];
 const photoKeys = ['hills','portrait','hands','room','village'];
-const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text = (s, field) => {if(typeof s !== 'string') throw Error(`Expected text: ${field}`);return s;};
 const fileExists = async p => {try{await access(p);return true;}catch{return false;}};
 const localAsset = s => {
@@ -44,7 +44,7 @@ export function validate(site, photos) {
   }
   for(const k of ['footerNote','featureNote','copyright'])text(homepage[k],`homepage.${k}`);
   if(photos.map(p=>p.key).join(',')!==photoKeys.join(','))throw Error('Keep the five photo keys and order; transitions reuse them.');
-  for(const p of photos){localAsset(p.local);text(p.title,'photo.title');text(p.pos,'photo.pos');text(p.origin,'photo.origin');if(typeof p.illustrative!=='boolean')throw Error('Photo provenance flag required');if(p.illustrative){if(!Number.isSafeInteger(p.id)||p.id<1)throw Error('Illustrative Pexels ID required');webUrl(p.creditUrl);text(p.credit,'photo.credit');}}
+  for(const p of photos){localAsset(p.local);text(p.title,'photo.title');text(p.alt,'photo.alt');text(p.description,'photo.description');text(p.pos,'photo.pos');text(p.origin,'photo.origin');if(typeof p.illustrative!=='boolean')throw Error('Photo provenance flag required');if(p.illustrative){if(!Number.isSafeInteger(p.id)||p.id<1)throw Error('Illustrative Pexels ID required');webUrl(p.creditUrl);text(p.credit,'photo.credit');}}
 }
 const heading = parts => parts.map(p=>p.break?'<br>':p.valueLine?`<span class="value-line">${escape(p.text)}</span>`:p.emphasis?`<em>${escape(p.text)}</em>`:escape(p.text)).join('');
 const button = (label,href,alt=false,slot='')=>`<a class="cta${alt?' alt':''}"${slot?` data-action="${slot}"`:''} href="${escape(href)}">${escape(label)} <span>↗</span></a>`;
@@ -62,19 +62,20 @@ export async function render(site,photos,{assetDir=join(root,'public')}={}){
   if(!f.admissions.enabled&&!f.visits.enabled)v.ACTIONS+=button('Admission & visits',fallback,true,'admissions');
   else {if(f.admissions.enabled)v.ACTIONS+=button('Admission',route(f.admissions.route),true);if(f.visits.enabled)v.ACTIONS+=button('Book a visit',route(f.visits.route),true);}
   if(f.donations.enabled)v.ACTIONS+=button('Support our mission',route(f.donations.route),true);
-  const credits=[];const clientPhotos=[];const gallery=[];
+  const credits=[];const clientPhotos=[];
   for(const p of photos){
     const local=localAsset(p.local),remote=photoRemote(p),exists=await fileExists(join(assetDir,p.local));
     if(!exists&&!p.illustrative)throw Error(`Approved photo missing: ${p.local}`);
     const src=exists?local:(remote||local);
     v[`BG_${p.key}`]=`url('${escape(src)}')`;
     v[`IMAGE_${p.key}`]=escape(src);
-    clientPhotos.push({title:p.title,pos:p.pos,origin:p.origin,src});
-    if(p.key!=='hills')gallery.push(`<figure><img src="${escape(src)}" loading="lazy" decoding="async" alt=""><figcaption>${escape(p.title)}</figcaption></figure>`);
+    clientPhotos.push({title:p.title,pos:p.pos,origin:p.origin,src,alt:p.alt,description:p.description,
+      caption:p.illustrative?'Illustrative photograph':undefined});
     if(p.illustrative)credits.push(`<a href="${escape(webUrl(p.creditUrl))}">${escape(p.credit)}</a>`);
   }
   v.PHOTOS=JSON.stringify(clientPhotos);
-  v.STATIC_GALLERY=gallery.join('');
+  v.STATIC_GALLERY=galleryFigures(clientPhotos.slice(1));
+  v.GALLERY_JSON=galleryJSON(clientPhotos.slice(1));
   v.PHOTO_CREDITS=credits.length?`<details><summary>Illustrative photo credits</summary><p>${credits.join('<br>')}</p></details>`:'';
   const tpl=async(name)=>readFile(join(root,'src',name),'utf8');
   return {html:apply(await tpl('homepage.template.html'),v),css:apply(await tpl('styles.template.css'),v),js:apply(await tpl('motion.template.js'),v)};

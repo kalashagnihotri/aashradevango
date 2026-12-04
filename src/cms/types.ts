@@ -67,6 +67,17 @@ export interface Theme {
   motion: 'off' | 'low' | 'standard'
 }
 
+export interface CinematicCard extends ImageData {
+  title: string
+  description: string
+  photo?: string
+}
+
+export interface CinematicGallery {
+  count?: number
+  cards: CinematicCard[]
+}
+
 export interface SiteData {
   pages: PageData[]
   theme: Theme
@@ -74,6 +85,7 @@ export interface SiteData {
   footer: string
   footerGroups?: {title:string; links:{label:string;href:string}[]}[]
   logo?: string
+  cinematicGallery?: CinematicGallery
 }
 
 export const defaultTheme: Theme = {

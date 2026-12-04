@@ -1,3 +1,5 @@
+import cinematicPhotos from '../../cinematic-homepage/config/photos.json'
+import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrations, logoOptions } from '@/content/assets'
 import { APIError, type CollectionConfig, type Field, type GlobalConfig, type PayloadRequest } from 'payload'
 import { adminOnly, canEdit, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
@@ -118,6 +120,22 @@ export const Website: GlobalConfig = {
       {name:'links',type:'array',minRows:1,maxRows:10,fields:[text('label',80,true),{...urlField,required:true} as Field]},
     ]},
     {name:'logo',type:'select',options:logoOptions},revisionField,
+    {name:'cinematicGallery',label:'Homepage photo cards',type:'group',fields:[
+      {name:'count',label:'Number of cards to show',type:'number',min:0,max:maxGalleryCards,
+        validate:(value:unknown) => value == null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= maxGalleryCards)
+          || `Enter a whole number from 0 to ${maxGalleryCards}.`,
+        admin:{description:'Leave blank to show every available card. Enter 0 to hide the collage and reel.'}},
+      {name:'cards',type:'array',maxRows:maxGalleryCards,labels:{singular:'Photo card',plural:'Photo cards'},
+        admin:{description:'Rows set the order in both the collage and reel. An empty list uses the four original cards.'},
+        fields:[
+          text('title',100,true),
+          {name:'description',type:'textarea',required:true,maxLength:1200},
+          {name:'photo',label:'Bundled photograph',type:'select',options:cinematicPhotos.map(photo => ({label:photo.title,value:photo.key}))},
+          {name:'asset',label:'Media library photograph',type:'upload',relationTo:'media',
+            filterOptions:{mimeType:{equals:'image/webp'}},admin:{description:'A library image takes precedence over a bundled photograph. Approve it before publishing.'}},
+        ],
+      },
+    ]},
     {name:'theme',type:'group',fields:[
       select('palette',['forest','clay','ink'],defaultTheme.palette),select('font',['editorial','humanist'],defaultTheme.font),select('density',densities,defaultTheme.density),
       {name:'headingScale',type:'number',required:true,defaultValue:1,min:0.95,max:1.15},

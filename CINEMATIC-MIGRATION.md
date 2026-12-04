@@ -25,3 +25,11 @@ The GitHub repository is `kalashagnihotri/aashradevango`. Its Vercel project is 
 The standalone homepage and bundled assets can serve as a review deployment while the CMS database is provisioned. The full application requires a separate PostgreSQL database, `PAYLOAD_SECRET` and the deployed `APP_ORIGIN`. Use the existing migrations before publishing the initial CMS release. Production uploads require a durable storage adapter. The embedded database and sample staff accounts are for local development.
 
 The hosted build uses the isolated Neon PostgreSQL database and its private S3-compatible media bucket in Singapore. On the first deployment, the Vercel build runs the versioned migrations and publishes the bundled content when `AASHRAYALAYA_INITIALIZE_CMS=1` and the temporary administrator variables are present. Subsequent builds use the existing release and administrator. Operational intake and giving use their existing authorization gates.
+
+## Homepage photo cards
+
+Open the staff workspace and choose **Website → Navigation, footer and theme → Homepage photo cards**. The number field controls how many cards appear in the collage and reel. A blank count shows every configured card, and zero hides both card chapters. An empty card list uses the four original photographs. Add and reorder rows to set a collection of up to eight cards with image, title and description. The default postcard remains part of the last chapter.
+
+Save the working settings, then use **Preview homepage photo cards** from the staff dashboard. Publish the reviewed site to apply them to the public homepage. Media-library images require approval to appear in a release.
+
+The card sizes, reveal timings, and reel travel are calculated from the displayed list. The photo dialog uses the same card data in the animated and reduced-motion layouts. The migration adds settings and versioned card rows. Apply the migration during the hosted build with the one-time `AASHRAYALAYA_MIGRATE_CMS=1` build variable.

@@ -120,3 +120,7 @@ The owner requested the atlas experiments and explicitly asked to prototype a sp
 - The five photographs and approved palette carry forward. Native scroll controls their 2D movement. The legacy experimental Shelter uses a still photograph.
 - Payload publication, staff access, operational policies and PostgreSQL use the previous application architecture. The cinematic page uses the published motion setting and published information routes. Its approved chapter copy and art direction live in source.
 - The independent local defaults are port 3001 for Next.js and port 55438 for PostgreSQL.
+
+### Homepage photo cards
+
+The collage and reel share an ordered set of up to eight photo cards. Staff edit the count, images, titles and descriptions in Website settings and use the existing preview and release workflow. An empty card list uses the four original cards. An explicit zero count hides both card chapters. Visible photo cards remain operable during transitions and open in a keyboard-accessible dialog.

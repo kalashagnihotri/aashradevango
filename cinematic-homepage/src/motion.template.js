@@ -4,7 +4,23 @@
 // canvas, scroll hijacking, timer-driven animation, or framework dependency.
 const root=document.documentElement,stage=document.querySelector('#stage'),header=document.querySelector('#header'),rail=document.querySelector('.rail'),index=document.querySelector('.chapter-index'),progress=document.querySelector('.progress i'),hud=document.querySelector('.hud'),scrim=document.querySelector('.scrim'),guides=document.querySelector('.reel-guides'),menu=document.querySelector('.menu'),nav=document.querySelector('.nav'),mq=matchMedia('(prefers-reduced-motion: reduce)');
 const scenes=[...document.querySelectorAll('.scene')],markers=[...document.querySelectorAll('.marker')],names=%%CHAPTER_NAMES%%;
-const photos=%%PHOTOS%%;
+const cameraPhotos = %%PHOTOS%%;
+const gallery = JSON.parse(document.querySelector('#cinematic-gallery').textContent);
+const photos = [...cameraPhotos];
+const defaultOrder = gallery.length === 4 && gallery.every((card, i) => card.src === cameraPhotos[i + 1].src);
+const gallerySlots = gallery.map((card, i) => {
+  const cameraIndex = cameraPhotos.findIndex((photo, index) => index > 0 && photo.src === card.src);
+  // Reserve the full-screen room shot when its card comes earlier in the reel.
+  const sharedRoom = defaultOrder || i === gallery.length - 1;
+  const roomUsed = cameraIndex === 3 && !sharedRoom;
+  const reused = cameraIndex > 0 && !roomUsed && photos[cameraIndex] === cameraPhotos[cameraIndex];
+  const index = reused ? cameraIndex : photos.length;
+  photos[index] = card;
+  return index;
+});
+const reelFocus = defaultOrder ? 3 : gallerySlots.at(-1);
+const visibleChapters = gallery.length ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 4, 5, 6, 7];
+const nextChapter = chapter => chapter === 1 && !gallery.length ? 4 : chapter + 1;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=(a,b,v)=>{const q=clamp((v-a)/(b-a));return q*q*(3-2*q)},px=v=>`${Math.round(v*100)/100}px`;
 const shortViewport = matchMedia('(max-height: 520px), (max-width: 359px)');
 const copyBlocks = scenes.map(scene => scene.querySelector('.copy'));
@@ -15,16 +31,76 @@ const photoLayer = document.querySelector('#photos');
 const lowMotion = root.dataset.motion === 'low';
 const cameraZoom = scale => 1 + (scale - 1) * (lowMotion ? .45 : 1);
 
+const dialog = document.querySelector('#photo-card-dialog');
+const dialogImage = dialog.querySelector('.card-dialog-image');
+const dialogTitle = dialog.querySelector('#photo-card-title');
+const dialogDescription = dialog.querySelector('#photo-card-description');
+const dialogCaption = dialog.querySelector('.card-dialog-caption');
+const dialogClose = dialog.querySelector('.card-dialog-close');
+let dialogOpener;
+let dialogScroll;
+let pointerDownOutside = false;
+
+function openCard(photo, opener) {
+  if (dialog.open) return;
+  dialogOpener = opener;
+  dialogScroll = window.scrollY;
+  dialogImage.src = photo.src;
+  dialogImage.alt = photo.alt || '';
+  dialogTitle.textContent = photo.title;
+  dialogDescription.textContent = photo.description;
+  dialogCaption.textContent = photo.caption || '';
+  dialogCaption.hidden = !photo.caption;
+  root.classList.toggle('card-gutter', window.innerWidth > root.clientWidth);
+  root.classList.add('card-open');
+  dialog.showModal();
+  dialogClose.focus({ preventScroll: true });
+  if (window.scrollY !== dialogScroll) window.scrollTo({ top: dialogScroll, behavior: 'instant' });
+}
+
+function closeCard() {
+  dialog.close();
+  pointerDownOutside = false;
+  root.classList.remove('card-open', 'card-gutter');
+  if (window.scrollY !== dialogScroll) window.scrollTo({ top: dialogScroll, behavior: 'instant' });
+  if (dialogOpener?.getClientRects().length && !dialogOpener.inert) dialogOpener.focus({ preventScroll: true });
+}
+
+dialogClose.addEventListener('click', closeCard);
+dialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeCard();
+});
+dialog.addEventListener('pointerdown', event => { pointerDownOutside = event.target === dialog; });
+dialog.addEventListener('click', event => {
+  if (pointerDownOutside && event.target === dialog) closeCard();
+});
+
 const tiles = photos.map((photo, i) => {
   const el = document.createElement('div');
   el.className = 'tile';
   el.style.setProperty('--pos', photo.pos);
   el.style.setProperty('--origin', photo.origin);
-  el.innerHTML = `<div class="photo-window"><img alt="" decoding="async"><span class="image-missing"><span></span></span></div><div class="tile-caption"><span></span><b>${String(i).padStart(2, '0')}</b></div>`;
+  el.innerHTML = '<div class="photo-window"><img alt="" decoding="async"><span class="image-missing"><span></span></span></div><div class="tile-caption" aria-hidden="true"><span></span><b></b></div>';
   el.querySelector('.image-missing span').textContent = photo.title + ' — Photograph unavailable';
   el.querySelector('.tile-caption span').textContent = photo.title;
+  const order = gallerySlots.indexOf(i);
+  el.querySelector('.tile-caption b').textContent = String(order < 0 ? i : order + 1).padStart(2, '0');
+  let button;
+  if (order !== -1 || i === 4) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tile-action';
+    button.tabIndex = -1;
+    button.inert = true;
+    button.setAttribute('aria-label', 'Open ' + photo.title);
+    button.setAttribute('aria-haspopup', 'dialog');
+    if (order !== -1) button.dataset.galleryIndex = String(order);
+    button.addEventListener('click', () => openCard(photo, button));
+    el.append(button);
+  }
   photoLayer.append(el);
-  return { el, img: el.querySelector('img'), loaded: false };
+  return { el, button, img: el.querySelector('img'), loaded: false };
 });
 
 function load(i, priority = 'auto') {
@@ -57,6 +133,7 @@ const dots = scenes.map((scene, i) => {
   const link = document.createElement('a');
   link.href = '#' + scene.id;
   link.setAttribute('aria-label', names[i]);
+  link.hidden = !visibleChapters.includes(i);
   rail.append(link);
   return link;
 });
@@ -65,8 +142,56 @@ const full=(extra={})=>state(0,0,W,H,extra);
 const hidden=()=>state(0,0,1,1,{o:0});
 function blend(a,b,t){const out={};for(const k in a)out[k]=lerp(a[k],b[k],t);return out}
 function blank(){return photos.map(()=>hidden())}
-function cards(){const out=blank();if(mobile){const gap=12,w=Math.min((W-2*25-gap)/2,205),top=H*(H<690?.36:.34),h=Math.min(H*.25,w*1.15),x=(W-w*2-gap)/2;[1,2,3,4].forEach((id,n)=>{out[id]=state(x+(n%2)*(w+gap),top+Math.floor(n/2)*(h+12)+(n%2?9:0),w,h,{r:[-3,3,-2,3][n],pad:6,foot:25,cap:1,z:2+n,zoom:1.02})})}else{const compact=H<660,w=Math.min(W*.214,H*.34,340),h=Math.min(H*(compact?.39:.46),w*1.26),cx=[.165,.385,.615,.825],cy=compact?[.65,.72,.64,.70]:[.59,.67,.58,.65];[1,2,3,4].forEach((id,n)=>{out[id]=state(W*cx[n]-w/2,H*cy[n]-h/2,w,h,{r:[-7,5,-5,6][n],pad:10,foot:37,cap:1,z:2+n,zoom:1.02})})}return out}
-function reel(){const out=blank(),w=mobile?W*.73:Math.min(W*.36,560),h=mobile?H*.41:H*(H<660?.39:.45),gap=mobile?14:24,y=H*(mobile?.38:H<660?.40:.35),start=mobile?25:W*.065;[1,2,3,4].forEach((id,n)=>{out[id]=state(start+n*(w+gap),y,w,h,{pad:mobile?6:9,foot:mobile?28:36,cap:1,z:2+n,zoom:1})});return out}
+function cards() {
+  const out = blank();
+  const total = gallerySlots.length;
+  if (!total) return out;
+  const compact = H < 660;
+
+  if (!mobile && total === 4) {
+    const width = Math.min(W * .214, H * .34, 340);
+    const height = Math.min(H * (compact ? .39 : .46), width * 1.26);
+    const centerX = [.165, .385, .615, .825];
+    const centerY = compact ? [.65, .72, .64, .70] : [.59, .67, .58, .65];
+    gallerySlots.forEach((id, i) => {
+      out[id] = state(W * centerX[i] - width / 2, H * centerY[i] - height / 2, width, height,
+        { r: [-7, 5, -5, 6][i], pad: 10, foot: 37, cap: 1, z: 2 + i, zoom: 1.02 });
+    });
+    return out;
+  }
+
+  const columns = Math.min(total, mobile ? (total > 6 ? 3 : 2) : 4);
+  const rows = Math.ceil(total / columns);
+  const gap = mobile ? 12 : 24;
+  const top = Math.max(H * (mobile ? (H < 690 ? .36 : .34) : .33), copyBlocks[2].offsetTop + copyBlocks[2].offsetHeight + 16);
+  const maxWidth = rows > 1 ? (mobile ? 205 : 275) : (mobile ? 260 : 340);
+  const width = Math.min((W - (mobile ? 50 : W * .13) - gap * (columns - 1)) / columns, maxWidth);
+  const height = Math.min((H * .91 - top - gap * (rows - 1)) / rows, width * 1.15,
+    H * (mobile ? (rows === 1 ? .42 : .25) : .46));
+  gallerySlots.forEach((id, i) => {
+    const row = Math.floor(i / columns);
+    const inRow = Math.min(columns, total - row * columns);
+    const left = (W - inRow * width - (inRow - 1) * gap) / 2;
+    const offset = i % columns;
+    out[id] = state(left + offset * (width + gap), top + row * (height + gap) + (offset % 2 ? 9 : 0), width, height,
+      { r: [-3, 3, -2, 3][i % 4], pad: mobile ? 6 : 9, foot: mobile ? 25 : 34, cap: 1, z: 2 + i, zoom: 1.02 });
+  });
+  return out;
+}
+
+function reel() {
+  const out = blank();
+  const width = mobile ? W * .73 : Math.min(W * .36, 560);
+  const height = mobile ? H * .41 : H * (H < 660 ? .39 : .45);
+  const gap = mobile ? 14 : 24;
+  const y = H * (mobile ? .38 : H < 660 ? .40 : .35);
+  const start = gallerySlots.length === 1 ? (W - width) / 2 : mobile ? 25 : W * .065;
+  gallerySlots.forEach((id, i) => {
+    out[id] = state(start + i * (width + gap), y, width, height,
+      { pad: mobile ? 6 : 9, foot: mobile ? 28 : 36, cap: 1, z: 2 + i });
+  });
+  return out;
+}
 function split(){if(mobile){return state(25,H*.13,W-50,H*.31,{z:2})}return state(W*.53,H*.14,W*.405,H*.73,{z:2})}
 function postcard(){if(mobile)return state(25,H*.115,W-50,H*(H<690?.29:.36),{pad:7,foot:25,cap:1,z:2});return state(W*.55,H*.14,W*.385,H*.73,{pad:12,foot:40,cap:1,z:2})}
 const deep=%%DEEP_RGB%%,paper=%%PAPER_RGB%%,rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')})`;
@@ -90,9 +215,18 @@ function composition(chapter, progress) {
     case 1: {
       const gather = ease(.53, 1, progress);
       const push = lerp(1, 1.08, ease(0, .53, progress));
-      a[1] = blend(full({ z: 2, zoom: push }), layouts.cards[1], gather);
-      light = gather;
-      shade = 1 - gather;
+      const first = gallerySlots[0];
+      if (first === 1) {
+        a[1] = blend(full({ z: 2, zoom: push }), layouts.cards[1], gather);
+      } else if (first !== undefined) {
+        a[1] = blend(full({ z: 1, zoom: push }), { ...layouts.cards[first], o: 0, z: 1 }, gather);
+        a[first] = blend(full({ o: 0, z: 2 }), layouts.cards[first], gather);
+      } else {
+        a[1] = full({ o: 1 - gather, zoom: push });
+        a[3] = full({ o: gather, z: 2 });
+      }
+      light = gallery.length ? gather : 0;
+      shade = 1 - light;
       copyOut = ease(.47, .76, progress);
       next = ease(.82, 1, progress);
       break;
@@ -100,15 +234,18 @@ function composition(chapter, progress) {
     case 2: {
       const { cards, reel } = layouts;
       const align = ease(.70, 1, progress);
-      a[1] = blend(cards[1], reel[1], align);
-      for (let id = 2; id <= 4; id++) {
-        const start = .07 + (id - 2) * .17;
-        const reveal = ease(start, start + .18, progress);
-        const side = id % 2 ? 1 : -1;
+      gallerySlots.forEach((id, order) => {
         const card = cards[id];
+        if (order === 0) {
+          a[id] = blend(card, reel[id], align);
+          return;
+        }
+        const start = .07 + (order - 1) * Math.min(.17, .36 / Math.max(1, gallerySlots.length - 2));
+        const reveal = ease(start, start + .18, progress);
+        const side = order % 2 ? -1 : 1;
         const entry = { ...card, x: card.x + 35 * side, y: card.y + H * .055, r: card.r + 7 * side, o: 0 };
         a[id] = blend(blend(entry, card, reveal), reel[id], align);
-      }
+      });
       light = 1 - align;
       film = align;
       copyOut = ease(.72, .91, progress);
@@ -120,10 +257,12 @@ function composition(chapter, progress) {
       const expand = ease(.73, 1, progress);
       a = layouts.reel.map((frame, id) => {
         const x = frame.x - travel;
-        if (id === 3) return blend({ ...frame, x, z: 9 }, full({ z: 9 }), expand);
+        const top = photos.length + 2;
+        if (id === 3 && reelFocus === 3) return blend({ ...frame, x, z: top }, full({ z: top }), expand);
         const side = x + frame.w / 2 < W / 2 ? -1 : 1;
         return { ...frame, x: x + side * W * .25 * expand, o: frame.o * (1 - expand) };
       });
+      if (reelFocus !== 3) a[3] = full({ z: photos.length + 2, o: expand });
       shade = expand;
       film = 1 - expand;
       copyOut = ease(.68, .87, progress);
@@ -173,9 +312,17 @@ function composition(chapter, progress) {
   return { a, shade, light, lines, film, copyOut, next };
 }
 
-function renderTile(tile, frame) {
+function renderTile(tile, frame, stageOffset) {
   const { style } = tile.el;
   const visible = frame.o >= .001;
+  if (tile.button) {
+    const isCard = visible && frame.cap > 0;
+    if (tile.button.inert === isCard) tile.button.inert = !isCard;
+    const screenY = frame.y + stageOffset;
+    const inView = frame.x < W && frame.x + frame.w > 0 && screenY < H && screenY + frame.h > 0;
+    const tabIndex = isCard && inView ? 0 : -1;
+    if (tile.button.tabIndex !== tabIndex) tile.button.tabIndex = tabIndex;
+  }
   if (!visible && style.visibility === 'hidden') return;
   style.opacity = frame.o.toFixed(4);
   style.visibility = visible ? 'visible' : 'hidden';
@@ -201,24 +348,26 @@ function paint() {
 
   const y = window.scrollY;
   const stop = positions.at(-1).end - H;
-  chapter = positions.findLastIndex(position => position.start <= y + .51);
+  chapter = positions.findLastIndex(position => position && position.start <= y + .51);
   chapter = Math.max(0, chapter);
   const position = positions[chapter];
   const localProgress = clamp((y - position.start) / (position.end - position.start));
   const frame = composition(chapter, localProgress);
   let current = frame.copyOut < .55 ? chapter : -1;
-  if (frame.next > .55) current = chapter + 1;
+  const incoming = nextChapter(chapter);
+  if (frame.next > .55) current = incoming;
 
   stage.style.backgroundColor = rgb(deep, paper, frame.light);
   scrim.style.opacity = frame.shade.toFixed(3);
   guides.style.opacity = frame.film.toFixed(3);
 
   if (chapter !== 0) photos.forEach((_, i) => load(i));
-  tiles.forEach((tile, i) => renderTile(tile, frame.a[i]));
+  const stageOffset = Math.min(0, stop - y);
+  tiles.forEach((tile, i) => renderTile(tile, frame.a[i], stageOffset));
 
   footerVisible = y > stop + 15;
   scenes.forEach((scene, i) => {
-    const opacity = i === chapter ? 1 - frame.copyOut : i === chapter + 1 ? frame.next : 0;
+    const opacity = i === chapter ? 1 - frame.copyOut : i === incoming ? frame.next : 0;
     const active = i === current && !footerVisible;
     scene.style.opacity = opacity.toFixed(3);
     scene.style.visibility = opacity < .001 ? 'hidden' : 'visible';
@@ -248,7 +397,7 @@ function paint() {
 
   if (chapter !== last) {
     last = chapter;
-    count.textContent = `${String(chapter + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}`;
+    count.textContent = `${String(visibleChapters.indexOf(chapter) + 1).padStart(2, '0')} / ${String(visibleChapters.length).padStart(2, '0')}`;
     chapterName.textContent = names[chapter];
     dots.forEach((dot, i) => {
       if (i === chapter) dot.setAttribute('aria-current', 'location');
@@ -271,13 +420,17 @@ function measure() {
   H = stage.clientHeight;
   mobile = W <= 820;
   const strip = reel();
-  const first = strip[1];
-  const room = strip[3];
-  layouts = { cards: cards(), reel: strip, reelTravel: room.x + room.w / 2 - W / 2, split: split(), postcard: postcard() };
-  guides.style.setProperty('--reel-top', px(first.y - 10));
-  guides.style.setProperty('--reel-bottom', px(first.y + first.h + 10));
+  const first = strip[gallerySlots[0]];
+  const destination = strip[reelFocus];
+  const reelTravel = destination ? destination.x + destination.w / 2 - W / 2 : 0;
+  layouts = { cards: cards(), reel: strip, reelTravel, split: split(), postcard: postcard() };
+  if (first) {
+    guides.style.setProperty('--reel-top', px(first.y - 10));
+    guides.style.setProperty('--reel-bottom', px(first.y + first.h + 10));
+  }
   const y = window.scrollY;
-  positions = markers.map(marker => {
+  positions = markers.map((marker, index) => {
+    if (!visibleChapters.includes(index)) return null;
     const bounds = marker.getBoundingClientRect();
     return { start: bounds.top + y, end: bounds.bottom + y };
   });
@@ -285,7 +438,8 @@ function measure() {
 }
 
 function navigate(hash, { focus = false, behavior = 'instant' } = {}) {
-  const id = hash.slice(1);
+  const requested = hash.slice(1);
+  const id = !gallery.length && ['memories', 'reel'].includes(requested) ? 'home-life' : requested;
   const target = document.getElementById(id);
   if (!target) return false;
   const scene = scenes.indexOf(target);
@@ -305,7 +459,7 @@ function configure() {
   const enabled = !mq.matches && !shortViewport.matches && root.dataset.motion !== 'off';
   if (enabled === enhanced) return;
   const active = enhanced ? (footerVisible ? '#contact' : '#' + scenes[chapter].id)
-    : [...scenes, document.querySelector('#contact')].findLast(scene => scene.getBoundingClientRect().top <= 1);
+    : [...visibleChapters.map(index => scenes[index]), document.querySelector('#contact')].findLast(scene => scene.getBoundingClientRect().top <= 1);
   enhanced = enabled;
   root.classList.toggle('enhanced', enhanced);
   if (enhanced) {
@@ -331,6 +485,23 @@ function configure() {
   const destination = typeof active === 'string' ? active : active ? '#' + active.id : location.hash;
   if (destination) navigate(destination);
 }
+
+const reelMarker = markers[3];
+const reelSpan = Number(reelMarker.style.getPropertyValue('--span'));
+const reelLength = clamp((gallery.length - 1) / 3, .58, 1.85);
+reelMarker.style.setProperty('--span', String(reelSpan * reelLength));
+
+document.querySelectorAll('[data-gallery-card], [data-postcard]').forEach(link => {
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const photo = link.hasAttribute('data-postcard') ? photos[4] : gallery[Number(link.dataset.galleryCard)];
+    if (photo) {
+      event.preventDefault();
+      openCard(photo, link);
+    }
+  });
+});
 
 function closeMenu() {
   nav.classList.remove('open');

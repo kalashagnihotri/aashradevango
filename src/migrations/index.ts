@@ -1,6 +1,7 @@
 import * as migration_20261203_193043_initial from './20261203_193043_initial';
 import * as migration_20261203_195523_editorial_chapters from './20261203_195523_editorial_chapters';
 import * as migration_20261204_204304_hosted_media_columns from './20261204_204304_hosted_media_columns';
+import * as migration_20261204_211900_cinematic_photo_cards from './20261204_211900_cinematic_photo_cards';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261204_204304_hosted_media_columns.up,
     down: migration_20261204_204304_hosted_media_columns.down,
-    name: '20261204_204304_hosted_media_columns'
+    name: '20261204_204304_hosted_media_columns',
+  },
+  {
+    up: migration_20261204_211900_cinematic_photo_cards.up,
+    down: migration_20261204_211900_cinematic_photo_cards.down,
+    name: '20261204_211900_cinematic_photo_cards'
   },
 ];

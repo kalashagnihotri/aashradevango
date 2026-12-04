@@ -12,7 +12,7 @@ export async function latestRelease(payload: Payload, req?: Partial<PayloadReque
 export async function draftSite(payload: Payload, user: TypedUser, req?: Partial<PayloadRequest>, preview = true) {
   const pages = await payload.find({ collection: 'pages', depth: 1, sort: 'path', limit: 501, user, req, overrideAccess: false })
   if (pages.totalDocs > 500) throw new ContentError('This site exceeds the 500-page release limit.')
-  const settings = await payload.findGlobal({ slug: 'website', user, req, depth: 0, overrideAccess: false })
+  const settings = await payload.findGlobal({ slug: 'website', user, req, depth: 1, overrideAccess: false })
   return cleanSite(pages.docs, settings, preview)
 }
 export const checksum = (site: SiteData) => createHash('sha256').update(JSON.stringify(site)).digest('hex')

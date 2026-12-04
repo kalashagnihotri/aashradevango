@@ -1,7 +1,9 @@
+import cinematicPhotos from '../../cinematic-homepage/config/photos.json'
+import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrationByUrl, logoOptions } from '@/content/assets'
 import {
   bundledImages, defaultTheme, densities, imageCrops, motionPresets, sectionKinds, sectionVariants,
-  type PageData, type SectionData, type SiteData, type Theme,
+  type CinematicGallery, type ImageData, type PageData, type SectionData, type SiteData, type Theme,
 } from './types'
 
 export class ContentError extends Error {}
@@ -79,7 +81,7 @@ export function validateTheme(input: unknown): Theme {
 }
 
 const uploadPrefix = '/api/media/file/'
-function imageData(source: Obj, preview: boolean, snapshot: boolean) {
+function imageData(source: Obj, preview: boolean, snapshot: boolean): ImageData {
   const crop = (d:Obj) => ({
     focalX:bounded(d.focalX,0.5,0,1,'horizontal focal point'),
     focalY:bounded(d.focalY,0.5,0,1,'vertical focal point'),
@@ -170,6 +172,25 @@ export function cleanPage(input: unknown, preview = false, snapshot = false): Pa
     ...imageData(p, preview, snapshot), heroVariant:p.heroVariant ? options(p.heroVariant,['threshold','landscape'] as const,'hero layout') : undefined, heroPrimary:action(p.heroPrimary), heroSecondary:action(p.heroSecondary), sections,
   }
 }
+function cleanCinematicGallery(input: unknown, preview: boolean, snapshot: boolean): CinematicGallery | undefined {
+  if (input == null) return undefined
+  const gallery = object(input)
+  const cards = list(gallery.cards ?? [], maxGalleryCards, 'homepage photo cards').map(raw => {
+    const card = object(raw)
+    const title = words(card.title, 'card title', 100)
+    const description = words(card.description, 'card description', 1200)
+    const media = imageData(card, preview, snapshot)
+    if (media.image) return { title, description, ...media }
+    const photo = options(card.photo, cinematicPhotos.map(item => item.key), 'card photograph')
+    return { title, description, photo }
+  })
+  const count = gallery.count == null ? undefined : bounded(gallery.count, 4, 0, maxGalleryCards, 'card count')
+  if (count !== undefined && (!Number.isInteger(count) || count > (cards.length || cinematicPhotos.length - 1))) {
+    throw new ContentError('The card count must be a whole number within the available photo cards.')
+  }
+  if (count !== undefined || cards.length) return { count, cards }
+}
+
 export function cleanSite(pageInputs: unknown[], settings: unknown, preview = false, snapshot = false): SiteData {
   const cfg = object(settings)
   const pages = pageInputs.map(raw => cleanPage(raw, preview, snapshot)).sort((a,b) => a.path.localeCompare(b.path, 'en'))
@@ -194,8 +215,11 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
   }
   const logo = cfg.logo ? words(cfg.logo, 'logo', 160) : undefined
   if (logo && !logoOptions.some(option => option.value === logo)) throw new ContentError('Choose an approved logo.')
-  return { pages, theme: validateTheme(cfg.theme ?? defaultTheme), navigation, footer: words(cfg.footer, 'footer', 600), logo, footerGroups }
+  return { pages, theme: validateTheme(cfg.theme ?? defaultTheme), navigation, footer: words(cfg.footer, 'footer', 600), logo, footerGroups, cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot) }
 }
 export function referencedFiles(site: SiteData) {
-  return new Set(site.pages.flatMap(p => [p.image, ...p.sections.flatMap(s => [s.image,s.video,...(s.items?.map(item=>item.image) ?? [])])]).filter((s): s is string => !!s?.startsWith(uploadPrefix)).map(s => s.slice(uploadPrefix.length)))
+  const pageMedia = site.pages.flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])
+  const gallery = site.cinematicGallery
+  const cardMedia = gallery?.cards.slice(0, gallery.count ?? gallery.cards.length).map(card => card.image) ?? []
+  return new Set([...pageMedia, ...cardMedia].filter((src): src is string => !!src?.startsWith(uploadPrefix)).map(src => src.slice(uploadPrefix.length)))
 }
