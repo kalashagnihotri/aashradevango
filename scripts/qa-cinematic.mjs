@@ -44,6 +44,78 @@ async function inspectCard(page, trigger) {
   })
 }
 
+async function checkReelSelection(page) {
+  for (const direction of ['last', 'first']) {
+    await move(page, 'reel', .715)
+    const candidates = page.locator('.tile-action[data-gallery-index][tabindex="0"]')
+    const button = direction === 'first' ? candidates.first() : candidates.last()
+    const id = await button.getAttribute('data-gallery-index')
+    const bounds = await button.boundingBox()
+    const point = {x:(Math.max(bounds.x,0) + Math.min(bounds.x + bounds.width,1440))/2, y:bounds.y + bounds.height / 2}
+    await page.mouse.move(point.x, point.y)
+    assert.equal(await page.evaluate(({x,y}) => document.elementFromPoint(x,y)?.dataset.galleryIndex, point), id)
+    await move(page, 'reel', .95)
+    const tile = page.locator(`.tile:has([data-gallery-index="${id}"])`)
+    const reelWidth = await tile.evaluate(el => el.getBoundingClientRect().width)
+    assert.ok(reelWidth > 1000, 'The card under the pointer expands')
+    await move(page, 'home-life', .06)
+    assert.ok(await tile.isVisible())
+    assert.equal(await page.locator('.tile:visible').count(), 1, 'The chosen photo carries into the next scene')
+    await move(page, 'values', .04)
+    assert.ok(await tile.isVisible(), 'The following dissolve starts from the chosen photo')
+    await page.mouse.move(12, 12)
+    await move(page, 'reel', .95)
+    assert.ok(await tile.evaluate(el => el.getBoundingClientRect().width) > 1000, 'Reverse scrolling keeps the same selected photo')
+  }
+}
+
+async function checkUploadPreview() {
+  const page = await browser.newPage({ viewport:{width:1440,height:900} })
+  await page.goto(new URL('/admin/login', origin).href)
+  await page.locator('input[name="email"]').fill(process.env.DEV_ADMIN_EMAIL)
+  await page.locator('input[name="password"]').fill(process.env.DEV_ADMIN_PASSWORD)
+  await page.locator('button[type="submit"]').click()
+  await page.getByRole('heading', {name:'Staff workspace'}).waitFor()
+  await page.goto(new URL('/admin/collections/media/create', origin).href)
+  await page.locator('input[type="file"]').setInputFiles('cinematic-homepage/public/assets/portrait.webp')
+  const preview = page.getByRole('region', {name:'Homepage crop preview'})
+  await preview.waitFor()
+  const frames = preview.locator('figure')
+  assert.equal(await frames.count(), 3)
+  await frames.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  assert.ok(await frames.locator('img').first().evaluate(image => image.src.startsWith('blob:')))
+  await page.getByLabel('Horizontal focal point').fill('0.8')
+  await frames.locator('img').first().evaluate(el => {
+    if (el.style.objectPosition !== '80% 50%') throw Error('The preview must update with the focal point field')
+  })
+  const frame = frames.first().locator('div')
+  const desktopCrop = await frame.evaluate(el => el.style.aspectRatio)
+  await preview.getByLabel('Screen').selectOption('phone')
+  assert.notEqual(await frame.evaluate(el => el.style.aspectRatio), desktopCrop)
+  const phoneCrop = await frame.evaluate(el => el.style.aspectRatio)
+  await preview.getByLabel('Preview card count').selectOption('8')
+  assert.notEqual(await frame.evaluate(el => el.style.aspectRatio), phoneCrop)
+  await preview.evaluate(el => el.scrollIntoView({ block:'center' }))
+  await image(page, 'upload-crop-preview')
+  await page.locator('#field-alt').fill('Local crop preview test photo')
+  await Promise.all([
+    page.waitForURL(url => /\/admin\/collections\/media\/\d+$/.test(url.pathname)),
+    page.getByRole('button', {name:'Save',exact:true}).click(),
+  ])
+  const id = new URL(page.url()).pathname.split('/').at(-1)
+  const savedFocalPoint = await page.evaluate(async id => {
+    const response = await fetch('/api/media/' + id)
+    if (!response.ok) throw Error('Could not read the saved media (' + response.status + ')')
+    return (await response.json()).focalX
+  }, id)
+  assert.equal(savedFocalPoint, .8)
+  await preview.waitFor()
+  assert.ok((await frames.locator('img').first().getAttribute('src')).startsWith('/api/media/file/'))
+  await frames.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  await page.close()
+  console.log('Media upload previews the unsaved file and responds to focal point, screen and count')
+}
+
 async function root(page, path = '/') {
   const response = await page.goto(new URL(path, origin).href)
   assert.equal(response.status(), 200)
@@ -110,6 +182,8 @@ try {
       await image(page, `gallery-dialog-${width}`)
       await page.keyboard.press('Escape')
     }
+
+    if (width === 1440) await checkReelSelection(page)
 
     const geometry = () => page.locator('.tile:visible').evaluateAll(tiles =>
       tiles.map(tile => [tile.style.opacity, tile.style.transform, tile.style.width, tile.style.height]))
@@ -200,6 +274,7 @@ try {
     assert.equal(await legacy.locator('canvas').count(), 0)
   }
   console.log('Legacy Journey and Motion Lab use the photographic Shelter')
+  await checkUploadPreview()
 } finally {
   await browser.close()
 }

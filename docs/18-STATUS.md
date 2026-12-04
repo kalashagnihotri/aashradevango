@@ -48,3 +48,9 @@ The production build, type checks, lint, 23 automated tests and Chromium checks 
 The Website settings now control the count and ordered content of the homepage cards. The collage and reel adapt to the published list. Visible cards and the final postcard open a photo dialog during scrolling and in the static layout. The staff dashboard links to a private preview.
 
 The application build, type checks and lint passed, along with 18 PostgreSQL tests and six Cinematic tests. Chromium verified the default homepage at five viewport sizes and the 0, 1, 5 and 8 card layouts at desktop and mobile widths. The CMS checks verified private preview, publication and rollback to pre-gallery releases.
+
+## Media crop preview and reel selection
+
+The Media Library previews unsaved photos and saved assets in the collage, reel and expanded frames. The preview shares the homepage crop geometry and updates with the asset’s focal point, screen and preview card count. The reel carries the card under the pointer at the start of expansion into the following scene and keeps that selection on reverse scroll.
+
+The build, type checks, lint and seven Cinematic tests passed. Chromium verified the five homepage viewport sizes, two distinct hover selections and an actual Media Library upload with a saved focal point and a decoded preview after saving.

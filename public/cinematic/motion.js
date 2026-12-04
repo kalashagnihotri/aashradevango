@@ -7,18 +7,74 @@ const scenes=[...document.querySelectorAll('.scene')],markers=[...document.query
 const cameraPhotos = [{"title":"The hills","pos":"center","origin":"68% 55%","src":"/cinematic/assets/hills.webp","alt":"Clouds over a green valley in Himachal Pradesh","description":"A valley in the Himalayan foothills, the landscape that frames our vision for a home in Himachal Pradesh.","caption":"Illustrative photograph"},{"title":"A familiar smile","pos":"65% 43%","origin":"65% 43%","src":"/cinematic/assets/portrait.webp","alt":"An older woman stands beside a timber doorway","description":"A familiar face at the doorway captures the welcome we hope to offer at Aashrayalaya.","caption":"Illustrative photograph"},{"title":"A hand to hold","pos":"50% 50%","origin":"50% 50%","src":"/cinematic/assets/hands.webp","alt":"One person rests a hand on another’s shoulder","description":"A steadying hand is a small gesture of care. The photograph reflects the everyday support we want to make possible for elders.","caption":"Illustrative photograph"},{"title":"A place to rest","pos":"center","origin":"60% 52%","src":"/cinematic/assets/room.webp","alt":"A quiet room with warm light coming through a window","description":"A quiet room with a chair by the window illustrates the comfort and space to rest that we envision for our residents.","caption":"Illustrative photograph"},{"title":"A sense of belonging","pos":"center","origin":"55% 55%","src":"/cinematic/assets/village.webp","alt":"A village below a wooded Himachali hillside","description":"A hillside village evokes the sense of community and connection to place that guides the foundation’s work in Himachal Pradesh.","caption":"Illustrative photograph"}];
 const gallery = JSON.parse(document.querySelector('#cinematic-gallery').textContent);
 const photos = [...cameraPhotos];
-const defaultOrder = gallery.length === 4 && gallery.every((card, i) => card.src === cameraPhotos[i + 1].src);
-const gallerySlots = gallery.map((card, i) => {
+const gallerySlots = gallery.map(card => {
   const cameraIndex = cameraPhotos.findIndex((photo, index) => index > 0 && photo.src === card.src);
-  // Reserve the full-screen room shot when its card comes earlier in the reel.
-  const sharedRoom = defaultOrder || i === gallery.length - 1;
-  const roomUsed = cameraIndex === 3 && !sharedRoom;
-  const reused = cameraIndex > 0 && !roomUsed && photos[cameraIndex] === cameraPhotos[cameraIndex];
+  const reused = cameraIndex > 0 && photos[cameraIndex] === cameraPhotos[cameraIndex];
   const index = reused ? cameraIndex : photos.length;
   photos[index] = card;
   return index;
 });
-const reelFocus = defaultOrder ? 3 : gallerySlots.at(-1);
+const collageFrames = function collageFrames(width, height, count, copyBottom = 0) {
+  if (!count) return [];
+  const mobile = width <= 820;
+  const compact = height < 660;
+
+  if (!mobile && count === 4) {
+    const w = Math.min(width * .214, height * .34, 340);
+    const h = Math.min(height * (compact ? .39 : .46), w * 1.26);
+    const centerX = [.165, .385, .615, .825];
+    const centerY = compact ? [.65, .72, .64, .70] : [.59, .67, .58, .65];
+    return centerX.map((center, index) => ({
+      x: width * center - w / 2, y: height * centerY[index] - h / 2, w, h,
+      r: [-7, 5, -5, 6][index], pad: 10, foot: 37,
+    }));
+  }
+
+  const columns = Math.min(count, mobile ? (count > 6 ? 3 : 2) : 4);
+  const rows = Math.ceil(count / columns);
+  const gap = mobile ? 12 : 24;
+  const top = Math.max(height * (mobile ? (height < 690 ? .36 : .34) : .33), copyBottom + 16);
+  const maxWidth = rows > 1 ? (mobile ? 205 : 275) : (mobile ? 260 : 340);
+  const w = Math.min((width - (mobile ? 50 : width * .13) - gap * (columns - 1)) / columns, maxWidth);
+  const h = Math.min((height * .91 - top - gap * (rows - 1)) / rows, w * 1.15,
+    height * (mobile ? (rows === 1 ? .42 : .25) : .46));
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / columns);
+    const inRow = Math.min(columns, count - row * columns);
+    const left = (width - inRow * w - (inRow - 1) * gap) / 2;
+    const offset = index % columns;
+    return {
+      x: left + offset * (w + gap), y: top + row * (h + gap) + (offset % 2 ? 9 : 0), w, h,
+      r: [-3, 3, -2, 3][index % 4], pad: mobile ? 6 : 9, foot: mobile ? 25 : 34,
+    };
+  });
+};
+const reelFrames = function reelFrames(width, height, count) {
+  const mobile = width <= 820;
+  const w = mobile ? width * .73 : Math.min(width * .36, 560);
+  const h = mobile ? height * .41 : height * (height < 660 ? .39 : .45);
+  const gap = mobile ? 14 : 24;
+  const y = height * (mobile ? .38 : height < 660 ? .40 : .35);
+  const start = count === 1 ? (width - w) / 2 : mobile ? 25 : width * .065;
+  return Array.from({ length: count }, (_, index) => ({
+    x: start + index * (w + gap), y, w, h, pad: mobile ? 6 : 9, foot: mobile ? 28 : 36,
+  }));
+};
+const selectReelFrame = function selectReelFrame(frames, width, travel, pointer, focusedIndex = -1) {
+  if (pointer && pointer.x >= 0 && pointer.x < width) {
+    const hit = frames.findIndex(frame => {
+      const left = frame.x - travel;
+      return pointer.x >= left && pointer.x < left + frame.w && pointer.y >= frame.y && pointer.y < frame.y + frame.h;
+    });
+    if (hit !== -1) return hit;
+  }
+
+  const focused = frames[focusedIndex];
+  if (focused && focused.x - travel < width && focused.x + focused.w - travel > 0) return focusedIndex;
+  const distance = frame => Math.abs(frame.x - travel + frame.w / 2 - width / 2);
+  return frames.reduce((closest, frame, index) => closest === -1 || distance(frame) < distance(frames[closest]) ? index : closest, -1);
+};
+const expansionStart = .73;
 const visibleChapters = gallery.length ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 4, 5, 6, 7];
 const nextChapter = chapter => chapter === 1 && !gallery.length ? 4 : chapter + 1;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=(a,b,v)=>{const q=clamp((v-a)/(b-a));return q*q*(3-2*q)},px=v=>`${Math.round(v*100)/100}px`;
@@ -144,56 +200,55 @@ function blend(a,b,t){const out={};for(const k in a)out[k]=lerp(a[k],b[k],t);ret
 function blank(){return photos.map(()=>hidden())}
 function cards() {
   const out = blank();
-  const total = gallerySlots.length;
-  if (!total) return out;
-  const compact = H < 660;
-
-  if (!mobile && total === 4) {
-    const width = Math.min(W * .214, H * .34, 340);
-    const height = Math.min(H * (compact ? .39 : .46), width * 1.26);
-    const centerX = [.165, .385, .615, .825];
-    const centerY = compact ? [.65, .72, .64, .70] : [.59, .67, .58, .65];
-    gallerySlots.forEach((id, i) => {
-      out[id] = state(W * centerX[i] - width / 2, H * centerY[i] - height / 2, width, height,
-        { r: [-7, 5, -5, 6][i], pad: 10, foot: 37, cap: 1, z: 2 + i, zoom: 1.02 });
-    });
-    return out;
-  }
-
-  const columns = Math.min(total, mobile ? (total > 6 ? 3 : 2) : 4);
-  const rows = Math.ceil(total / columns);
-  const gap = mobile ? 12 : 24;
-  const top = Math.max(H * (mobile ? (H < 690 ? .36 : .34) : .33), copyBlocks[2].offsetTop + copyBlocks[2].offsetHeight + 16);
-  const maxWidth = rows > 1 ? (mobile ? 205 : 275) : (mobile ? 260 : 340);
-  const width = Math.min((W - (mobile ? 50 : W * .13) - gap * (columns - 1)) / columns, maxWidth);
-  const height = Math.min((H * .91 - top - gap * (rows - 1)) / rows, width * 1.15,
-    H * (mobile ? (rows === 1 ? .42 : .25) : .46));
+  const copy = copyBlocks[2];
+  const frames = collageFrames(W, H, gallerySlots.length, copy.offsetTop + copy.offsetHeight);
   gallerySlots.forEach((id, i) => {
-    const row = Math.floor(i / columns);
-    const inRow = Math.min(columns, total - row * columns);
-    const left = (W - inRow * width - (inRow - 1) * gap) / 2;
-    const offset = i % columns;
-    out[id] = state(left + offset * (width + gap), top + row * (height + gap) + (offset % 2 ? 9 : 0), width, height,
-      { r: [-3, 3, -2, 3][i % 4], pad: mobile ? 6 : 9, foot: mobile ? 25 : 34, cap: 1, z: 2 + i, zoom: 1.02 });
+    const { x, y, w, h, ...frame } = frames[i];
+    out[id] = state(x, y, w, h, { ...frame, cap: 1, z: 2 + i, zoom: 1.02 });
   });
   return out;
 }
 
 function reel() {
   const out = blank();
-  const width = mobile ? W * .73 : Math.min(W * .36, 560);
-  const height = mobile ? H * .41 : H * (H < 660 ? .39 : .45);
-  const gap = mobile ? 14 : 24;
-  const y = H * (mobile ? .38 : H < 660 ? .40 : .35);
-  const start = gallerySlots.length === 1 ? (W - width) / 2 : mobile ? 25 : W * .065;
+  const frames = reelFrames(W, H, gallerySlots.length);
   gallerySlots.forEach((id, i) => {
-    out[id] = state(start + i * (width + gap), y, width, height,
-      { pad: mobile ? 6 : 9, foot: mobile ? 28 : 36, cap: 1, z: 2 + i });
+    const { x, y, w, h, ...frame } = frames[i];
+    out[id] = state(x, y, w, h, { ...frame, cap: 1, z: 2 + i });
   });
   return out;
 }
 function split(){if(mobile){return state(25,H*.13,W-50,H*.31,{z:2})}return state(W*.53,H*.14,W*.405,H*.73,{z:2})}
 function postcard(){if(mobile)return state(25,H*.115,W-50,H*(H<690?.29:.36),{pad:7,foot:25,cap:1,z:2});return state(W*.55,H*.14,W*.385,H*.73,{pad:12,foot:40,cap:1,z:2})}
+let pointer = null;
+let reelPhoto = null;
+const homePhoto = () => reelPhoto ?? 3;
+const travelAt = progress => layouts.reelTravel * ease(0, expansionStart, progress);
+
+window.addEventListener('pointermove', event => {
+  if (event.pointerType === 'mouse') pointer = { x: event.clientX, y: event.clientY };
+  else pointer = null;
+}, { passive: true });
+window.addEventListener('pointerout', event => {
+  if (!event.relatedTarget) pointer = null;
+}, { passive: true });
+window.addEventListener('blur', () => { pointer = null; });
+
+function updateReelSelection(progress, previousChapter) {
+  if (chapter < 3 || (chapter === 3 && progress < expansionStart)) {
+    reelPhoto = null;
+    return;
+  }
+  if (reelPhoto !== null || !gallerySlots.length) return;
+
+  // Sample once at the start of the expansion and keep the same photo during the return trip.
+  const focused = gallerySlots.findIndex(id => tiles[id].button === document.activeElement);
+  const fromReel = previousChapter === 3;
+  const index = selectReelFrame(gallerySlots.map(id => layouts.reel[id]), W,
+    travelAt(expansionStart), fromReel ? pointer : null, fromReel ? focused : -1);
+  reelPhoto = gallerySlots[index];
+}
+
 const deep=[16,46,35],paper=[245,243,227],rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')})`;
 // Each chapter ends with the next chapter's opening composition. Time inside
 // each chapter is scroll progress, so the handoffs work in both directions.
@@ -253,16 +308,15 @@ function composition(chapter, progress) {
       break;
     }
     case 3: {
-      const travel = layouts.reelTravel * ease(0, .76, progress);
-      const expand = ease(.73, 1, progress);
+      const travel = travelAt(progress);
+      const expand = ease(expansionStart, 1, progress);
       a = layouts.reel.map((frame, id) => {
         const x = frame.x - travel;
         const top = photos.length + 2;
-        if (id === 3 && reelFocus === 3) return blend({ ...frame, x, z: top }, full({ z: top }), expand);
+        if (id === homePhoto() && expand > 0) return blend({ ...frame, x, z: top }, full({ z: top }), expand);
         const side = x + frame.w / 2 < W / 2 ? -1 : 1;
         return { ...frame, x: x + side * W * .25 * expand, o: frame.o * (1 - expand) };
       });
-      if (reelFocus !== 3) a[3] = full({ z: photos.length + 2, o: expand });
       shade = expand;
       film = 1 - expand;
       copyOut = ease(.68, .87, progress);
@@ -272,7 +326,7 @@ function composition(chapter, progress) {
     case 4: {
       const split = ease(.55, 1, progress);
       const push = lerp(1, 1.12, ease(0, .55, progress));
-      a[3] = blend(full({ zoom: push, z: 2 }), layouts.split, split);
+      a[homePhoto()] = blend(full({ zoom: push, z: 2 }), layouts.split, split);
       light = split;
       shade = 1 - split;
       copyOut = ease(.45, .77, progress);
@@ -283,9 +337,14 @@ function composition(chapter, progress) {
     case 5: {
       const dissolve = ease(.12, .46, progress);
       const expand = ease(.72, 1, progress);
-      a[3] = { ...layouts.split, o: dissolve === 1 ? 0 : 1, z: 2 };
-      a[2] = { ...layouts.split, o: dissolve, z: 3, clip: lerp(14, 0, dissolve) };
-      a[4] = blend({ ...layouts.split, o: 0, z: 5, clip: 12 }, full({ z: 5 }), expand);
+      const outgoing = homePhoto();
+      if (outgoing === 2) {
+        a[2] = layouts.split;
+      } else {
+        a[outgoing] = { ...layouts.split, o: dissolve === 1 ? 0 : 1, z: 2 };
+        a[2] = { ...layouts.split, o: dissolve, z: 3, clip: lerp(14, 0, dissolve) };
+      }
+      if (expand > 0) a[4] = blend({ ...layouts.split, o: 0, z: 5, clip: 12 }, full({ z: 5 }), expand);
       light = 1 - expand;
       shade = expand;
       lines = [1, ease(.07, .26, progress), ease(.30, .50, progress)];
@@ -348,10 +407,12 @@ function paint() {
 
   const y = window.scrollY;
   const stop = positions.at(-1).end - H;
+  const previousChapter = chapter;
   chapter = positions.findLastIndex(position => position && position.start <= y + .51);
   chapter = Math.max(0, chapter);
   const position = positions[chapter];
   const localProgress = clamp((y - position.start) / (position.end - position.start));
+  updateReelSelection(localProgress, previousChapter);
   const frame = composition(chapter, localProgress);
   let current = frame.copyOut < .55 ? chapter : -1;
   const incoming = nextChapter(chapter);
@@ -421,7 +482,7 @@ function measure() {
   mobile = W <= 820;
   const strip = reel();
   const first = strip[gallerySlots[0]];
-  const destination = strip[reelFocus];
+  const destination = strip[gallerySlots.at(-1)];
   const reelTravel = destination ? destination.x + destination.w / 2 - W / 2 : 0;
   layouts = { cards: cards(), reel: strip, reelTravel, split: split(), postcard: postcard() };
   if (first) {
@@ -492,6 +553,7 @@ const reelLength = clamp((gallery.length - 1) / 3, .58, 1.85);
 reelMarker.style.setProperty('--span', String(reelSpan * reelLength));
 
 document.querySelectorAll('[data-gallery-card], [data-postcard]').forEach(link => {
+  if (link.hasAttribute('data-postcard')) link.setAttribute('aria-label', 'Open ' + photos[4].title);
   link.setAttribute('aria-haspopup', 'dialog');
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

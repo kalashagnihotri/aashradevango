@@ -10,7 +10,7 @@ The authenticated `/?preview=1` path remains with the existing CMS renderer. Dra
 
 ## Motion
 
-The stage follows native scroll and calculates each frame from the current scroll position. Reversing direction retraces the same animation. The same five photograph elements are reused as they fill the stage, gather into cards, slide through the reel and frame the closing postcard. Card and reel geometry is calculated when the viewport is measured. The room stays behind the incoming image through the values dissolve.
+The stage follows native scroll and calculates each frame from the current scroll position. Reversing direction retraces the same animation. Photograph elements are reused as they fill the stage, gather into cards, slide through the reel and frame the closing postcard. Card and reel geometry is calculated when the viewport is measured. The photo carried out of the reel stays behind the incoming image through the values dissolve.
 
 Reduced motion, the published **Off** setting and compact viewports use the regular reading layout. The normal HTML includes all copy, links and gallery photographs for browsers with JavaScript disabled. Chapter hashes work in both layouts. The previous experimental Shelter uses a still photograph and the independent app no longer depends on Three.js.
 
@@ -33,3 +33,7 @@ Open the staff workspace and choose **Website → Navigation, footer and theme �
 Save the working settings, then use **Preview homepage photo cards** from the staff dashboard. Publish the reviewed site to apply them to the public homepage. Media-library images require approval to appear in a release.
 
 The card sizes, reveal timings, and reel travel are calculated from the displayed list. The photo dialog uses the same card data in the animated and reduced-motion layouts. The migration adds settings and versioned card rows. Apply the migration during the hosted build with the one-time `AASHRAYALAYA_MIGRATE_CMS=1` build variable.
+
+Media Library shows a **Homepage crop preview** as soon as staff choose a photo. The collage, reel and expanded frames share their sizing with the homepage. Select Desktop or Phone, adjust the asset’s focal point, and use the preview count to compare different gallery sizes. These controls preview the selected file before saving and remain available on saved images.
+
+During the reel, the photo under the mouse pointer at the start of the expansion carries into the following chapter. Keyboard focus or the card nearest the center supplies the choice when the pointer leaves the cards. A single choice persists through the handoff and reverse scroll until the visitor returns to the reel before the expansion.

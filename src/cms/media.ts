@@ -23,7 +23,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     staticDir: path.resolve(process.env.CMS_MEDIA_DIR || '.local/media'),
-    mimeTypes: ['image/jpeg','image/png','image/webp','video/mp4'], pasteURL:false, hideRemoveFile:true,
+    mimeTypes: ['image/jpeg','image/png','image/webp','video/mp4'], pasteURL:false, hideRemoveFile:true, focalPoint:false,
     modifyResponseHeaders: ({headers}) => {
       headers.set('Cache-Control','private, no-store, max-age=0')
       headers.set('X-Content-Type-Options','nosniff')
@@ -77,6 +77,10 @@ export const Media: CollectionConfig = {
     {name:'provenance',type:'select',required:true,options:['illustration','photograph','identity'],defaultValue:'illustration'},
     {name:'rights',type:'textarea',maxLength:1500,label:'Private permission or licence review'},
     {name:'status',type:'select',required:true,defaultValue:'pending',options:['pending','approved','withdrawn']},
-    {name:'focalX',type:'number',min:0,max:1,defaultValue:0.5}, {name:'focalY',type:'number',min:0,max:1,defaultValue:0.5},
+    {name:'focalX',label:'Horizontal focal point',type:'number',min:0,max:1,defaultValue:0.5,
+      admin:{description:'0 is left, 0.5 is center, and 1 is right.'}},
+    {name:'focalY',label:'Vertical focal point',type:'number',min:0,max:1,defaultValue:0.5,
+      admin:{description:'0 is top, 0.5 is center, and 1 is bottom.'}},
+    {name:'cinematicPreview',type:'ui',admin:{components:{Field:'/cms/CinematicMediaPreview#CinematicMediaPreview'}}},
   ],
 }

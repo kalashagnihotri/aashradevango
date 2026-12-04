@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir, cp, rm, access } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escapeHTML as escape, galleryFigures, galleryJSON } from './gallery.mjs';
+import { collageFrames, reelFrames, selectReelFrame } from './photo-layout.mjs';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const output = join(root, 'dist', 'cinematic');
@@ -74,6 +75,9 @@ export async function render(site,photos,{assetDir=join(root,'public')}={}){
     if(p.illustrative)credits.push(`<a href="${escape(webUrl(p.creditUrl))}">${escape(p.credit)}</a>`);
   }
   v.PHOTOS=JSON.stringify(clientPhotos);
+  v.COLLAGE_FRAMES=collageFrames.toString();
+  v.REEL_FRAMES=reelFrames.toString();
+  v.SELECT_REEL_FRAME=selectReelFrame.toString();
   v.STATIC_GALLERY=galleryFigures(clientPhotos.slice(1));
   v.GALLERY_JSON=galleryJSON(clientPhotos.slice(1));
   v.PHOTO_CREDITS=credits.length?`<details><summary>Illustrative photo credits</summary><p>${credits.join('<br>')}</p></details>`:'';

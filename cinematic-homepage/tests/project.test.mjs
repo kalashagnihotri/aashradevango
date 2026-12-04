@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { render, root } from '../scripts/build.mjs';
 import { migrate } from '../scripts/migrate-legacy.mjs';
 import { applyGallery } from '../scripts/gallery.mjs';
+import { reelFrames, selectReelFrame } from '../scripts/photo-layout.mjs';
 const require=createRequire(import.meta.url),withCinematic=require('../scripts/cinematic-next.cjs');
 const configs=async()=>Promise.all(['site','photos'].map(n=>readFile(join(root,'config',n+'.json'),'utf8').then(JSON.parse)));
 
@@ -94,4 +95,16 @@ test('gallery overrides keep the original markup with safe, matching motion data
   const empty = applyGallery(html, []);
   assert.match(empty, /data-gallery-size="0"/);
   assert.doesNotMatch(empty, /data-gallery-card=|href="#memories"/);
+});
+
+test('reel selection favors the visible pointer target, then the focused or centered card', () => {
+  const width = 1440;
+  const frames = reelFrames(width, 900, 4);
+  const last = frames.at(-1);
+  const travel = last.x + last.w / 2 - width / 2;
+  const pointer = { x: 180, y: last.y + last.h / 2 };
+  assert.equal(selectReelFrame(frames, width, travel, pointer, 3), 2);
+  assert.equal(selectReelFrame(frames, width, travel, null, 2), 2);
+  assert.equal(selectReelFrame(frames, width, travel, {x: 300, y: 0}, 0), 3);
+  assert.equal(selectReelFrame([], width, 0, null), -1);
 });
