@@ -1,0 +1,2088 @@
+{
+  "schema_version": 1,
+  "project": "AASHRAYALAYA SEVA FOUNDATION",
+  "source_specification": "docs/08-ASSET-PRODUCTION.md",
+  "status": "concept asset starter pack; not production publication approval",
+  "assets": [
+    {
+      "id": "H01",
+      "slug": "hero-portrait",
+      "category": "homepage",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-01-master.png",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "alt": "Illustrative portrait of an older woman resting beside a timber doorway with green hills beyond.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.35
+      },
+      "intended_uses": [
+        "Homepage editorial hero",
+        "Mission page portrait"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/homepage/hero-portrait-1122.webp",
+        "url": "/assets/aashrayalaya/homepage/hero-portrait-1122.webp",
+        "bytes": 237880,
+        "width": 1122,
+        "height": 1402
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait-480.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait-480.webp",
+          "bytes": 65666,
+          "width": 480,
+          "height": 600
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait-704.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait-704.webp",
+          "bytes": 69142,
+          "width": 704,
+          "height": 880
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait-768.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait-768.webp",
+          "bytes": 138750,
+          "width": 768,
+          "height": 960
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait-960.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait-960.webp",
+          "bytes": 190886,
+          "width": 960,
+          "height": 1200
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait-1122.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait-1122.webp",
+          "bytes": 237880,
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-portrait.jpg",
+          "url": "/assets/aashrayalaya/homepage/hero-portrait.jpg",
+          "bytes": 253088,
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "notes": "Primary suggested image. Full-size generated source, not a real resident. Subject on right; preserve the face in mobile layouts."
+    },
+    {
+      "id": "H01-W",
+      "slug": "hero-landscape-crop",
+      "category": "homepage",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-01-master.png",
+      "source_dimensions": [
+        1122,
+        898
+      ],
+      "alt": "Illustrative older woman by a sunlit doorway overlooking green hills.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.75,
+        "y": 0.3
+      },
+      "intended_uses": [
+        "Alternative wide editorial hero"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/homepage/hero-landscape-crop-1122.webp",
+        "url": "/assets/aashrayalaya/homepage/hero-landscape-crop-1122.webp",
+        "bytes": 148712,
+        "width": 1122,
+        "height": 898
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-landscape-crop-480.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-landscape-crop-480.webp",
+          "bytes": 38622,
+          "width": 480,
+          "height": 384
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-landscape-crop-768.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-landscape-crop-768.webp",
+          "bytes": 85174,
+          "width": 768,
+          "height": 615
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-landscape-crop-960.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-landscape-crop-960.webp",
+          "bytes": 115838,
+          "width": 960,
+          "height": 768
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/hero-landscape-crop-1122.webp",
+          "url": "/assets/aashrayalaya/homepage/hero-landscape-crop-1122.webp",
+          "bytes": 148712,
+          "width": 1122,
+          "height": 898
+        }
+      ],
+      "notes": "Use visible provenance caption if realistic. Do not place in actual-facility or verified-gallery slots."
+    },
+    {
+      "id": "H01-ALT1",
+      "slug": "hero-alternative-01",
+      "category": "alternatives",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-02-master.png",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "alt": "Illustrative portrait of an older woman sitting beside a rustic doorway.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.35
+      },
+      "intended_uses": [
+        "Alternative hero",
+        "About page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/alternatives/hero-alternative-01-1122.webp",
+        "url": "/assets/aashrayalaya/alternatives/hero-alternative-01-1122.webp",
+        "bytes": 226634,
+        "width": 1122,
+        "height": 1402
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-01-480.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-01-480.webp",
+          "bytes": 73228,
+          "width": 480,
+          "height": 600
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-01-768.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-01-768.webp",
+          "bytes": 156674,
+          "width": 768,
+          "height": 960
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-01-1122.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-01-1122.webp",
+          "bytes": 226634,
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "notes": "Use visible provenance caption if realistic. Do not place in actual-facility or verified-gallery slots."
+    },
+    {
+      "id": "H01-ALT2",
+      "slug": "hero-alternative-02",
+      "category": "alternatives",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-03-master.png",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "alt": "Illustrative portrait of an older woman sitting beside a rustic doorway.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.35
+      },
+      "intended_uses": [
+        "Alternative hero",
+        "About page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/alternatives/hero-alternative-02-1122.webp",
+        "url": "/assets/aashrayalaya/alternatives/hero-alternative-02-1122.webp",
+        "bytes": 227226,
+        "width": 1122,
+        "height": 1402
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-02-480.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-02-480.webp",
+          "bytes": 75214,
+          "width": 480,
+          "height": 600
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-02-768.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-02-768.webp",
+          "bytes": 158344,
+          "width": 768,
+          "height": 960
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-02-1122.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-02-1122.webp",
+          "bytes": 227226,
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "notes": "Use visible provenance caption if realistic. Do not place in actual-facility or verified-gallery slots."
+    },
+    {
+      "id": "H01-ALT3",
+      "slug": "hero-alternative-03",
+      "category": "alternatives",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-04-master.png",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "alt": "Illustrative portrait of an older woman sitting beside a rustic doorway.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.35
+      },
+      "intended_uses": [
+        "Alternative hero",
+        "About page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/alternatives/hero-alternative-03-1122.webp",
+        "url": "/assets/aashrayalaya/alternatives/hero-alternative-03-1122.webp",
+        "bytes": 229368,
+        "width": 1122,
+        "height": 1402
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-03-480.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-03-480.webp",
+          "bytes": 71130,
+          "width": 480,
+          "height": 600
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-03-768.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-03-768.webp",
+          "bytes": 155068,
+          "width": 768,
+          "height": 960
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-03-1122.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-03-1122.webp",
+          "bytes": 229368,
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "notes": "Use visible provenance caption if realistic. Do not place in actual-facility or verified-gallery slots."
+    },
+    {
+      "id": "H01-ALT4",
+      "slug": "hero-alternative-04",
+      "category": "alternatives",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/hero-portrait-05-master.png",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "alt": "Illustrative portrait of an older woman sitting beside a rustic doorway.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.35
+      },
+      "intended_uses": [
+        "Alternative hero",
+        "About page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/alternatives/hero-alternative-04-1122.webp",
+        "url": "/assets/aashrayalaya/alternatives/hero-alternative-04-1122.webp",
+        "bytes": 223140,
+        "width": 1122,
+        "height": 1402
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-04-480.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-04-480.webp",
+          "bytes": 74144,
+          "width": 480,
+          "height": 600
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-04-768.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-04-768.webp",
+          "bytes": 157538,
+          "width": 768,
+          "height": 960
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/hero-alternative-04-1122.webp",
+          "url": "/assets/aashrayalaya/alternatives/hero-alternative-04-1122.webp",
+          "bytes": 223140,
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "notes": "Use visible provenance caption if realistic. Do not place in actual-facility or verified-gallery slots."
+    },
+    {
+      "id": "H02",
+      "slug": "foothills",
+      "category": "homepage",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-a.png; crop (2, 2, 762, 395)",
+      "source_dimensions": [
+        699,
+        393
+      ],
+      "alt": "Illustrative rolling green foothills, scattered village houses and warm morning sunlight.",
+      "caption": "AI-generated regional impression inspired by Himachal Pradesh. Not a verified view of Mehre or the foundation.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "intended_uses": [
+        "Regional context",
+        "About",
+        "Contact context without directions"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/homepage/foothills-699.webp",
+        "url": "/assets/aashrayalaya/homepage/foothills-699.webp",
+        "bytes": 83000,
+        "width": 699,
+        "height": 393
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/homepage/foothills-320.webp",
+          "url": "/assets/aashrayalaya/homepage/foothills-320.webp",
+          "bytes": 21608,
+          "width": 320,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/foothills-480.webp",
+          "url": "/assets/aashrayalaya/homepage/foothills-480.webp",
+          "bytes": 44238,
+          "width": 480,
+          "height": 270
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/foothills-699.webp",
+          "url": "/assets/aashrayalaya/homepage/foothills-699.webp",
+          "bytes": 83000,
+          "width": 699,
+          "height": 393
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/foothills.jpg",
+          "url": "/assets/aashrayalaya/homepage/foothills.jpg",
+          "bytes": 78832,
+          "width": 699,
+          "height": 393
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H02-ALT",
+      "slug": "foothills-haze",
+      "category": "alternatives",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (2, 2, 765, 230)",
+      "source_dimensions": [
+        763,
+        228
+      ],
+      "alt": "Illustrative layered green foothills under soft morning haze.",
+      "caption": "AI-generated regional impression inspired by Himachal Pradesh. Not a verified view of Mehre or the foundation.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Regional panoramic divider"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/alternatives/foothills-haze-763.webp",
+        "url": "/assets/aashrayalaya/alternatives/foothills-haze-763.webp",
+        "bytes": 45690,
+        "width": 763,
+        "height": 228
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/alternatives/foothills-haze-320.webp",
+          "url": "/assets/aashrayalaya/alternatives/foothills-haze-320.webp",
+          "bytes": 8978,
+          "width": 320,
+          "height": 96
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/foothills-haze-480.webp",
+          "url": "/assets/aashrayalaya/alternatives/foothills-haze-480.webp",
+          "bytes": 19958,
+          "width": 480,
+          "height": 143
+        },
+        {
+          "path": "public/assets/aashrayalaya/alternatives/foothills-haze-763.webp",
+          "url": "/assets/aashrayalaya/alternatives/foothills-haze-763.webp",
+          "bytes": 45690,
+          "width": 763,
+          "height": 228
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H03",
+      "slug": "human-connection",
+      "category": "homepage",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (1170, 2, 1533, 230)",
+      "source_dimensions": [
+        304,
+        228
+      ],
+      "alt": "Illustrative younger woman and older woman smiling together, hands resting close.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.65,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Mission and human connection",
+        "Support"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/homepage/human-connection-304.webp",
+        "url": "/assets/aashrayalaya/homepage/human-connection-304.webp",
+        "bytes": 24022,
+        "width": 304,
+        "height": 228
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/homepage/human-connection-240.webp",
+          "url": "/assets/aashrayalaya/homepage/human-connection-240.webp",
+          "bytes": 16354,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/homepage/human-connection-304.webp",
+          "url": "/assets/aashrayalaya/homepage/human-connection-304.webp",
+          "bytes": 24022,
+          "width": 304,
+          "height": 228
+        }
+      ],
+      "notes": "Small native crop. Use only as a small editorial image; no implication of real staff or residents."
+    },
+    {
+      "id": "A01",
+      "slug": "mission-portrait",
+      "category": "about",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-a.png; crop (394, 680, 762, 1020)",
+      "source_dimensions": [
+        272,
+        340
+      ],
+      "alt": "Illustrative portrait of a smiling older woman wearing glasses and a patterned shawl.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "intended_uses": [
+        "About or mission portrait"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/about/mission-portrait-272.webp",
+        "url": "/assets/aashrayalaya/about/mission-portrait-272.webp",
+        "bytes": 31108,
+        "width": 272,
+        "height": 340
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/about/mission-portrait-240.webp",
+          "url": "/assets/aashrayalaya/about/mission-portrait-240.webp",
+          "bytes": 25084,
+          "width": 240,
+          "height": 300
+        },
+        {
+          "path": "public/assets/aashrayalaya/about/mission-portrait-272.webp",
+          "url": "/assets/aashrayalaya/about/mission-portrait-272.webp",
+          "bytes": 31108,
+          "width": 272,
+          "height": 340
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-01",
+      "slug": "living-courtyard",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (1170, 244, 1533, 477)",
+      "source_dimensions": [
+        311,
+        233
+      ],
+      "alt": "Concept illustration of a modest courtyard with a covered veranda and green hills.",
+      "caption": "AI-generated concept of a possible care environment. Not an existing Aashrayalaya facility or approved building design.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Proposed residential care",
+        "Care page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/living-courtyard-311.webp",
+        "url": "/assets/aashrayalaya/care/living-courtyard-311.webp",
+        "bytes": 27270,
+        "width": 311,
+        "height": 233
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/living-courtyard-240.webp",
+          "url": "/assets/aashrayalaya/care/living-courtyard-240.webp",
+          "bytes": 17002,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/living-courtyard-311.webp",
+          "url": "/assets/aashrayalaya/care/living-courtyard-311.webp",
+          "bytes": 27270,
+          "width": 311,
+          "height": 233
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-02",
+      "slug": "sheltered-home",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (1040, 2, 1533, 271)",
+      "source_dimensions": [
+        359,
+        269
+      ],
+      "alt": "Concept illustration of a timber-and-stone home and sheltered entrance.",
+      "caption": "AI-generated concept of a possible care environment. Not an existing Aashrayalaya facility or approved building design.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Proposed accommodation",
+        "Care page"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/sheltered-home-359.webp",
+        "url": "/assets/aashrayalaya/care/sheltered-home-359.webp",
+        "bytes": 35830,
+        "width": 359,
+        "height": 269
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/sheltered-home-240.webp",
+          "url": "/assets/aashrayalaya/care/sheltered-home-240.webp",
+          "bytes": 17572,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/sheltered-home-320.webp",
+          "url": "/assets/aashrayalaya/care/sheltered-home-320.webp",
+          "bytes": 28414,
+          "width": 320,
+          "height": 240
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/sheltered-home-359.webp",
+          "url": "/assets/aashrayalaya/care/sheltered-home-359.webp",
+          "bytes": 35830,
+          "width": 359,
+          "height": 269
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-03",
+      "slug": "comfortable-room",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (724, 633, 1125, 879)",
+      "source_dimensions": [
+        328,
+        246
+      ],
+      "alt": "Concept illustration of a modest room with two beds, timber furniture and a wide window.",
+      "caption": "AI-generated concept of a possible care environment. Not an existing Aashrayalaya facility or approved building design.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Proposed accommodation",
+        "Care category card"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/comfortable-room-328.webp",
+        "url": "/assets/aashrayalaya/care/comfortable-room-328.webp",
+        "bytes": 22470,
+        "width": 328,
+        "height": 246
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/comfortable-room-240.webp",
+          "url": "/assets/aashrayalaya/care/comfortable-room-240.webp",
+          "bytes": 13012,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/comfortable-room-320.webp",
+          "url": "/assets/aashrayalaya/care/comfortable-room-320.webp",
+          "bytes": 20600,
+          "width": 320,
+          "height": 240
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/comfortable-room-328.webp",
+          "url": "/assets/aashrayalaya/care/comfortable-room-328.webp",
+          "bytes": 22470,
+          "width": 328,
+          "height": 246
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-04",
+      "slug": "healthcare-support",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (2, 633, 378, 850)",
+      "source_dimensions": [
+        289,
+        217
+      ],
+      "alt": "Illustration of a healthcare professional checking an older woman’s blood pressure outdoors.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Proposed health support"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/healthcare-support-289.webp",
+        "url": "/assets/aashrayalaya/care/healthcare-support-289.webp",
+        "bytes": 20542,
+        "width": 289,
+        "height": 217
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/healthcare-support-240.webp",
+          "url": "/assets/aashrayalaya/care/healthcare-support-240.webp",
+          "bytes": 15250,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/healthcare-support-289.webp",
+          "url": "/assets/aashrayalaya/care/healthcare-support-289.webp",
+          "bytes": 20542,
+          "width": 289,
+          "height": 217
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-05",
+      "slug": "nourishing-meals",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (398, 633, 705, 850)",
+      "source_dimensions": [
+        289,
+        217
+      ],
+      "alt": "Illustrative meal with rice, vegetables, lentils and flatbread served on a metal thali.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Nutrition and meals"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/nourishing-meals-289.webp",
+        "url": "/assets/aashrayalaya/care/nourishing-meals-289.webp",
+        "bytes": 23682,
+        "width": 289,
+        "height": 217
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/nourishing-meals-240.webp",
+          "url": "/assets/aashrayalaya/care/nourishing-meals-240.webp",
+          "bytes": 17460,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/nourishing-meals-289.webp",
+          "url": "/assets/aashrayalaya/care/nourishing-meals-289.webp",
+          "bytes": 23682,
+          "width": 289,
+          "height": 217
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-06",
+      "slug": "garden-activity",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (385, 837, 764, 1021)",
+      "source_dimensions": [
+        245,
+        184
+      ],
+      "alt": "Illustration of an older man and younger woman tending plants together in a garden.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Nature and wellbeing",
+        "Volunteering"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/garden-activity-245.webp",
+        "url": "/assets/aashrayalaya/care/garden-activity-245.webp",
+        "bytes": 18982,
+        "width": 245,
+        "height": 184
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/garden-activity-240.webp",
+          "url": "/assets/aashrayalaya/care/garden-activity-240.webp",
+          "bytes": 18126,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/garden-activity-245.webp",
+          "url": "/assets/aashrayalaya/care/garden-activity-245.webp",
+          "bytes": 18982,
+          "width": 245,
+          "height": 184
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-07",
+      "slug": "creative-activity",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (1145, 633, 1533, 879)",
+      "source_dimensions": [
+        328,
+        246
+      ],
+      "alt": "Illustration of an older man enjoying painting at an outdoor table.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.65,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Recreation and hobbies"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/creative-activity-328.webp",
+        "url": "/assets/aashrayalaya/care/creative-activity-328.webp",
+        "bytes": 21450,
+        "width": 328,
+        "height": 246
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/creative-activity-240.webp",
+          "url": "/assets/aashrayalaya/care/creative-activity-240.webp",
+          "bytes": 13428,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/creative-activity-320.webp",
+          "url": "/assets/aashrayalaya/care/creative-activity-320.webp",
+          "bytes": 20108,
+          "width": 320,
+          "height": 240
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/creative-activity-328.webp",
+          "url": "/assets/aashrayalaya/care/creative-activity-328.webp",
+          "bytes": 21450,
+          "width": 328,
+          "height": 246
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-08",
+      "slug": "mobility-companionship",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (386, 244, 764, 478)",
+      "source_dimensions": [
+        312,
+        234
+      ],
+      "alt": "Illustration of a small group of older adults walking together under trees, one using a walking aid.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Mobility and companionship"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/mobility-companionship-312.webp",
+        "url": "/assets/aashrayalaya/care/mobility-companionship-312.webp",
+        "bytes": 31484,
+        "width": 312,
+        "height": 234
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/mobility-companionship-240.webp",
+          "url": "/assets/aashrayalaya/care/mobility-companionship-240.webp",
+          "bytes": 20162,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/mobility-companionship-312.webp",
+          "url": "/assets/aashrayalaya/care/mobility-companionship-312.webp",
+          "bytes": 31484,
+          "width": 312,
+          "height": 234
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H04-09",
+      "slug": "gentle-assistance",
+      "category": "care",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (2, 244, 371, 478)",
+      "source_dimensions": [
+        312,
+        234
+      ],
+      "alt": "Illustrative image of a younger woman accompanying an older woman in a garden.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Personal assistance",
+        "Wellbeing"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/care/gentle-assistance-312.webp",
+        "url": "/assets/aashrayalaya/care/gentle-assistance-312.webp",
+        "bytes": 19720,
+        "width": 312,
+        "height": 234
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/care/gentle-assistance-240.webp",
+          "url": "/assets/aashrayalaya/care/gentle-assistance-240.webp",
+          "bytes": 13360,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/care/gentle-assistance-312.webp",
+          "url": "/assets/aashrayalaya/care/gentle-assistance-312.webp",
+          "bytes": 19720,
+          "width": 312,
+          "height": 234
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H05",
+      "slug": "shelter-poster-wide",
+      "category": "motion",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (375, 491, 1149, 823)",
+      "source_dimensions": [
+        531,
+        332
+      ],
+      "alt": "Symbolic sculptural green mountain layers framing an illuminated open doorway.",
+      "caption": "AI-generated symbolic artwork about shelter and belonging; not the actual facility.",
+      "focal_point": {
+        "x": 0.52,
+        "y": 0.55
+      },
+      "intended_uses": [
+        "Three.js static fallback",
+        "The Shelter section"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/motion/shelter-poster-wide-531.webp",
+        "url": "/assets/aashrayalaya/motion/shelter-poster-wide-531.webp",
+        "bytes": 28412,
+        "width": 531,
+        "height": 332
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-wide-320.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-wide-320.webp",
+          "bytes": 12674,
+          "width": 320,
+          "height": 200
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-wide-480.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-wide-480.webp",
+          "bytes": 23810,
+          "width": 480,
+          "height": 300
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-wide-531.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-wide-531.webp",
+          "bytes": 28412,
+          "width": 531,
+          "height": 332
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-wide.jpg",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-wide.jpg",
+          "bytes": 34759,
+          "width": 531,
+          "height": 332
+        }
+      ],
+      "notes": "Prototype art-direction still; not an actual render of the eventual Three.js scene. Native crop resolution is limited; match or replace after scene implementation."
+    },
+    {
+      "id": "H05-P",
+      "slug": "shelter-poster-portrait",
+      "category": "motion",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (375, 491, 1149, 823)",
+      "source_dimensions": [
+        266,
+        332
+      ],
+      "alt": "Symbolic illuminated doorway framed by folded green hills.",
+      "caption": "AI-generated symbolic artwork; not an actual building.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Mobile static fallback"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/motion/shelter-poster-portrait-266.webp",
+        "url": "/assets/aashrayalaya/motion/shelter-poster-portrait-266.webp",
+        "bytes": 16150,
+        "width": 266,
+        "height": 332
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-portrait-240.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-portrait-240.webp",
+          "bytes": 13522,
+          "width": 240,
+          "height": 300
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-poster-portrait-266.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-poster-portrait-266.webp",
+          "bytes": 16150,
+          "width": 266,
+          "height": 332
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H05-ALT",
+      "slug": "shelter-panorama",
+      "category": "motion",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (2, 291, 1533, 614)",
+      "source_dimensions": [
+        1531,
+        323
+      ],
+      "alt": "Illustrated layered green and ivory hills surrounding a warm open door.",
+      "caption": "AI-generated symbolic artwork; not an actual building.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Alternative wide decorative banner",
+        "Scene visual reference"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/motion/shelter-panorama-1531.webp",
+        "url": "/assets/aashrayalaya/motion/shelter-panorama-1531.webp",
+        "bytes": 128706,
+        "width": 1531,
+        "height": 323
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-panorama-480.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-panorama-480.webp",
+          "bytes": 12008,
+          "width": 480,
+          "height": 101
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-panorama-768.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-panorama-768.webp",
+          "bytes": 29296,
+          "width": 768,
+          "height": 162
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-panorama-1200.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-panorama-1200.webp",
+          "bytes": 75594,
+          "width": 1200,
+          "height": 253
+        },
+        {
+          "path": "public/assets/aashrayalaya/motion/shelter-panorama-1531.webp",
+          "url": "/assets/aashrayalaya/motion/shelter-panorama-1531.webp",
+          "bytes": 128706,
+          "width": 1531,
+          "height": 323
+        }
+      ],
+      "notes": "Wide panoramic source from concept sheet. Good for wide banner; not a true 3D render."
+    },
+    {
+      "id": "H07-01",
+      "slug": "tea-and-conversation",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-a.png; crop (780, 2, 1533, 395)",
+      "source_dimensions": [
+        590,
+        393
+      ],
+      "alt": "Illustration of three older adults talking together in a sunny garden courtyard.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.62,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Life at Aashrayalaya concept section",
+        "Companionship"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/tea-and-conversation-590.webp",
+        "url": "/assets/aashrayalaya/life/tea-and-conversation-590.webp",
+        "bytes": 73632,
+        "width": 590,
+        "height": 393
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/tea-and-conversation-320.webp",
+          "url": "/assets/aashrayalaya/life/tea-and-conversation-320.webp",
+          "bytes": 28684,
+          "width": 320,
+          "height": 213
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/tea-and-conversation-480.webp",
+          "url": "/assets/aashrayalaya/life/tea-and-conversation-480.webp",
+          "bytes": 54390,
+          "width": 480,
+          "height": 320
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/tea-and-conversation-590.webp",
+          "url": "/assets/aashrayalaya/life/tea-and-conversation-590.webp",
+          "bytes": 73632,
+          "width": 590,
+          "height": 393
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H07-02",
+      "slug": "friends-in-the-garden",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-b.png; crop (499, 2, 1016, 271)",
+      "source_dimensions": [
+        404,
+        269
+      ],
+      "alt": "Illustration of three older people smiling and sharing tea outdoors.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.53,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Daily life concept section"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/friends-in-the-garden-404.webp",
+        "url": "/assets/aashrayalaya/life/friends-in-the-garden-404.webp",
+        "bytes": 38494,
+        "width": 404,
+        "height": 269
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/friends-in-the-garden-240.webp",
+          "url": "/assets/aashrayalaya/life/friends-in-the-garden-240.webp",
+          "bytes": 16500,
+          "width": 240,
+          "height": 160
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/friends-in-the-garden-320.webp",
+          "url": "/assets/aashrayalaya/life/friends-in-the-garden-320.webp",
+          "bytes": 26198,
+          "width": 320,
+          "height": 213
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/friends-in-the-garden-404.webp",
+          "url": "/assets/aashrayalaya/life/friends-in-the-garden-404.webp",
+          "bytes": 38494,
+          "width": 404,
+          "height": 269
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H07-03",
+      "slug": "shared-moments",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-a.png; crop (2, 680, 375, 1020)",
+      "source_dimensions": [
+        272,
+        340
+      ],
+      "alt": "Illustration of an older man and woman sitting together and smiling.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Companionship",
+        "Editorial story"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/shared-moments-272.webp",
+        "url": "/assets/aashrayalaya/life/shared-moments-272.webp",
+        "bytes": 23418,
+        "width": 272,
+        "height": 340
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/shared-moments-240.webp",
+          "url": "/assets/aashrayalaya/life/shared-moments-240.webp",
+          "bytes": 19540,
+          "width": 240,
+          "height": 300
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/shared-moments-272.webp",
+          "url": "/assets/aashrayalaya/life/shared-moments-272.webp",
+          "bytes": 23418,
+          "width": 272,
+          "height": 340
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H07-04",
+      "slug": "garden-friendship",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (780, 244, 1155, 478)",
+      "source_dimensions": [
+        312,
+        234
+      ],
+      "alt": "Illustration of two older adults enjoying a moment together outdoors.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.53,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Life and connection"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/garden-friendship-312.webp",
+        "url": "/assets/aashrayalaya/life/garden-friendship-312.webp",
+        "bytes": 23010,
+        "width": 312,
+        "height": 234
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/garden-friendship-240.webp",
+          "url": "/assets/aashrayalaya/life/garden-friendship-240.webp",
+          "bytes": 14900,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/garden-friendship-312.webp",
+          "url": "/assets/aashrayalaya/life/garden-friendship-312.webp",
+          "bytes": 23010,
+          "width": 312,
+          "height": 234
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H07-05",
+      "slug": "indoor-conversation",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (780, 837, 1158, 1021)",
+      "source_dimensions": [
+        245,
+        184
+      ],
+      "alt": "Illustration of two women talking in a sunlit sitting room.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Everyday life concept",
+        "Family support"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/indoor-conversation-245.webp",
+        "url": "/assets/aashrayalaya/life/indoor-conversation-245.webp",
+        "bytes": 14974,
+        "width": 245,
+        "height": 184
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/indoor-conversation-240.webp",
+          "url": "/assets/aashrayalaya/life/indoor-conversation-240.webp",
+          "bytes": 14238,
+          "width": 240,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/indoor-conversation-245.webp",
+          "url": "/assets/aashrayalaya/life/indoor-conversation-245.webp",
+          "bytes": 14974,
+          "width": 245,
+          "height": 184
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "S01",
+      "slug": "volunteer-connection",
+      "category": "support",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-a.png; crop (1170, 680, 1533, 1021)",
+      "source_dimensions": [
+        273,
+        341
+      ],
+      "alt": "Illustration of a younger man and older woman sharing an attentive moment at a table.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.6,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Volunteering",
+        "Support and community"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/support/volunteer-connection-273.webp",
+        "url": "/assets/aashrayalaya/support/volunteer-connection-273.webp",
+        "bytes": 24494,
+        "width": 273,
+        "height": 341
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/support/volunteer-connection-240.webp",
+          "url": "/assets/aashrayalaya/support/volunteer-connection-240.webp",
+          "bytes": 20822,
+          "width": 240,
+          "height": 300
+        },
+        {
+          "path": "public/assets/aashrayalaya/support/volunteer-connection-273.webp",
+          "url": "/assets/aashrayalaya/support/volunteer-connection-273.webp",
+          "bytes": 24494,
+          "width": 273,
+          "height": 341
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "S01-ALT",
+      "slug": "garden-volunteering",
+      "category": "support",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (385, 837, 764, 1021)",
+      "source_dimensions": [
+        276,
+        184
+      ],
+      "alt": "Illustration of a younger woman and older man tending a garden together.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Volunteering concept"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/support/garden-volunteering-276.webp",
+        "url": "/assets/aashrayalaya/support/garden-volunteering-276.webp",
+        "bytes": 21700,
+        "width": 276,
+        "height": 184
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/support/garden-volunteering-240.webp",
+          "url": "/assets/aashrayalaya/support/garden-volunteering-240.webp",
+          "bytes": 17110,
+          "width": 240,
+          "height": 160
+        },
+        {
+          "path": "public/assets/aashrayalaya/support/garden-volunteering-276.webp",
+          "url": "/assets/aashrayalaya/support/garden-volunteering-276.webp",
+          "bytes": 21700,
+          "width": 276,
+          "height": 184
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "H07-06",
+      "slug": "courtyard-walk",
+      "category": "life",
+      "kind": "ai-concept",
+      "approval": "draft-owner-review-required",
+      "publication": "illustrative-only-after-review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (2, 837, 369, 1021)",
+      "source_dimensions": [
+        276,
+        184
+      ],
+      "alt": "Illustration of two older adults walking along a garden path beside a house.",
+      "caption": "AI-generated conceptual imagery. Not a photograph of Aashrayalaya, its residents, staff or facilities.",
+      "focal_point": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Outdoor life concept"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/life/courtyard-walk-276.webp",
+        "url": "/assets/aashrayalaya/life/courtyard-walk-276.webp",
+        "bytes": 19032,
+        "width": 276,
+        "height": 184
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/life/courtyard-walk-240.webp",
+          "url": "/assets/aashrayalaya/life/courtyard-walk-240.webp",
+          "bytes": 14624,
+          "width": 240,
+          "height": 160
+        },
+        {
+          "path": "public/assets/aashrayalaya/life/courtyard-walk-276.webp",
+          "url": "/assets/aashrayalaya/life/courtyard-walk-276.webp",
+          "bytes": 19032,
+          "width": 276,
+          "height": 184
+        }
+      ],
+      "notes": "Extracted from a generated multi-image sheet; native resolution is limited. Use in secondary illustrations or cards, not an expanded full-screen hero. Visible concept label required."
+    },
+    {
+      "id": "B02-S",
+      "slug": "logo-stacked",
+      "category": "brand",
+      "kind": "brand-vector-draft",
+      "approval": "owner-selected reference; derived lockup pending visual review",
+      "publication": "provisional brand use after review",
+      "creator": "Derived locally from owner-selected source; two-color raster cleanup and outline trace",
+      "source": "assets/brand/approved-logo-reference.webp",
+      "source_dimensions": [
+        641,
+        500
+      ],
+      "alt": "Aashrayalaya Seva Foundation",
+      "caption": "",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Header, footer, brand identity"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/brand/logo-stacked.png",
+        "url": "/assets/aashrayalaya/brand/logo-stacked.png",
+        "bytes": 71089,
+        "width": 641,
+        "height": 500
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-stacked-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-stacked-draft.svg",
+          "bytes": 33253
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-stacked-mono-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-stacked-mono-draft.svg",
+          "bytes": 33253
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-stacked-mono.png",
+          "url": "/assets/aashrayalaya/brand/logo-stacked-mono.png",
+          "bytes": 63706,
+          "width": 641,
+          "height": 500
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-stacked.png",
+          "url": "/assets/aashrayalaya/brand/logo-stacked.png",
+          "bytes": 71089,
+          "width": 641,
+          "height": 500
+        }
+      ],
+      "notes": "Provisional trace, not a new logo or approved master vector. Review fine edges, spelling and small-size legibility."
+    },
+    {
+      "id": "B02-H",
+      "slug": "logo-horizontal",
+      "category": "brand",
+      "kind": "brand-vector-draft",
+      "approval": "owner-selected reference; derived lockup pending visual review",
+      "publication": "provisional brand use after review",
+      "creator": "Derived locally from owner-selected source; two-color raster cleanup and outline trace",
+      "source": "assets/brand/approved-logo-reference.webp",
+      "source_dimensions": [
+        919,
+        211
+      ],
+      "alt": "Aashrayalaya Seva Foundation",
+      "caption": "",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Header, footer, brand identity"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/brand/logo-horizontal.png",
+        "url": "/assets/aashrayalaya/brand/logo-horizontal.png",
+        "bytes": 64538,
+        "width": 919,
+        "height": 211
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-horizontal-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-horizontal-draft.svg",
+          "bytes": 22359
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-horizontal-mono-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-horizontal-mono-draft.svg",
+          "bytes": 22359
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-horizontal-mono.png",
+          "url": "/assets/aashrayalaya/brand/logo-horizontal-mono.png",
+          "bytes": 44831,
+          "width": 919,
+          "height": 211
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-horizontal.png",
+          "url": "/assets/aashrayalaya/brand/logo-horizontal.png",
+          "bytes": 64538,
+          "width": 919,
+          "height": 211
+        }
+      ],
+      "notes": "Provisional trace, not a new logo or approved master vector. Review fine edges, spelling and small-size legibility."
+    },
+    {
+      "id": "B03",
+      "slug": "logo-emblem",
+      "category": "brand",
+      "kind": "brand-vector-draft",
+      "approval": "owner-selected reference; derived lockup pending visual review",
+      "publication": "provisional brand use after review",
+      "creator": "Derived locally from owner-selected source; two-color raster cleanup and outline trace",
+      "source": "assets/brand/approved-logo-reference.webp",
+      "source_dimensions": [
+        444,
+        361
+      ],
+      "alt": "Aashrayalaya emblem",
+      "caption": "",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Favicon, avatar, compact brand mark"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/brand/logo-emblem.png",
+        "url": "/assets/aashrayalaya/brand/logo-emblem.png",
+        "bytes": 42507,
+        "width": 444,
+        "height": 361
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-emblem-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-emblem-draft.svg",
+          "bytes": 19133
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-emblem-mono-draft.svg",
+          "url": "/assets/aashrayalaya/brand/logo-emblem-mono-draft.svg",
+          "bytes": 19133
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-emblem-mono.png",
+          "url": "/assets/aashrayalaya/brand/logo-emblem-mono.png",
+          "bytes": 38677,
+          "width": 444,
+          "height": 361
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/logo-emblem.png",
+          "url": "/assets/aashrayalaya/brand/logo-emblem.png",
+          "bytes": 42507,
+          "width": 444,
+          "height": 361
+        }
+      ],
+      "notes": "Provisional trace, not a new logo or approved master vector. Review fine edges, spelling and small-size legibility."
+    },
+    {
+      "id": "B03-FAV",
+      "slug": "favicon",
+      "category": "brand",
+      "kind": "brand-vector-draft",
+      "approval": "pending small-size review",
+      "publication": "provisional brand use after review",
+      "creator": "Resized owner-selected emblem",
+      "source": "assets/brand/approved-logo-reference.webp",
+      "alt": "Aashrayalaya emblem",
+      "caption": "",
+      "intended_uses": [
+        "Favicon",
+        "Apple touch icon",
+        "Social avatar",
+        "App icon"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/brand/favicon-192.png",
+        "url": "/assets/aashrayalaya/brand/favicon-192.png",
+        "bytes": 20859,
+        "width": 192,
+        "height": 192
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-16.png",
+          "url": "/assets/aashrayalaya/brand/favicon-16.png",
+          "bytes": 571,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-180.png",
+          "url": "/assets/aashrayalaya/brand/favicon-180.png",
+          "bytes": 19214,
+          "width": 180,
+          "height": 180
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-192.png",
+          "url": "/assets/aashrayalaya/brand/favicon-192.png",
+          "bytes": 20859,
+          "width": 192,
+          "height": 192
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-32.png",
+          "url": "/assets/aashrayalaya/brand/favicon-32.png",
+          "bytes": 1526,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-48.png",
+          "url": "/assets/aashrayalaya/brand/favicon-48.png",
+          "bytes": 2889,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon-512.png",
+          "url": "/assets/aashrayalaya/brand/favicon-512.png",
+          "bytes": 81910,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "path": "public/assets/aashrayalaya/brand/favicon.ico",
+          "url": "/assets/aashrayalaya/brand/favicon.ico",
+          "bytes": 5421,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "notes": "Original mark has fine details, so 16px legibility is limited. Do not simplify the identity without approval."
+    },
+    {
+      "id": "B06",
+      "slug": "paper-texture",
+      "category": "decorative",
+      "kind": "decorative-texture",
+      "approval": "draft-owner-review-required",
+      "publication": "decorative after review",
+      "creator": "OpenAI Image Generation; cropped/optimized locally",
+      "source": "assets/aashrayalaya-source/concept-sheet-c.png; crop (8, 498, 366, 822)",
+      "source_dimensions": [
+        358,
+        324
+      ],
+      "alt": "",
+      "caption": "",
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "intended_uses": [
+        "Decorative section background"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/decorative/paper-texture-358.webp",
+        "url": "/assets/aashrayalaya/decorative/paper-texture-358.webp",
+        "bytes": 5992,
+        "width": 358,
+        "height": 324
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/decorative/paper-texture-180.webp",
+          "url": "/assets/aashrayalaya/decorative/paper-texture-180.webp",
+          "bytes": 1390,
+          "width": 180,
+          "height": 163
+        },
+        {
+          "path": "public/assets/aashrayalaya/decorative/paper-texture-320.webp",
+          "url": "/assets/aashrayalaya/decorative/paper-texture-320.webp",
+          "bytes": 4498,
+          "width": 320,
+          "height": 290
+        },
+        {
+          "path": "public/assets/aashrayalaya/decorative/paper-texture-358.webp",
+          "url": "/assets/aashrayalaya/decorative/paper-texture-358.webp",
+          "bytes": 5992,
+          "width": 358,
+          "height": 324
+        }
+      ],
+      "notes": "Subtle non-seamless texture; do not tile. Use sparingly, never where text contrast is harmed."
+    },
+    {
+      "id": "B04",
+      "slug": "contour-motif",
+      "category": "decorative",
+      "kind": "brand-vector",
+      "approval": "draft",
+      "publication": "decorative after review",
+      "creator": "Locally authored SVG",
+      "source": "Brand mountain contours",
+      "alt": "",
+      "caption": "",
+      "intended_uses": [
+        "Section divider",
+        "Decorative page motif"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/decorative/contour-motif.svg",
+        "url": "/assets/aashrayalaya/decorative/contour-motif.svg",
+        "bytes": 319
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/decorative/contour-motif.svg",
+          "url": "/assets/aashrayalaya/decorative/contour-motif.svg",
+          "bytes": 319
+        }
+      ],
+      "notes": "Decorative only; hide from assistive technologies."
+    },
+    {
+      "id": "B05",
+      "slug": "line-icons",
+      "category": "icons",
+      "kind": "icon",
+      "approval": "draft",
+      "publication": "after review",
+      "creator": "Locally authored simple vector paths",
+      "source": "Generic care and function symbols",
+      "alt": "",
+      "caption": "",
+      "intended_uses": [
+        "Care categories",
+        "Functional controls with text labels"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/icons/home.svg",
+        "url": "/assets/aashrayalaya/icons/home.svg",
+        "bytes": 219
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/icons/activities.svg",
+          "url": "/assets/aashrayalaya/icons/activities.svg",
+          "bytes": 252
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/care-coordination.svg",
+          "url": "/assets/aashrayalaya/icons/care-coordination.svg",
+          "bytes": 259
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/companionship.svg",
+          "url": "/assets/aashrayalaya/icons/companionship.svg",
+          "bytes": 288
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/contact.svg",
+          "url": "/assets/aashrayalaya/icons/contact.svg",
+          "bytes": 240
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/garden.svg",
+          "url": "/assets/aashrayalaya/icons/garden.svg",
+          "bytes": 256
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/home.svg",
+          "url": "/assets/aashrayalaya/icons/home.svg",
+          "bytes": 219
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/location.svg",
+          "url": "/assets/aashrayalaya/icons/location.svg",
+          "bytes": 258
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/meals.svg",
+          "url": "/assets/aashrayalaya/icons/meals.svg",
+          "bytes": 250
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/mobility.svg",
+          "url": "/assets/aashrayalaya/icons/mobility.svg",
+          "bytes": 248
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/reading.svg",
+          "url": "/assets/aashrayalaya/icons/reading.svg",
+          "bytes": 244
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/safety.svg",
+          "url": "/assets/aashrayalaya/icons/safety.svg",
+          "bytes": 232
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/support.svg",
+          "url": "/assets/aashrayalaya/icons/support.svg",
+          "bytes": 217
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/visit.svg",
+          "url": "/assets/aashrayalaya/icons/visit.svg",
+          "bytes": 232
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/volunteer.svg",
+          "url": "/assets/aashrayalaya/icons/volunteer.svg",
+          "bytes": 254
+        },
+        {
+          "path": "public/assets/aashrayalaya/icons/wellbeing.svg",
+          "url": "/assets/aashrayalaya/icons/wellbeing.svg",
+          "bytes": 284
+        }
+      ],
+      "notes": "Draft consistent outline icons; use accessible visible labels. External SVG currentColor defaults to black; inline as needed or use the existing licensed icon library."
+    },
+    {
+      "id": "OG01",
+      "slug": "og-default",
+      "category": "social",
+      "kind": "ai-concept-composition",
+      "approval": "draft",
+      "publication": "after review",
+      "creator": "Locally composed from selected logo and generated hero",
+      "source": "Selected logo and hero master",
+      "alt": "Aashrayalaya Seva Foundation — A place to belong. Free elder care through seva. Illustrative vision.",
+      "caption": "Illustrative vision, not a resident photograph.",
+      "intended_uses": [
+        "Open Graph",
+        "Social sharing preview"
+      ],
+      "default": {
+        "path": "public/assets/aashrayalaya/social/og-default.jpg",
+        "url": "/assets/aashrayalaya/social/og-default.jpg",
+        "bytes": 123115,
+        "width": 1200,
+        "height": 630
+      },
+      "variants": [
+        {
+          "path": "public/assets/aashrayalaya/social/og-default.jpg",
+          "url": "/assets/aashrayalaya/social/og-default.jpg",
+          "bytes": 123115,
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "path": "public/assets/aashrayalaya/social/og-default.png",
+          "url": "/assets/aashrayalaya/social/og-default.png",
+          "bytes": 647000,
+          "width": 1200,
+          "height": 630
+        }
+      ],
+      "notes": "1200 x 630. Visible illustrative-vision label included."
+    }
+  ],
+  "pending": [
+    {
+      "id": "H06",
+      "asset": "Actual interactive Three.js GLB/procedural geometry",
+      "reason": "Raster artwork cannot supply an interactive 3D model; Codex should implement scene or use poster."
+    },
+    {
+      "id": "H07-VERIFIED",
+      "asset": "Verified life/gallery photographs",
+      "reason": "No real residents or actual site photographs supplied. Concept images are provided only for illustration."
+    },
+    {
+      "id": "V01",
+      "asset": "Verified visit location photo/map thumbnail",
+      "reason": "Actual site photo and location verification needed; no fabricated destination imagery."
+    },
+    {
+      "id": "D01",
+      "asset": "Registration documents and reports",
+      "reason": "Owner must provide actual approved documents."
+    },
+    {
+      "id": "B02-FINAL",
+      "asset": "Final production-approved vector identity",
+      "reason": "Draft traced SVG and PNG lockups supplied; owner review, manual refinement and trademark check remain."
+    }
+  ]
+}

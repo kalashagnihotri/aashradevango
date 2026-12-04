@@ -1,0 +1,57 @@
+[
+  {
+    "key": "hills",
+    "id": 40719365,
+    "title": "The hills",
+    "pos": "center",
+    "origin": "68% 55%",
+    "local": "assets/hills.webp",
+    "credit": "Landscape — Swapnil RK",
+    "creditUrl": "https://www.pexels.com/photo/scenic-valley-in-himachal-pradesh-with-lush-mountains-40719365/",
+    "illustrative": true
+  },
+  {
+    "key": "portrait",
+    "id": 11461815,
+    "title": "A familiar smile",
+    "pos": "65% 43%",
+    "origin": "65% 43%",
+    "local": "assets/portrait.webp",
+    "credit": "Portrait — Dev Raj",
+    "creditUrl": "https://www.pexels.com/photo/elderly-woman-in-traditional-clothing-11461815/",
+    "illustrative": true
+  },
+  {
+    "key": "hands",
+    "id": 29372724,
+    "title": "A hand to hold",
+    "pos": "50% 50%",
+    "origin": "50% 50%",
+    "local": "assets/hands.webp",
+    "credit": "Hands — Jsme MILA",
+    "creditUrl": "https://www.pexels.com/photo/elderly-care-at-home-compassionate-support-29372724/",
+    "illustrative": true
+  },
+  {
+    "key": "room",
+    "id": 29707939,
+    "title": "A place to rest",
+    "pos": "center",
+    "origin": "60% 52%",
+    "local": "assets/room.webp",
+    "credit": "Interior — Bruna Foscile",
+    "creditUrl": "https://www.pexels.com/photo/cozy-interior-with-warm-natural-lighting-29707939/",
+    "illustrative": true
+  },
+  {
+    "key": "village",
+    "id": 40719364,
+    "title": "A sense of belonging",
+    "pos": "center",
+    "origin": "55% 55%",
+    "local": "assets/village.webp",
+    "credit": "Village — Swapnil RK",
+    "creditUrl": "https://www.pexels.com/photo/scenic-village-in-himachal-pradesh-hills-40719364/",
+    "illustrative": true
+  }
+]

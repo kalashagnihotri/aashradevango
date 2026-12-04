@@ -1,0 +1,29 @@
+{
+  "browser": "157.0.8103.38",
+  "runs": [
+    {
+      "lcpMs": 2584,
+      "cls": 0.0159,
+      "totalKiB": 483,
+      "jsKiB": 151,
+      "fontKiB": 92,
+      "heroKiB": 68
+    },
+    {
+      "lcpMs": 2272,
+      "cls": 0.0159,
+      "totalKiB": 483,
+      "jsKiB": 151,
+      "fontKiB": 92,
+      "heroKiB": 68
+    },
+    {
+      "lcpMs": 2148,
+      "cls": 0.0159,
+      "totalKiB": 483,
+      "jsKiB": 151,
+      "fontKiB": 92,
+      "heroKiB": 68
+    }
+  ]
+}

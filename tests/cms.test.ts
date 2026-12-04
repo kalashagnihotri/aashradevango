@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import path from 'node:path'
+import {execFileSync} from 'node:child_process'
+import test from 'node:test'
+import pg from 'pg'
+import {cleanPage,validateTheme} from '@/cms/validate'
+import {defaultTheme} from '@/cms/types'
+
+test('editorial validation rejects invalid links, disallowed fields and inaccessible colours',()=>{
+  assert.throws(()=>cleanPage({path:'/api/file',title:'Example',intro:'Sample',sections:[]}),/lowercase public page/)
+  assert.throws(()=>cleanPage({path:'/',title:'Example',intro:'Sample',sections:[{kind:'custom-script',title:'Invalid'}]}),/section type/)
+  assert.throws(()=>cleanPage({path:'/',title:'Example',intro:'Sample',heroPrimary:{href:'javascript:alert(1)',label:'Invalid'},sections:[]}),/HTTPS/)
+  assert.throws(()=>validateTheme({...defaultTheme,surface:'#FFFFFF',ink:'#EEEEEE'}),/contrast/)
+})
+
+test('fresh migration, seeded authentication, release revisions and independent policy', {timeout:55_000}, async () => {
+  const original = new URL(process.env.DATABASE_URL!)
+  assert.ok(['127.0.0.1','localhost','[::1]'].includes(original.hostname))
+  assert.equal(process.env.LOCAL_DEMO,'true')
+  const db='cms_test_'+randomUUID().replaceAll('-','')
+  const temp=await mkdtemp(path.join(tmpdir(),'asf-cms-'))
+  const client=new pg.Client({connectionString:new URL('/postgres',original).href})
+  await client.connect()
+  const env:NodeJS.ProcessEnv={...process.env,DATABASE_URL:new URL('/'+db,original).href,CMS_MEDIA_DIR:temp,NODE_ENV:'development',PAYLOAD_CONFIG_PATH:'src/payload.config.ts'}
+  try {
+    await client.query('CREATE DATABASE '+db)
+    execFileSync(process.execPath,['--import','tsx','node_modules/payload/bin.js','migrate','--disable-transpile'],{env,stdio:'pipe',timeout:15000})
+    execFileSync(process.execPath,['--import','tsx','scripts/seed.ts'],{env,stdio:'pipe',timeout:20000})
+    execFileSync(process.execPath,['--import','tsx','tests/fixtures/check-release.ts'],{env,stdio:'pipe',timeout:20000})
+  } finally {
+    await client.query('DROP DATABASE IF EXISTS '+db)
+    await client.end()
+    await rm(temp,{recursive:true,force:true})
+  }
+})

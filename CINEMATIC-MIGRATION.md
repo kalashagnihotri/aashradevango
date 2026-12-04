@@ -1,0 +1,19 @@
+# Cinematic V2 integration
+
+The independent project combines the editable Cinematic V2 source archive with the previous website at Git revision `a9b0a3fb7b20551a7e835e943ff72a553834a0ed`. The reference checkout was used read-only.
+
+## Public homepage
+
+The original Next.js configuration is composed with a root rewrite to the cinematic route handler. The handler reads the local HTML generated from the templates, then applies the motion setting and two information links from the latest published Payload release. The links only appear when their destination pages are published. The bundled HTML is available directly at `/cinematic/index.html` and serves as the fallback when a published release is unavailable.
+
+The authenticated `/?preview=1` path remains with the existing CMS renderer. Drafts keep their previous access controls. Admissions, visits, volunteering, enquiries, the admin panel and the local giving simulator keep their existing backend routes. The cinematic page links to information pages and uses the approved copy and palette from source. The original CMS home record currently previews the legacy layout. Cinematic chapters and media slots can be edited in `cinematic-homepage/`.
+
+## Motion
+
+The stage follows native scroll and calculates each frame from the current scroll position. Reversing direction retraces the same animation. The same five photograph elements are reused as they fill the stage, gather into cards, slide through the reel and frame the closing postcard. Card and reel geometry is calculated when the viewport is measured. The room stays behind the incoming image through the values dissolve.
+
+Reduced motion, the published **Off** setting and compact viewports use the regular reading layout. The normal HTML includes all copy, links and gallery photographs for browsers with JavaScript disabled. Chapter hashes work in both layouts. The previous experimental Shelter uses a still photograph and the independent app no longer depends on Three.js.
+
+## Local data
+
+Use the setup in [README.md](README.md) to generate private development credentials and seed a new PostgreSQL instance. The existing PostgreSQL adapter, migration history, staff permissions, CMS release model and local-only operational policies are reused. The source package contains example settings and migrations. Each clone generates its own connection settings and data. Next.js uses port 3001 and PostgreSQL uses port 55438 so the previous project can run beside this one.

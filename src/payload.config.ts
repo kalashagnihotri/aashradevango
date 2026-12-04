@@ -1,0 +1,38 @@
+import path from 'node:path'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+import { workflowCollections, workflowGlobals } from '@/operations/config'
+import { financeCollections } from '@/finance/config'
+import { Media } from './cms/media'
+import { Audit, Pages, Releases, Users, Website } from './cms/schema'
+import { releaseEndpoint } from './cms/releaseEndpoint'
+
+const secret = process.env.PAYLOAD_SECRET
+const databaseURL = process.env.DATABASE_URL
+if (!secret || secret.length < 32 || !databaseURL) throw new Error('Provide DATABASE_URL and a PAYLOAD_SECRET with at least 32 characters.')
+const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin
+const bucket = process.env.S3_BUCKET
+export default buildConfig({
+  secret, sharp, serverURL:origin, csrf:[origin], cors:[origin], telemetry:false,
+  graphQL:{ disable:true }, upload:{limits:{fileSize:8 * 1024 * 1024},abortOnLimit:true},
+  db: postgresAdapter({pool:{connectionString:databaseURL},push:process.env.LOCAL_DEMO === 'true',migrationDir:path.resolve('src/migrations')}),
+  admin: {
+    user:'users', avatar:'default', importMap:{baseDir:path.resolve('src'),importMapFile:path.resolve('src/app/(payload)/admin/importMap.js')},
+    components:{views:{dashboard:{Component:'/cms/Dashboard'}}},
+    livePreview:{breakpoints:[{name:'phone',label:'Phone',width:390,height:844},{name:'tablet',label:'Tablet',width:768,height:1024},{name:'desktop',label:'Desktop',width:1440,height:900}]},
+    meta:{titleSuffix:' · Aashrayalaya staff'},
+  },
+  typescript:{outputFile:path.resolve('src/payload-types.ts'),autoGenerate:false},
+  collections:[Users,Pages,Media,Releases,Audit,...workflowCollections,...financeCollections],
+  globals:[Website,...workflowGlobals], endpoints:[releaseEndpoint],
+  plugins:bucket ? [s3Storage({
+    bucket,collections:{media:true},clientUploads:false,
+    config:{region:process.env.S3_REGION || 'us-east-1',endpoint:process.env.S3_ENDPOINT,
+      forcePathStyle:!!process.env.S3_ENDPOINT,
+      credentials:process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY ? {
+        accessKeyId:process.env.S3_ACCESS_KEY_ID,secretAccessKey:process.env.S3_SECRET_ACCESS_KEY,
+      } : undefined},
+  })] : [],
+})

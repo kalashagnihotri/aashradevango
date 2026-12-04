@@ -1,0 +1,17 @@
+.panel { display: grid; gap: .85rem; max-width: 52rem; line-height: 1.5; }
+.panel fieldset { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--theme-elevation-200); }
+.panel fieldset:disabled { opacity: .75; }
+.panel legend { font-weight: 600; padding: 0 .3rem; }
+.panel label { display: grid; gap: .2rem; }
+.panel label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+.panel select,.panel input[type=date],.panel button { padding: .55rem; color: var(--theme-text); background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-400); border-radius: .25rem; font: inherit; }
+.panel button { width: fit-content; cursor: pointer; }
+.panel button:disabled { opacity: .55; cursor: default; }
+.panel ol { padding-left: 1.4rem; }
+.panel li { margin: .5rem 0; }
+.panel li p { margin: 0; }
+.panel small { display: block; }
+.panel table { border-collapse: collapse; text-align: left; }
+.panel caption { text-align: left; padding-bottom: .4rem; }
+.panel th,.panel td { padding: .5rem; border-bottom: 1px solid var(--theme-elevation-200); }
+.panel dl div,.buttons { display: flex; flex-wrap: wrap; gap: .75rem; }

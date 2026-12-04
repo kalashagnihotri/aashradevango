@@ -1,0 +1,203 @@
+{
+  "organization": {
+    "name": "Aashrayalaya Seva Foundation",
+    "wordmark": "AASHRAYALAYA",
+    "subtitle": "SEVA FOUNDATION",
+    "location": "Barsar / Mehre, Hamirpur, Himachal Pradesh, India.",
+    "language": "en",
+    "logo": null,
+    "mission": "Free elder care, supported by charity; no resident fees."
+  },
+  "seo": {
+    "title": "Aashrayalaya — A place to belong",
+    "description": "Aashrayalaya Seva Foundation — a vision for free elder care, rooted in Himachal Pradesh."
+  },
+  "theme": {
+    "forest": "#194C38",
+    "deep": "#102E23",
+    "gold": "#AE9858",
+    "paper": "#F5F3E3",
+    "white": "#FFFDF1"
+  },
+  "features": {
+    "admissions": {
+      "enabled": false,
+      "route": null,
+      "eligibility": null
+    },
+    "visits": {
+      "enabled": false,
+      "route": null
+    },
+    "volunteering": {
+      "enabled": false,
+      "route": null
+    },
+    "donations": {
+      "enabled": false,
+      "route": null
+    },
+    "contact": {
+      "enabled": false,
+      "route": null
+    }
+  },
+  "homepage": {
+    "chapters": [
+      {
+        "id": "home",
+        "eyebrow": "Aashrayalaya Seva Foundation · Himachal Pradesh",
+        "heading": [
+          {
+            "text": "Everyone deserves"
+          },
+          {
+            "break": true
+          },
+          {
+            "text": "a place to "
+          },
+          {
+            "text": "belong.",
+            "emphasis": true
+          }
+        ],
+        "body": "We envision a home where growing older means being surrounded by warmth, respect and the comfort of belonging.",
+        "name": "A place to belong",
+        "scrollScreens": 1.25
+      },
+      {
+        "id": "mission",
+        "eyebrow": "01 / A lifetime of stories",
+        "heading": [
+          {
+            "text": "Every life holds a lifetime of "
+          },
+          {
+            "text": "stories.",
+            "emphasis": true
+          }
+        ],
+        "body": "Our elders carry generations of memories, wisdom and love. Their later years should be lived with dignity and a sense of home.",
+        "name": "A lifetime of stories",
+        "scrollScreens": 1.1
+      },
+      {
+        "id": "memories",
+        "eyebrow": "02 / The little things",
+        "heading": [
+          {
+            "text": "A home is made of "
+          },
+          {
+            "text": "moments.",
+            "emphasis": true
+          }
+        ],
+        "body": "A familiar smile. A hand to hold. A quiet place to rest. The small things that make a life feel whole.",
+        "name": "The little things",
+        "scrollScreens": 2.35
+      },
+      {
+        "id": "reel",
+        "eyebrow": "03 / A life in frames",
+        "heading": [
+          {
+            "text": "Ordinary days. "
+          },
+          {
+            "text": "Extraordinary meaning.",
+            "emphasis": true
+          }
+        ],
+        "body": "Our vision is to make room for companionship, comfort and connection in everyday life.",
+        "name": "A life in frames",
+        "scrollScreens": 1.9
+      },
+      {
+        "id": "home-life",
+        "eyebrow": "04 / The home we envision",
+        "heading": [
+          {
+            "text": "A home."
+          },
+          {
+            "break": true
+          },
+          {
+            "text": "Not just a "
+          },
+          {
+            "text": "place to stay.",
+            "emphasis": true
+          }
+        ],
+        "body": "Quiet mornings, nourishing meals and meaningful companionship. A welcoming place to feel safe, valued and at ease.",
+        "name": "The home we envision",
+        "scrollScreens": 1.15
+      },
+      {
+        "id": "values",
+        "eyebrow": "05 / Our promise",
+        "heading": [
+          {
+            "text": "Dignity.",
+            "valueLine": true
+          },
+          {
+            "text": "Companionship.",
+            "valueLine": true
+          },
+          {
+            "text": "Belonging.",
+            "valueLine": true
+          }
+        ],
+        "body": "Our mission is free elder care, sustained by generosity. Care should never be determined by what someone can afford.",
+        "name": "Our promise",
+        "scrollScreens": 1.75
+      },
+      {
+        "id": "roots",
+        "eyebrow": "06 / Where it begins",
+        "heading": [
+          {
+            "text": "Rooted in the hills."
+          },
+          {
+            "break": true
+          },
+          {
+            "text": "Built on "
+          },
+          {
+            "text": "kindness.",
+            "emphasis": true
+          }
+        ],
+        "body": "In Barsar / Mehre, Hamirpur, Himachal Pradesh, we are working toward a home shaped by seva, respect and community.",
+        "name": "Rooted in kindness",
+        "scrollScreens": 1.15
+      },
+      {
+        "id": "participate",
+        "eyebrow": "07 / The next chapter",
+        "heading": [
+          {
+            "text": "Make room for "
+          },
+          {
+            "text": "kindness.",
+            "emphasis": true
+          }
+        ],
+        "body": "Every thoughtful act can help create a future where our elders are cared for with the dignity they deserve.",
+        "name": "The next chapter",
+        "scrollScreens": 1.45
+      }
+    ],
+    "footerNote": "This is a static concept homepage. Contact information, admission criteria, visit bookings and volunteering details will be added once confirmed. The photographs illustrate our vision; they do not depict actual residents or the foundation's premises.",
+    "featureNote": "Online donations and applications are not yet available.",
+    "copyright": "© Aashrayalaya Seva Foundation · Homepage concept"
+  }
+}

@@ -1,0 +1,44 @@
+# Implementation checkpoint
+
+4 December 2026. The owner authorized M1–M9 for local development and synthetic testing. The original planning package, selected logo and installed skills remain in Git. See the dated decision register for the authorization and open launch gates.
+
+The public demo and role-scoped staff workspace are integrated with a loopback PostgreSQL database. Release 2 uses the supplied asset pack in the homepage and other editorial imagery. The CMS, five intake queues, audit history, Shelter scene and domestic giving simulator are implemented. Owner visual review and approval of actual facility details, real intake and payments remain pending.
+
+## Delegation
+
+- Antigravity 1.5.23 authenticated Gemini 4 Hydrogen and passed a noninteractive check. QA-01 reviewed the intake, payments and accessibility acceptance criteria in an isolated worktree. The test matrix informed the final verification.
+- CMS-03, OPS-05 and CONTENT-04 delivered independent changes in isolated Git worktrees. QA-08 supplied browser checks and financial tests. Integrated changes were reviewed and exercised on the local stack.
+
+## Verified local demonstration
+
+The optimized build serves the website on http://127.0.0.1:3000 and staff workspace on http://127.0.0.1:3000/admin. Type checks, lint, 18 automated tests and 98 Chromium checks passed. Screenshots, lab timings and remaining release work are recorded in [the implementation report](20-IMPLEMENTATION-REPORT.md).
+
+## Editorial design and motion pass
+
+Read the complete planning set and implemented the remaining homepage storyboard and design-system controls. Local release 4 includes the offset life gallery, admissions guide, participation, transparency and closing chapters. The Shelter follows the three scroll beats. The persistent motion option and missing-WebGL fallback were verified. The optimized build, 18 automated tests and 100 browser checks passed. See [the storyboard report and evidence](20-IMPLEMENTATION-REPORT.md#storyboard-implementation--4-december-2026).
+
+## Homepage visual review
+
+- Captured the current homepage directly from revision 4 at desktop and mobile widths. Threshold and Courtyard are separate, local-demo-only previews. The existing public pages, CMS and intake systems remain in service.
+- DR-A1 and DR-A2 used the Antigravity CLI with Gemini 4 Hydrogen for independent critiques of the baseline and both concepts. Findings informed the mobile chapter menu, caption placement and link hierarchy. DR-B1 reviewed accessibility and fallback behaviour from the isolated preview source and browser evidence.
+- Browser captures, responsive and motion checks, artwork briefs and preview links are in [the homepage visual review](design-review/README.md). Awaiting owner selection before extending a design.
+
+## Photographic motion study
+
+Through the Door at `/design/journey` uses native-scroll chapters, a moving portrait aperture, unfolding petals, an image-only Shelter chapter and a touch/keyboard collage. Removed the exterior rendering implementations from the public site and preview routes. The active CMS release still provides the current homepage content and approved image.
+
+MOTION-02 used Antigravity for the bounded progress component. MOTION-03 reviewed rendered desktop and mobile chapter frames. [The photographic motion review](motion-review/README.md) contains the preview, captures and verification.
+
+### Through the Door motion refinement
+
+VARIETY-01 used Antigravity to review the original rendered frames and timeline. The preview now uses a pinned opening, a one-time bloom, layered landscape parallax, a gallery driven by direct selection and a contour line drawing. The updated browser checks, frames and screen recording are linked in [the motion review](motion-review/README.md).
+
+### Advanced motion atlas
+
+Copied the supplied atlas and installed the official `gsap-plugins` skill locally. The local lab and integrated Journey preview now exercise a botanical rift, a symbolic Three.js threshold crossing, selectable care illustrations and an evolving photo collage with reversible detail expansion. ATLAS-01 contributed ridge geometry through Antigravity. ATLAS-02 reviewed rendered intermediate states. See [the atlas review](atlas-review/README.md) for the demo references, before and after captures, verification and remaining image needs.
+
+## Cinematic V2 independent project · 5 December 2026
+
+The public root now serves the approved Cinematic V2 homepage with local photographs, native-scroll handoffs and a static reading layout. The original Payload release store, staff workspace, intake, migrations and synthetic giving were exercised against a separate loopback database. The root reads published motion settings and available information pages. The eight chapters and photo crops remain editable in source. The experimental Shelter uses a still photograph.
+
+The production build, type checks, lint, 23 automated tests and Chromium checks passed. See [Cinematic verification](../cinematic-homepage/docs/QA.md) and [integration notes](../CINEMATIC-MIGRATION.md).

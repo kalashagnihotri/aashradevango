@@ -1,0 +1,56 @@
+{
+  "browser": "157.0.8103.38",
+  "samples": [
+    {
+      "cycle": 1,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 2,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 3,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 4,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 5,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 6,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 7,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 8,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 9,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    },
+    {
+      "cycle": 10,
+      "idleDraws": 0,
+      "canvasCountOnCare": 0
+    }
+  ],
+  "lazyScriptKiB": 183
+}

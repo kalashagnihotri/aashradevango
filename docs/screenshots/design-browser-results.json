@@ -1,0 +1,765 @@
+{
+  "started": "2026-12-03T20:00:10.603Z",
+  "origin": "http://127.0.0.1:3000",
+  "screenshots": [
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-320.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-375.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-full-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-768.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-1024.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-1440.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-full-1440.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/home-1920.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-320.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-375.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-768.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-1024.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-1440.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admissions-1920.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/reduced-motion-shelter-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/life-gallery.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/shelter-desktop-webgl.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/comparison-landscape-1440.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/comparison-landscape-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/synthetic-admission.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/operations-case.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/synthetic-test-gift.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-320.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-375.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-390.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-768.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-1024.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-1440.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/admin-1920.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/private-editor-preview.png",
+    "docs/screenshots/2026-12-03T20-00-10-603Z/editor-responsive-preview.png"
+  ],
+  "checks": [
+    {
+      "name": "public /",
+      "passed": true,
+      "ms": 302,
+      "details": {
+        "links": 53
+      }
+    },
+    {
+      "name": "public /about",
+      "passed": true,
+      "ms": 230,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /mission",
+      "passed": true,
+      "ms": 117,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /care",
+      "passed": true,
+      "ms": 125,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /care/daily-living",
+      "passed": true,
+      "ms": 214,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /life",
+      "passed": true,
+      "ms": 218,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /admissions",
+      "passed": true,
+      "ms": 143,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /admissions/apply",
+      "passed": true,
+      "ms": 174,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /visit",
+      "passed": true,
+      "ms": 147,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /visit/request",
+      "passed": true,
+      "ms": 160,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /support",
+      "passed": true,
+      "ms": 126,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /donate",
+      "passed": true,
+      "ms": 179,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /donate/result",
+      "passed": true,
+      "ms": 156,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /get-involved",
+      "passed": true,
+      "ms": 145,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /get-involved/volunteer",
+      "passed": true,
+      "ms": 172,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /get-involved/partnership",
+      "passed": true,
+      "ms": 138,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /stories",
+      "passed": true,
+      "ms": 146,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /events",
+      "passed": true,
+      "ms": 136,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /gallery",
+      "passed": true,
+      "ms": 134,
+      "details": {
+        "links": 35
+      }
+    },
+    {
+      "name": "public /transparency",
+      "passed": true,
+      "ms": 181,
+      "details": {
+        "links": 38
+      }
+    },
+    {
+      "name": "public /contact",
+      "passed": true,
+      "ms": 181,
+      "details": {
+        "links": 39
+      }
+    },
+    {
+      "name": "public /faq",
+      "passed": true,
+      "ms": 137,
+      "details": {
+        "links": 35
+      }
+    },
+    {
+      "name": "public /privacy",
+      "passed": true,
+      "ms": 115,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /terms",
+      "passed": true,
+      "ms": 107,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /donation-policy",
+      "passed": true,
+      "ms": 127,
+      "details": {
+        "links": 36
+      }
+    },
+    {
+      "name": "public /accessibility",
+      "passed": true,
+      "ms": 120,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /safeguarding",
+      "passed": true,
+      "ms": 149,
+      "details": {
+        "links": 37
+      }
+    },
+    {
+      "name": "public /sitemap",
+      "passed": true,
+      "ms": 185,
+      "details": {
+        "links": 58
+      }
+    },
+    {
+      "name": "unknown public route",
+      "passed": true,
+      "ms": 50
+    },
+    {
+      "name": "link /",
+      "passed": true,
+      "ms": 53
+    },
+    {
+      "name": "link /about",
+      "passed": true,
+      "ms": 21
+    },
+    {
+      "name": "link /accessibility",
+      "passed": true,
+      "ms": 27
+    },
+    {
+      "name": "link /admissions",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "link /admissions/apply",
+      "passed": true,
+      "ms": 18
+    },
+    {
+      "name": "link /care",
+      "passed": true,
+      "ms": 20
+    },
+    {
+      "name": "link /care/daily-living",
+      "passed": true,
+      "ms": 16
+    },
+    {
+      "name": "link /contact",
+      "passed": true,
+      "ms": 12
+    },
+    {
+      "name": "link /donate",
+      "passed": true,
+      "ms": 22
+    },
+    {
+      "name": "link /donate/result",
+      "passed": true,
+      "ms": 14
+    },
+    {
+      "name": "link /donation-policy",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "link /events",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "name": "link /faq",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "name": "link /gallery",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "link /get-involved",
+      "passed": true,
+      "ms": 11
+    },
+    {
+      "name": "link /get-involved/partnership",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "name": "link /get-involved/volunteer",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "link /life",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "name": "link /mission",
+      "passed": true,
+      "ms": 11
+    },
+    {
+      "name": "link /privacy",
+      "passed": true,
+      "ms": 9
+    },
+    {
+      "name": "link /safeguarding",
+      "passed": true,
+      "ms": 12
+    },
+    {
+      "name": "link /sitemap",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "name": "link /stories",
+      "passed": true,
+      "ms": 14
+    },
+    {
+      "name": "link /support",
+      "passed": true,
+      "ms": 12
+    },
+    {
+      "name": "link /terms",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "name": "link /transparency",
+      "passed": true,
+      "ms": 12
+    },
+    {
+      "name": "link /visit",
+      "passed": true,
+      "ms": 11
+    },
+    {
+      "name": "link /visit/request",
+      "passed": true,
+      "ms": 14
+    },
+    {
+      "name": "home screenshot 320",
+      "passed": true,
+      "ms": 648,
+      "details": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "home screenshot 375",
+      "passed": true,
+      "ms": 249,
+      "details": {
+        "width": 375,
+        "height": 844
+      }
+    },
+    {
+      "name": "home screenshot 390",
+      "passed": true,
+      "ms": 1429,
+      "details": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "home WCAG scan 390",
+      "passed": true,
+      "ms": 218
+    },
+    {
+      "name": "home screenshot 768",
+      "passed": true,
+      "ms": 323,
+      "details": {
+        "width": 768,
+        "height": 900
+      }
+    },
+    {
+      "name": "home screenshot 1024",
+      "passed": true,
+      "ms": 400,
+      "details": {
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "name": "home screenshot 1440",
+      "passed": true,
+      "ms": 2978,
+      "details": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "home WCAG scan 1440",
+      "passed": true,
+      "ms": 137
+    },
+    {
+      "name": "home screenshot 1920",
+      "passed": true,
+      "ms": 511,
+      "details": {
+        "width": 1920,
+        "height": 900
+      }
+    },
+    {
+      "name": "admissions screenshot 320",
+      "passed": true,
+      "ms": 202,
+      "details": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "admissions screenshot 375",
+      "passed": true,
+      "ms": 159,
+      "details": {
+        "width": 375,
+        "height": 844
+      }
+    },
+    {
+      "name": "admissions screenshot 390",
+      "passed": true,
+      "ms": 145,
+      "details": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "admissions WCAG scan 390",
+      "passed": true,
+      "ms": 132
+    },
+    {
+      "name": "admissions screenshot 768",
+      "passed": true,
+      "ms": 165,
+      "details": {
+        "width": 768,
+        "height": 900
+      }
+    },
+    {
+      "name": "admissions screenshot 1024",
+      "passed": true,
+      "ms": 169,
+      "details": {
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "name": "admissions screenshot 1440",
+      "passed": true,
+      "ms": 196,
+      "details": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "admissions WCAG scan 1440",
+      "passed": true,
+      "ms": 107
+    },
+    {
+      "name": "admissions screenshot 1920",
+      "passed": true,
+      "ms": 177,
+      "details": {
+        "width": 1920,
+        "height": 900
+      }
+    },
+    {
+      "name": "mobile keyboard skip link and admission navigation",
+      "passed": true,
+      "ms": 342
+    },
+    {
+      "name": "reduced-motion shelter",
+      "passed": true,
+      "ms": 371
+    },
+    {
+      "name": "homepage chapters, nested breadcrumbs and persisted motion control",
+      "passed": true,
+      "ms": 1934
+    },
+    {
+      "name": "desktop shelter and manual fallback",
+      "passed": true,
+      "ms": 724
+    },
+    {
+      "name": "static Shelter and readable story without WebGL",
+      "passed": true,
+      "ms": 330
+    },
+    {
+      "name": "landscape composition comparison",
+      "passed": true,
+      "ms": 910
+    },
+    {
+      "name": "synthetic intake and private staff case",
+      "passed": true,
+      "ms": 1597
+    },
+    {
+      "name": "no-JavaScript information journey",
+      "passed": true,
+      "ms": 295
+    },
+    {
+      "name": "donation form WCAG scan",
+      "passed": true,
+      "ms": 187
+    },
+    {
+      "name": "domestic synthetic gift and private acknowledgement",
+      "passed": true,
+      "ms": 746
+    },
+    {
+      "name": "admin login WCAG scan",
+      "passed": true,
+      "ms": 407
+    },
+    {
+      "name": "admin sign-in",
+      "passed": true,
+      "ms": 563
+    },
+    {
+      "name": "admin screenshot 320",
+      "passed": true,
+      "ms": 324,
+      "details": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "admin screenshot 375",
+      "passed": true,
+      "ms": 190,
+      "details": {
+        "width": 375,
+        "height": 844
+      }
+    },
+    {
+      "name": "admin screenshot 390",
+      "passed": true,
+      "ms": 192,
+      "details": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "admin WCAG scan 390",
+      "passed": true,
+      "ms": 115
+    },
+    {
+      "name": "admin screenshot 768",
+      "passed": true,
+      "ms": 190,
+      "details": {
+        "width": 768,
+        "height": 900
+      }
+    },
+    {
+      "name": "admin screenshot 1024",
+      "passed": true,
+      "ms": 184,
+      "details": {
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "name": "admin screenshot 1440",
+      "passed": true,
+      "ms": 222,
+      "details": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "admin WCAG scan 1440",
+      "passed": true,
+      "ms": 112
+    },
+    {
+      "name": "admin screenshot 1920",
+      "passed": true,
+      "ms": 251,
+      "details": {
+        "width": 1920,
+        "height": 900
+      }
+    },
+    {
+      "name": "private editor preview and authorized finance export",
+      "passed": true,
+      "ms": 4084
+    },
+    {
+      "name": "close test browser",
+      "passed": true,
+      "ms": 76
+    },
+    {
+      "name": "remove run-owned payment fixtures",
+      "passed": true,
+      "ms": 20,
+      "details": {
+        "removed": 1
+      }
+    },
+    {
+      "name": "remove run-owned intake fixtures",
+      "passed": true,
+      "ms": 13
+    }
+  ],
+  "axe": [
+    {
+      "label": "home 390",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "home 1440",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "admissions 390",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "admissions 1440",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "giving form",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "admin login",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "admin 390",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "label": "admin 1440",
+      "version": "4.14.1",
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "issues": [],
+  "browser": "157.0.8103.38",
+  "finished": "2026-12-03T20:00:38.689Z"
+}

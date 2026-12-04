@@ -1,0 +1,2 @@
+import ts from 'typescript-eslint'
+export default ts.config({ignores:['**/payload-types.ts','**/importMap.js','src/migrations/**','src/cms/migrations/**','**/node_modules/**']},{files:['**/*.{ts,tsx}'],languageOptions:{parser:ts.parser},rules:{'no-debugger':'error','no-constant-condition':'error','@typescript-eslint/no-duplicate-type-constituents':'off'}},{files:['**/*.{js,mjs}'],rules:{'no-debugger':'error','no-constant-condition':'error'}})

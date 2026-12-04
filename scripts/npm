@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if [ ! -x .local/runtime/node_modules/node/bin/node ]; then
+  npm install --prefix .local/runtime --no-audit --no-fund --no-save node@24.23.0
+fi
+export PATH="$PWD/.local/runtime/node_modules/node/bin:$PATH"
+exec npm "$@"

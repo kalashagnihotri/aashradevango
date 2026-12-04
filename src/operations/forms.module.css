@@ -1,0 +1,26 @@
+.form { margin: 2rem auto; width: min(100%, 44rem); padding: clamp(1.25rem, 4vw, 3rem); border: 1px solid #bbc7ba; border-radius: .5rem; background: #faf8f0; color: #20372c; font-family: inherit; text-align: left; box-sizing: border-box; }
+.form h2,.form h3 { line-height: 1.16; margin: 0 0 .7rem; color: #163e2e; }
+.form h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.form h3 { font-size: 1.5rem; }
+.form p,.form small { line-height: 1.55; }
+.intro { margin: 0 0 1.3rem; }
+.fields { display: grid; gap: 1rem; }
+.fields label { display: grid; gap: .4rem; font-weight: 600; }
+.fields small { font-size: .93rem; font-weight: 400; }
+.fields select,.fields input[type=date] { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #788679; background: white; border-radius: .25rem; color: #20372c; font: inherit; padding: .55rem .7rem; }
+.fields :focus-visible { outline: 3px solid #945622; outline-offset: 3px; }
+.fields .check { display: flex; align-items: flex-start; gap: .7rem; cursor: pointer; line-height: 1.5; }
+.check input { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .2rem; accent-color: #194b34; }
+.primary,.secondary { padding: .7rem 1.2rem; min-height: 44px; width: fit-content; border: 1px solid #234b35; border-radius: .3rem; font: inherit; font-weight: 600; cursor: pointer; }
+.primary { background: #234b35; color: white; }
+.secondary { color: #234b35; background: transparent; }
+.actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+.fields button:disabled { opacity: .65; cursor: wait; }
+.step { color: #52604e; font-size: .95rem; border-top: 1px solid #c4cbbf; padding-top: 1rem; }
+.error { padding: .8rem; border-left: 3px solid #973c2a; color: #682315; background: #f7e8df; }
+.error a { text-decoration: underline; }
+.summary { margin: 0; }
+.summary div { padding: .6rem 0; border-bottom: 1px solid #cad1c5; }
+.summary dt { font-size: .95rem; color: #4f604f; }
+.summary dd { margin: .2rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.receipt { border-top: 1px solid #c4cbbf; padding-top: 1rem; }

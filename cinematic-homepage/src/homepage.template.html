@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-motion="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="%%THEME_COLOR%%">
+<meta name="description" content="%%DESCRIPTION%%">
+<title>%%TITLE%%</title>
+<link rel="preload" href="%%IMAGE_hills%%" as="image" fetchpriority="high">
+<link rel="stylesheet" href="/cinematic/styles.css">
+</head>
+<body>
+<a class="skip" href="#mission">Skip to our purpose</a>
+<header class="header" id="header"><a class="brand" href="#home" aria-label="Aashrayalaya Seva Foundation home">%%BRAND%%</a><button class="menu" aria-controls="navigation" aria-expanded="false">Menu</button><nav class="nav" id="navigation" aria-label="Main navigation"><a href="#mission">Our purpose</a><a href="#memories">Life at home</a><a href="#values">Our values</a><a class="nav-cta" href="#participate">Get involved &nbsp;↗</a></nav></header>
+<main class="story" id="story">
+<div class="stage" id="stage">
+  <div class="photographs" id="photos" aria-hidden="true"></div><div class="reel-guides" aria-hidden="true"><div class="ticks"></div></div><div class="scrim" aria-hidden="true"></div>
+  <section class="scene hero-copy" id="home" tabindex="-1" style="--fallback:%%BG_hills%%"><div class="copy"><p class="eyebrow">%%CH0_EYEBROW%%</p><h1>%%CH0_HEADING%%</h1><p>%%CH0_BODY%%</p><a class="cta" href="#mission">Discover our purpose <span aria-hidden="true">↓</span></a></div><a class="scroll-note" href="#mission">Scroll to begin <span></span></a></section>
+  <section class="scene story-copy" id="mission" tabindex="-1" style="--fallback:%%BG_portrait%%"><div class="copy"><p class="eyebrow">%%CH1_EYEBROW%%</p><h2>%%CH1_HEADING%%</h2><p>%%CH1_BODY%%</p></div></section>
+  <section class="scene light cards-copy" id="memories" tabindex="-1"><div class="copy"><p class="eyebrow">%%CH2_EYEBROW%%</p><h2>%%CH2_HEADING%%</h2><p>%%CH2_BODY%%</p></div><div class="fallback-cards" data-gallery="cards">%%STATIC_GALLERY%%</div></section>
+  <section class="scene reel-copy" id="reel" tabindex="-1"><div class="copy"><p class="eyebrow">%%CH3_EYEBROW%%</p><h2>%%CH3_HEADING%%</h2><p>%%CH3_BODY%%</p></div><div class="fallback-cards" data-gallery="reel">%%STATIC_GALLERY%%</div><p class="reel-bottom">A glimpse of the life we hope to create &nbsp; / &nbsp; Illustrative photographs</p></section>
+  <section class="scene home-copy" id="home-life" tabindex="-1" style="--fallback:%%BG_room%%"><div class="copy"><p class="eyebrow">%%CH4_EYEBROW%%</p><h2>%%CH4_HEADING%%</h2><p>%%CH4_BODY%%</p></div></section>
+  <section class="scene light values-copy" id="values" tabindex="-1"><div class="copy"><p class="eyebrow">%%CH5_EYEBROW%%</p><h2 class="value-lines">%%CH5_HEADING%%</h2><p>%%CH5_BODY%%</p></div><img class="fallback-photo" data-photo="hands" loading="lazy" src="%%IMAGE_hands%%" alt="Illustrative photograph of a caring gesture"></section>
+  <section class="scene roots-copy" id="roots" tabindex="-1" style="--fallback:%%BG_village%%"><div class="copy"><p class="eyebrow">%%CH6_EYEBROW%%</p><h2>%%CH6_HEADING%%</h2><p>%%CH6_BODY%%</p></div></section>
+  <section class="scene light final-copy" id="participate" tabindex="-1"><div class="copy"><p class="eyebrow">%%CH7_EYEBROW%%</p><h2>%%CH7_HEADING%%</h2><p>%%CH7_BODY%%</p><div class="actions">%%ACTIONS%%</div><p class="micro">%%FEATURE_NOTE%%</p></div><img class="fallback-photo" data-photo="village" loading="lazy" src="%%IMAGE_village%%" alt="Illustrative photograph of a village in the hills"></section>
+</div>
+<div class="track" aria-hidden="true"><div class="marker" id="anchor-home" style="--span:%%SPAN_0%%"></div><div class="marker" id="anchor-mission" style="--span:%%SPAN_1%%"></div><div class="marker" id="anchor-memories" style="--span:%%SPAN_2%%"></div><div class="marker" id="anchor-reel" style="--span:%%SPAN_3%%"></div><div class="marker" id="anchor-home-life" style="--span:%%SPAN_4%%"></div><div class="marker" id="anchor-values" style="--span:%%SPAN_5%%"></div><div class="marker" id="anchor-roots" style="--span:%%SPAN_6%%"></div><div class="marker" id="anchor-participate" style="--span:%%SPAN_7%%"></div></div>
+</main>
+<div class="hud"><nav class="rail" aria-label="Story chapters"></nav><div class="chapter-index" aria-hidden="true"><b id="count">01 / 08</b><i></i><span id="chapter-name">A place to belong</span></div><div class="progress" aria-hidden="true"><i></i></div></div>
+<footer class="footer" id="contact" tabindex="-1"><div class="footer-grid"><div><p class="eyebrow">Aashrayalaya Seva Foundation</p><h2>Let kindness find a home.</h2><p>%%LOCATION%%</p><p>%%FOOTER_NOTE%%</p></div><div class="footer-links"><a href="#mission">Our purpose ↗</a><a href="#memories">Life at home ↗</a><a href="#values">Our values ↗</a><a href="#home">Back to the beginning ↑</a></div></div><div class="footer-bottom"><span>%%COPYRIGHT%%</span>%%PHOTO_CREDITS%%</div></footer>
+<script src="/cinematic/motion.js" defer></script>
+</body>
+</html>
