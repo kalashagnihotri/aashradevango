@@ -17,3 +17,9 @@ Reduced motion, the published **Off** setting and compact viewports use the regu
 ## Local data
 
 Use the setup in [README.md](README.md) to generate private development credentials and seed a new PostgreSQL instance. The existing PostgreSQL adapter, migration history, staff permissions, CMS release model and local-only operational policies are reused. The source package contains example settings and migrations. Each clone generates its own connection settings and data. Next.js uses port 3001 and PostgreSQL uses port 55438 so the previous project can run beside this one.
+
+## Vercel project
+
+The GitHub repository is `kalashagnihotri/aashradevango`. Its Vercel project is `aashradevango` and builds on Node 24 with `npm run build`. The public hostname is `aashradevango.vercel.app`.
+
+The standalone homepage and bundled assets can serve as a review deployment while the CMS database is provisioned. The full application requires a separate PostgreSQL database, `PAYLOAD_SECRET` and the deployed `APP_ORIGIN`. Use the existing migrations before publishing the initial CMS release. Production uploads require a durable storage adapter. The embedded database and sample staff accounts are for local development.

@@ -61,5 +61,8 @@
   "overrides": {
     "dompurify": "3.5.1",
     "drizzle-kit": "0.31.11"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
