@@ -11,3 +11,4 @@ media/
 uploads/
 # Owner-supplied source pack. Its web variants and manifest are integrated separately.
 /aashrayalaya-assets/
+.vercel/
