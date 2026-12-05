@@ -9,7 +9,6 @@ const bundled = bundledStudioPhotos.map(photo => ({
   ...photo,id:photo.key,caption:photo.illustrative ? 'Illustrative photograph' : undefined,
 }))
 type CinematicPage = Pick<SiteData,'theme'|'cinematicGallery'|'cinematicStudio'> & {pages:{path:string}[]}
-const templatePath = () => join(process.cwd(),'public/cinematic/index.html')
 
 function position(point:{x:number;y:number}) { return `${point.x * 100}% ${point.y * 100}%` }
 function framing(settings:StudioFraming | undefined) {
@@ -116,4 +115,5 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
   return document
 }
 
-export const readCinematicTemplate = () => readFile(templatePath(),'utf8')
+// Keep the bundled template path visible to Next.js output file tracing.
+export const readCinematicTemplate = () => readFile(join(process.cwd(),'public/cinematic/index.html'),'utf8')
