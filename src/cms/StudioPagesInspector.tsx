@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Image as ImageIcon, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { illustrations } from '@/content/assets'
-import { bundledImages, densities, imageCrops } from './types'
+import { bundledImages, densities, imageCrops, interiorLayouts } from './types'
 import {
   linkProblem, newRowID, sectionLibrary, studioImageUrl,
   type StudioAction, type StudioDraft, type StudioImage, type StudioMedia, type StudioSection, type StudioSummary,
@@ -111,12 +111,12 @@ function MediaFields({value,media,onChange}: {value:StudioImage;media:StudioMedi
       </select>
     </Field>
     <a className={styles.inlineLink} href="/admin/collections/media" target="_blank" rel="noreferrer">Open Media Library</a>
+    {image && <Choice label="Crop for this placement" value={value.imageCrop} options={imageCrops} fallback="Section default" onChange={imageCrop => onChange({imageCrop})}/>}
     {asset ? <p className={styles.hint}>{asset.alt}{asset.status !== 'approved' && ' · Requires approval before publication.'}</p> : <>
       <Choice label="Bundled image" value={value.image} options={bundledOptions} fallback="No bundled image" onChange={image => onChange({image})}/>
       {value.image && <>
         <TextField label="Image description" value={value.imageAlt} maxLength={240} onChange={imageAlt => onChange({imageAlt},'imageAlt')}/>
         <TextField label="Image caption" value={value.imageCaption} maxLength={400} onChange={imageCaption => onChange({imageCaption},'imageCaption')}/>
-        <Choice label="Crop" value={value.imageCrop} options={imageCrops} fallback="Section default" onChange={imageCrop => onChange({imageCrop})}/>
         <Range label="Horizontal focal point" value={value.focalX} onChange={focalX => onChange({focalX},'focalX')} min={0} max={1} step={.01} fallback={.5} note="0 is the left edge, 1 is the right edge."/>
         <Range label="Vertical focal point" value={value.focalY} onChange={focalY => onChange({focalY},'focalY')} min={0} max={1} step={.01} fallback={.5} note="0 is the top edge, 1 is the bottom edge."/>
       </>}
@@ -191,8 +191,15 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
       </>}
       {canUseEntries && <EntryFields section={section} pages={pages} media={media} patch={patchSection}/>}
     </>)}
-    {tab === 'Layout' && (!section ? <Choice label="Header image layout" value={draft.heroVariant} fallback="Default"
-      options={[[ 'threshold','Image beside text' ],[ 'landscape','Image below text' ]]} onChange={heroVariant => patchPage({heroVariant})}/>
+    {tab === 'Layout' && (!section ? <>
+      <Choice label="Page layout" value={draft.interiorLayout} fallback="Recommended for this page"
+        options={interiorLayouts.map(({value,label})=>[value,label])} onChange={interiorLayout => patchPage({interiorLayout})}
+        note="Choose how the heading, text and sections are presented."/>
+      <Choice label="On-this-page links" value={draft.contentsNavigation} fallback="Automatic on longer pages"
+        options={[[ 'show','Show section links' ],[ 'hide','Hide section links' ]]} onChange={contentsNavigation => patchPage({contentsNavigation})}/>
+      <Choice label="Header image layout" value={draft.heroVariant} fallback="Section default"
+        options={[[ 'threshold','Image beside text' ],[ 'landscape','Image below text' ]]} onChange={heroVariant => patchPage({heroVariant})}/>
+      </>
       : <>{!pathway && <>
         <Choice label="Section layout" value={section.variant} fallback="Section default"
           options={studioImageUrl(section) ? ['standard','inset','split','reverse'] : ['standard','inset','split']}
@@ -221,6 +228,8 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
     </>}
     {tab === 'Advanced' && (!section ? <>
       <Field label="Page address"><input readOnly value={draft.path}/></Field>
+      <TextField label="Short navigation label" value={draft.breadcrumbLabel} maxLength={70}
+        onChange={breadcrumbLabel => patchPage({breadcrumbLabel},'breadcrumbLabel')}/>
       <TextField label="Search description" value={draft.description} multiline maxLength={400} onChange={description => patchPage({description},'description')}/>
       <p className={styles.hint}>Use the CMS record to change the page address and review incoming links.</p>
     </> : <>

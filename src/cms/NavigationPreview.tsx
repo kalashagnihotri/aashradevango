@@ -4,7 +4,7 @@ import { useFormFields, useRowLabel } from '@payloadcms/ui'
 import type { FormState } from 'payload'
 import { brandAssets, logoOptions } from '@/content/assets'
 import { isHexColor } from './color'
-import { defaultFooter, defaultFooterGroups, defaultTheme } from './types'
+import { defaultFooter, defaultFooterGroups, defaultHeaderAction, defaultTheme } from './types'
 import styles from './settings-preview.module.css'
 
 type SiteLink = { label: string; href: string }
@@ -36,12 +36,17 @@ export function NavigationPreview() {
     navigation:readLinks(fields,'navigation'),
     footer:readText(fields,'footer',defaultFooter),
     logo:readText(fields,'logo'),
+    headerAction:fields['headerAction.enabled']?.value === false ? null : {
+      label:readText(fields,'headerAction.label') || defaultHeaderAction.label,
+      href:readText(fields,'headerAction.href') || defaultHeaderAction.href,
+    },
     surface:readText(fields,'theme.surface',defaultTheme.surface),
     ink:readText(fields,'theme.ink',defaultTheme.ink),
+    accent:readText(fields,'theme.accent',defaultTheme.accent),
     groups:rows(fields,'footerGroups',row => ({ title:readText(fields,row + '.title'), links:readLinks(fields,row + '.links') })),
   }))
-  const {navigation,footer,logo,groups,surface,ink} = JSON.parse(raw) as {
-    navigation:SiteLink[];footer:string;logo:string;groups:FooterGroup[];surface:string;ink:string
+  const {navigation,headerAction,footer,logo,groups,surface,ink,accent} = JSON.parse(raw) as {
+    navigation:SiteLink[];headerAction:SiteLink|null;footer:string;logo:string;groups:FooterGroup[];surface:string;ink:string;accent:string
   }
   const selectedLogo = logoOptions.find(option => option.value === logo)
 
@@ -55,7 +60,13 @@ export function NavigationPreview() {
       color:isHexColor(ink) ? ink : defaultTheme.ink,
     }}>
       <div><img src={selectedLogo?.value ?? brandAssets.horizontal} alt="Aashrayalaya Seva Foundation" /><small>{selectedLogo?.label ?? 'Default logo'}</small></div>
-      <LinkList links={navigation}/>
+      <div>
+        <LinkList links={navigation.filter(link=>link.href!==headerAction?.href)}/>
+        {headerAction && <div className={styles.actionSample}>
+          <strong style={{backgroundColor:isHexColor(accent) ? accent : defaultTheme.accent}}>{headerAction.label}</strong>
+          <small>{headerAction.href}</small>
+        </div>}
+      </div>
     </div>
     <details className={styles.footerSample}>
       <summary>Preview footer</summary>

@@ -5,6 +5,8 @@ import {useRouter} from 'next/navigation'
 import {cleanPage} from '@/cms/validate'
 import type {PageData, Theme} from '@/cms/types'
 import {Hero,Section} from './Content'
+import {InteriorContent} from './InteriorContent'
+import type {BreadcrumbPage} from './Breadcrumbs'
 import {useAppearanceTheme} from './FoundationAppearance'
 import styles from './studio-canvas.module.css'
 
@@ -19,7 +21,7 @@ function savedMedia(incoming:Record<string,unknown>, saved?:{image?:string;image
   }
 }
 
-export default function LiveContent({page,theme,children}:{page:PageData,theme:Theme,children:React.ReactNode}) {
+export default function LiveContent({page,pages,theme,children}:{page:PageData,pages:BreadcrumbPage[],theme:Theme,children:React.ReactNode}) {
   const router = useRouter()
   const appearance = useAppearanceTheme()
   const [draft,setDraft] = useState<PageData>()
@@ -123,11 +125,14 @@ export default function LiveContent({page,theme,children}:{page:PageData,theme:T
     if (motionRevision) wrapper.current?.closest('.foundation')?.dispatchEvent(new Event('studio-page-motion'))
   },[motionRevision])
 
+  const effectiveTheme = appearance ?? theme
   const content = <>
     {message && <p role="status" className="draft">{message}</p>}
-    <Hero page={shown} home={shown.path==='/' } studio={!!selection}/>
-    {children}
-    {shown.sections.map((section,i) => <Section key={section.id || i} s={section} theme={appearance ?? theme} studioId={selection ? section.id : undefined}/>)}
+    {shown.path === '/' ? <>
+      <Hero page={shown} home studio={!!selection}/>
+      {children}
+      {shown.sections.map((section,i) => <Section key={section.id || i} s={section} theme={effectiveTheme} studioId={selection ? section.id : undefined}/>)}
+    </> : <InteriorContent page={shown} pages={pages} theme={effectiveTheme} studio={!!selection}>{children}</InteriorContent>}
   </>
   return selection ? <div ref={wrapper} className={styles.canvas} data-studio-mode={selection.mode}>{content}</div> : content
 }

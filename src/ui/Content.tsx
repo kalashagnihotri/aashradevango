@@ -34,8 +34,8 @@ function EditorialImage({ data, hero, opening }: { data: ImageData; hero?: boole
 }
 
 const icons = [House, Footprints, HandHeart]
-function Pathways({ section, studioId }: { section: SectionData; studioId?: string }) {
-  return <nav className="paths" aria-label={section.title} data-studio-section={studioId}><div className="wrap path-grid" data-studio-field={studioId ? 'items' : undefined}>
+function Pathways({ section, studioId, anchor }: { section: SectionData; studioId?: string; anchor?: string }) {
+  return <nav className="paths" id={anchor} aria-label={section.title} data-studio-section={studioId}><div className="wrap path-grid" data-studio-field={studioId ? 'items' : undefined}>
     {section.items?.filter(item => item.href).map((item, index) => {
       const Icon = icons[index % icons.length]
       return <a href={item.href} key={item.title}>
@@ -69,8 +69,8 @@ function Gallery({ entries, studioField }: { entries: EntryData[]; studioField?:
   </ul>
 }
 
-export function Section({ s, theme, admission, studioId }: { s: SectionData; theme: Theme; admission?: EditorialAction; studioId?: string }) {
-  if (s.kind === 'pathways') return <Pathways section={s} studioId={studioId}/>
+export function Section({ s, theme, admission, studioId, anchor }: { s: SectionData; theme: Theme; admission?: EditorialAction; studioId?: string; anchor?: string }) {
+  if (s.kind === 'pathways') return <Pathways section={s} studioId={studioId} anchor={anchor}/>
   const entries = s.items ?? []
   const picture = s.image && <div className="chapter-art" data-motion-art data-studio-field={studioId ? 'image' : undefined}><EditorialImage data={s}/></div>
   const mainAction = admission && s.href === '/admissions' && ['steps','closing'].includes(s.kind)
@@ -118,6 +118,7 @@ export function Section({ s, theme, admission, studioId }: { s: SectionData; the
         : <>{copy}{entries.length > 0 && <EntryList entries={entries} ordered={s.kind === 'steps'} studioField={items}/>}{picture}</>
   }
   return <section
+    id={anchor}
     className={`chapter chapter-${s.kind}${picture ? ' chapter-illustrated' : ''}`}
     data-studio-section={studioId}
     data-variant={s.variant} data-align={s.alignment} data-surface={s.surface}

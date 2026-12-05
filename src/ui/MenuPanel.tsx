@@ -3,7 +3,8 @@
 import {useEffect,useRef} from 'react'
 import {Menu} from 'lucide-react'
 
-export function MenuPanel({links}:{links:{href:string,label:string}[]}) {
+type MenuLink = {href:string;label:string}
+export function MenuPanel({links,action,path}:{links:MenuLink[];action?:MenuLink;path:string}) {
   const details = useRef<HTMLDetailsElement>(null)
   const summary = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -24,9 +25,11 @@ export function MenuPanel({links}:{links:{href:string,label:string}[]}) {
       document.removeEventListener('keydown',escape)
     }
   },[])
-  const menu = new Map([...links,{label:'Plan a visit',href:'/visit'},{label:'Contact',href:'/contact'},{label:'Support our work',href:'/support'}].map(link => [link.href,link.label]))
   return <details className="mobile-menu" ref={details}>
     <summary ref={summary} className="menu-toggle" aria-label="Navigation menu"><Menu aria-hidden="true"/></summary>
-    <nav aria-label="Mobile navigation">{[...menu].map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav>
+    <nav aria-label="Mobile navigation">{links.map(({href,label})=><a href={href} key={href}
+      aria-current={href===path ? 'page' : undefined}>{label}</a>)}
+      {action && <a className="mobile-menu-cta" href={action.href} aria-current={action.href===path ? 'page' : undefined}>{action.label}</a>}
+    </nav>
   </details>
 }

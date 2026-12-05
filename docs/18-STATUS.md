@@ -82,3 +82,15 @@ The local review branch adds visual homepage and interior-page editors, draft au
 The Aashrayalaya Studio build from commit `f854188` is live at [aashradevango.vercel.app](https://aashradevango.vercel.app/). The source and deployment fix are on `studio/admin-design`. The production build applied the additive `20261205_153600_cinematic_studio` migration. The first candidate revealed that the homepage HTML was left out of the function bundle. The corrected build includes it in the output file trace, and Vercel switched the production domain after the protected candidate passed its checks. The live homepage, information pages, compiled CSS and JavaScript, and all five bundled photographs passed verification.
 
 Live checks verified staff sign-in, both Studio editors, the private cinematic preview, and the draft and media APIs. Guests were denied access to the private preview and draft API.
+
+## Public interior pages
+
+The 27 interior pages now use four recommended layouts. Story pages feature photography and wider editorial sections. Guides make availability notes and steps easier to find. Directories give galleries, links and FAQs a regular reading rhythm. Documents use a narrower reading column and links to their sections.
+
+In **Studio → Interior pages**, select the page header and open **Layout** to change the layout, header image placement and section links. Use **Advanced** for the breadcrumb label and search description and **Media** for a photo’s placement crop. The live preview uses the public renderer. In **Website settings → Navigation & footer**, editors can adjust the interior menus and preview the header button’s label, destination and visibility. Saved drafts go through the existing review and publish flow.
+
+The additive `20261205_181500_interior_page_settings` migration extends pages, website settings and their version tables. Existing pages automatically pick up their recommended layout. The interior pages retain the existing branding, photos, content and workflow settings. The approved Cinematic homepage and its navigation are managed separately.
+
+Local verification covered all 27 interior routes at 320, 768 and 1440 pixels, including keyboard navigation, breadcrumbs and section links. Desktop and phone screenshots covered all four layouts. Axe reported zero WCAG violations on seven representative routes at desktop and phone widths. The PostgreSQL suite verified drafts, the additive migration, publication and rollback.
+
+The [Studio specification audit](23-STUDIO-SPEC-AUDIT.md) records the remaining admin work for a later pass.

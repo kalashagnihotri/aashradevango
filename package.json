@@ -24,7 +24,8 @@
     "predev": "npm run cinematic:sync",
     "prebuild": "npm run cinematic:sync && node scripts/prepare-hosted-build.mjs",
     "qa:cinematic": "node --env-file=.env scripts/qa-cinematic.mjs",
-    "qa:studio": "node --env-file=.env scripts/qa-studio.mjs"
+    "qa:studio": "node --env-file=.env scripts/qa-studio.mjs",
+    "qa:interiors": "node --env-file=.env scripts/qa-interiors.mjs"
   },
   "dependencies": {
     "@fontsource-variable/newsreader": "^5.2.0",

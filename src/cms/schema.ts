@@ -3,8 +3,8 @@ import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrations, logoOptions } from '@/content/assets'
 import { APIError, type CollectionConfig, type Field, type GlobalConfig, type PayloadRequest } from 'payload'
 import { adminOnly, canEdit, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
-import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, motionPresets, sectionKinds, sectionVariants } from './types'
-import { safeLink, safePath, validateTheme } from './validate'
+import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants } from './types'
+import { readHeaderAction, safeLink, safePath, validateTheme } from './validate'
 import { readStudioConfig } from './studio-cinematic-data'
 
 const text = (name: string, maxLength: number, required = false): Field => ({ name, type: 'text', maxLength, required })
@@ -116,6 +116,13 @@ export const Pages: CollectionConfig = {
             admin:{description:'For example, /admissions. Check links to this page if you change its address.'}},
           {...text('description',400),label:'Search description'} as Field,
       ]},
+      {label:'Page layout',fields:[
+        {name:'interiorLayout',type:'select',label:'Page layout',options:interiorLayouts.map(layout=>({...layout})),
+          admin:{description:'Clear this choice for the recommended layout. Applies to interior pages.'}},
+        {name:'contentsNavigation',type:'select',label:'On-this-page links',options:[{label:'Show section links',value:'show'},{label:'Hide section links',value:'hide'}],
+          admin:{description:'Clear this choice to offer links automatically on longer pages.'}},
+        {...text('breadcrumbLabel',70),label:'Short navigation label',admin:{description:'Shown in the breadcrumb. Leave blank to use the short text above the heading, or the page title.'}} as Field,
+      ]},
     ]},
   ],
 }
@@ -126,6 +133,9 @@ export const Website: GlobalConfig = {
   hooks: {
     beforeChange:[({data,originalDoc}) => {
       try { validateTheme({ ...defaultTheme, ...originalDoc?.theme, ...data.theme }) } catch (e) { throw new APIError((e as Error).message,400) }
+      if (data.headerAction) {
+        try { readHeaderAction({...originalDoc?.headerAction,...data.headerAction}) } catch (e) { throw new APIError((e as Error).message,400) }
+      }
       return {...data, revision: nextRevision(data.revision, originalDoc?.revision)}
     }],
     afterChange:[async ({req,doc}) => { await logChange(req,'save-settings','website','website/' + doc.revision) }],
@@ -163,6 +173,11 @@ export const Website: GlobalConfig = {
         {name:'navigation',label:'Header links',type:'array',maxRows:16,required:true,defaultValue:defaultNavigation,
           admin:{initCollapsed:true,components:{RowLabel:'/cms/NavigationPreview#NavigationRowLabel'}},
           fields:[text('label',80,true),{...urlField,required:true} as Field]},
+        {name:'headerAction',label:'Header button',type:'group',admin:{description:'The default button links to Support. Set both the label and destination to choose another action, or turn it off.'},fields:[
+          {name:'enabled',label:'Show the header button',type:'checkbox',defaultValue:true},
+          { ...text('label',52),label:'Button label' } as Field,
+          { ...urlField,label:'Button destination' } as Field,
+        ]},
         {name:'footer',label:'Footer introduction',type:'textarea',required:true,maxLength:600,defaultValue:defaultFooter},
         {name:'footerGroups',label:'Footer link groups',type:'array',maxRows:4,
           admin:{initCollapsed:true,description:'The standard groups are used when the list is empty.',components:{RowLabel:'/cms/NavigationPreview#NavigationRowLabel'}},

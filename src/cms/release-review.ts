@@ -34,7 +34,7 @@ export interface ReleaseReview {
 }
 
 const settingsLabels: Record<string, string> = {
-  theme: 'Theme and motion', navigation: 'Navigation', footer: 'Footer introduction',
+  theme: 'Theme and motion', navigation: 'Navigation', headerAction:'Header button', footer: 'Footer introduction',
   footerGroups: 'Footer links', logo: 'Logo', cinematicGallery: 'Homepage photo cards',
   cinematicStudio: 'Homepage chapters and transitions',
 }
@@ -44,6 +44,7 @@ const pageLabels: Record<string, string> = {
   image: 'Header image', imageAlt: 'Image description', imageCaption: 'Image caption',
   imageCrop: 'Image crop', focalX: 'Horizontal focal point', focalY: 'Vertical focal point',
   heroVariant: 'Header layout', heroPrimary: 'Main header button', heroSecondary: 'Secondary header button',
+  interiorLayout:'Page layout',contentsNavigation:'On-this-page links',breadcrumbLabel:'Short navigation label',
 }
 
 function equal(left: unknown, right: unknown): boolean {

@@ -138,3 +138,7 @@ Website settings provide immediate previews for homepage cards, navigation, foot
 ### Studio design implementation
 
 The owner supplied the [Studio design specification](21-ADMIN-DESIGN-SPECIFICATION.md) and requested working previews and fewer steps for routine editing. The Studio stores homepage overrides in the existing versioned Website settings. The source templates retain the eight approved chapter positions and their defaults. Interior pages keep their existing section types and version history. The admin theme remains a personal preference, and the local synthetic operations workspace remains governed by its own roles and policies.
+
+### Public interior page layouts
+
+The owner approved the homepage and moved development to the interior pages. The implementation recommends Story, Guide, Directory or Document based on the page’s purpose. Editors can override the layout and section index, shorten the breadcrumb label, and choose a placement crop. The existing CMS preview and publication flow applies to those choices and to the shared interior header button.

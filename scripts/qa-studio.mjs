@@ -140,6 +140,7 @@ try {
     assert.equal(response,200)
   }
   await checkPages(page,guest)
+  await checkNavigationPreview(page,guest)
   await checkAppearance(page,guest)
   await checkIntakePreview(page)
   await page.close()
@@ -171,6 +172,19 @@ async function checkPages(page,guest) {
     await page.getByLabel('Page heading',{exact:true}).fill(heading)
     await expect(frame.locator('main h1')).toHaveText(heading)
     await expect.poll(async()=>(await load()).title).toBe(heading)
+    await page.getByRole('button',{name:'Layout',exact:true}).click()
+    await page.getByRole('combobox',{name:/Page layout/}).selectOption('document')
+    await page.getByRole('combobox',{name:'On-this-page links'}).selectOption('show')
+    await expect(frame.locator('[data-interior-layout=document]')).toBeVisible()
+    await expect(frame.getByRole('navigation',{name:'On this page'})).toBeVisible()
+    await page.getByRole('button',{name:'Advanced',exact:true}).click()
+    await page.getByLabel('Short navigation label',{exact:true}).fill('Studio breadcrumb')
+    await expect(frame.getByRole('navigation',{name:'Breadcrumb'})).toContainText('Studio breadcrumb')
+    await expect.poll(async()=>{
+      const {interiorLayout,contentsNavigation,breadcrumbLabel} = await load()
+      return {interiorLayout,contentsNavigation,breadcrumbLabel}
+    }).toEqual({interiorLayout:'document',contentsNavigation:'show',breadcrumbLabel:'Studio breadcrumb'})
+    await page.getByRole('button',{name:'Content',exact:true}).click()
     await page.getByRole('button',{name:'Add section',exact:true}).click()
     await page.getByRole('dialog').getByRole('button',{name:/^Notice /}).click()
     await page.getByLabel('Section heading',{exact:true}).fill('Studio page section')
@@ -180,16 +194,40 @@ async function checkPages(page,guest) {
     await page.getByRole('button',{name:'Undo',exact:true}).click()
     await expect(frame.getByRole('heading',{name:'Studio page section'})).toBeVisible()
     await expect.poll(async()=>(await load()).sections.some(row=>row.title==='Studio page section' && row.visible!==false)).toBe(true)
-    assert.equal(cinematicTitle(await (await guest.request.get(location('/about'))).text()),publicHeading)
+    const publicHtml = await (await guest.request.get(location('/about'))).text()
+    assert.equal(cinematicTitle(publicHtml),publicHeading)
+    assert.doesNotMatch(publicHtml,/Studio breadcrumb|data-interior-layout="document"/)
     await snapshot(page,'studio-interior-editor')
   } finally {
     const saved = await load()
     if (saved.revision !== original.revision) {
-      const response = await page.request.patch(location(`/api/pages/${id}`),{headers:{Origin:origin.origin},data:{title:original.title,sections:original.sections,revision:saved.revision}})
+      const response = await page.request.patch(location(`/api/pages/${id}`),{headers:{Origin:origin.origin},data:{
+        title:original.title,sections:original.sections,revision:saved.revision,
+        interiorLayout:original.interiorLayout??null,contentsNavigation:original.contentsNavigation??null,
+        breadcrumbLabel:original.breadcrumbLabel??null,
+      }})
       assert.ok(response.ok(),`Page fixture restore returned ${response.status()}`)
     }
   }
-  console.log('Interior editor browser checks passed: real draft rendering, saved heading, new section, visibility, undo and public isolation.')
+  console.log('Interior editor browser checks passed: draft layout, section links, breadcrumb, saved heading, new section, visibility, undo and public isolation.')
+}
+
+async function checkNavigationPreview(page,guest) {
+  await page.goto(location('/admin/globals/website'),{waitUntil:'networkidle'})
+  await page.getByRole('button',{name:'Navigation & footer',exact:true}).click()
+  const preview = page.getByRole('region',{name:'Navigation and footer preview'})
+  const label = page.getByLabel('Button label',{exact:true})
+  const destination = page.getByLabel('Button destination',{exact:true})
+  await label.fill('Arrange a visit from Studio')
+  await destination.fill('/visit')
+  await expect(preview.getByText('Arrange a visit from Studio',{exact:true})).toBeVisible()
+  await expect(preview.getByText('/visit',{exact:true}).filter({visible:true})).toBeVisible()
+  await page.getByRole('checkbox',{name:'Show the header button'}).uncheck()
+  await expect(preview.getByText('Arrange a visit from Studio',{exact:true})).toHaveCount(0)
+  const publicPage = await guest.request.get(location('/about'))
+  assert.doesNotMatch(await publicPage.text(),/Arrange a visit from Studio/)
+  await page.reload()
+  console.log('Navigation browser checks passed: unsaved header button label, destination and visibility preview without publication.')
 }
 
 async function checkAppearance(page,guest) {

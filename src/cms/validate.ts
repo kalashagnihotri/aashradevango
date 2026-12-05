@@ -3,7 +3,7 @@ import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrationByUrl, logoOptions } from '@/content/assets'
 import { contrastRatio, isHexColor } from './color'
 import {
-  bundledImages, defaultTheme, densities, imageCrops, motionPresets, sectionKinds, sectionVariants,
+  bundledImages, contentsNavigationModes, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants,
   type CinematicGallery, type ImageData, type PageData, type SectionData, type SiteData, type Theme,
 } from './types'
 
@@ -88,7 +88,7 @@ function imageData(source: Obj, preview: boolean, snapshot: boolean): ImageData 
     if (!/^[a-f\d-]{36}\.webp$/.test(filename)) throw new ContentError('Invalid image file.')
     const caption = optional(media.caption, 'caption', 400)
     return {
-      ...crop(media), image: uploadPrefix + filename,
+      ...crop(media), image: uploadPrefix + filename, imageCrop,
       imageAlt: words(media.alt, 'image description', 240),
       imageCaption: media.provenance === 'illustration'
         ? ['Concept illustration.', caption].filter(Boolean).join(' ')
@@ -134,6 +134,12 @@ function action(input:unknown) {
   if (!a.href && !a.label) return undefined
   return { href:link(a.href), label:words(a.label,'button label',100) }
 }
+export function readHeaderAction(input:unknown): SiteData['headerAction'] {
+  if (input == null) return
+  const config = object(input)
+  if (config.enabled === false) return {enabled:false}
+  return action(config)
+}
 function section(input: unknown, preview: boolean, snapshot: boolean): SectionData {
   const s = object(input)
   if (s.schemaVersion != null && s.schemaVersion !== 1) throw new ContentError('Unsupported section schema.')
@@ -168,6 +174,9 @@ export function cleanPage(input: unknown, preview = false, snapshot = false): Pa
   return {
     path: p.path, title: words(p.title, 'page title', 220), intro: words(p.intro, 'introduction', 3000),
     eyebrow: optional(p.eyebrow, 'eyebrow', 140), description: optional(p.description, 'description', 400),
+    breadcrumbLabel: optional(p.breadcrumbLabel, 'navigation label', 70),
+    interiorLayout: p.interiorLayout ? options(p.interiorLayout,interiorLayouts.map(layout=>layout.value),'page layout') : undefined,
+    contentsNavigation: p.contentsNavigation ? options(p.contentsNavigation,contentsNavigationModes,'section index visibility') : undefined,
     ...imageData(p, preview, snapshot), heroVariant:p.heroVariant ? options(p.heroVariant,['threshold','landscape'] as const,'hero layout') : undefined, heroPrimary:action(p.heroPrimary), heroSecondary:action(p.heroSecondary), sections,
   }
 }
@@ -211,7 +220,9 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
     if (!links.length) throw new ContentError('Add a link to each footer group.')
     return {title:words(group.title,'footer group title',80),links}
   }) : undefined
-  const urls = [...navigation.map(n => n.href), ...(footerGroups?.flatMap(g=>g.links.map(n=>n.href)) ?? []), ...pages.flatMap(p => [p.heroPrimary?.href,p.heroSecondary?.href]), ...pages.flatMap(p => p.sections.flatMap(s => [s.href, ...s.items?.map(i => i.href) ?? []]))]
+  const headerAction = readHeaderAction(cfg.headerAction)
+  const urls = [...navigation.map(n => n.href), headerAction && 'href' in headerAction ? headerAction.href : undefined,
+    ...(footerGroups?.flatMap(g=>g.links.map(n=>n.href)) ?? []), ...pages.flatMap(p => [p.heroPrimary?.href,p.heroSecondary?.href]), ...pages.flatMap(p => p.sections.flatMap(s => [s.href, ...s.items?.map(i => i.href) ?? []]))]
   for (const url of urls) {
     if (url?.startsWith('/') && !paths.has(url)) throw new ContentError(`The link to ${url} needs a matching page.`)
   }
@@ -224,7 +235,7 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
     }
   }
   return { pages, theme: validateTheme(cfg.theme ?? defaultTheme), navigation, footer: words(cfg.footer, 'footer', 600), logo, footerGroups,
-    cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot), cinematicStudio: cinematicStudio ?? undefined }
+    cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot), cinematicStudio: cinematicStudio ?? undefined, headerAction }
 }
 export function referencedFiles(site: SiteData) {
   const pageMedia = site.pages.flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])

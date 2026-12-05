@@ -77,6 +77,8 @@
 .navSample img { display: block; max-width: 100%; width: auto; min-height: 28px; max-height: 62px; object-fit: contain; background: #fffdf8; border-radius: 4px; padding: 3px; }
 .navSample small, .linkList small { display: block; overflow-wrap: anywhere; }
 .navSample .linkList { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
+.actionSample { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.actionSample strong { border-radius: 6px; padding: 6px 12px; color: white; overflow-wrap: anywhere; }
 .footerSample { margin-top: 12px; background: var(--staff-surface); border: 1px solid var(--staff-border); border-radius: var(--staff-radius); }
 .footerSample summary { cursor: pointer; color: var(--staff-pine); font-weight: 600; padding: 10px 12px; min-height: 44px; }
 .footerSample > div { padding: 12px; border-block-start: 1px solid var(--staff-border); background: #112e24; color: #edf1e6; }

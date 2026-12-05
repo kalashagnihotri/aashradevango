@@ -1,4 +1,4 @@
-import { bundledImages, densities, imageCrops, motionPresets, sectionKinds, sectionVariants } from './types'
+import { bundledImages, densities, imageCrops, motionPresets, sectionKinds, sectionVariants, type ContentsNavigation, type InteriorLayout } from './types'
 import { cleanPage, safeLink } from './validate'
 
 type Choice<T extends readonly string[]> = T[number] | null
@@ -50,6 +50,9 @@ export type StudioDraft = StudioImage & {
   intro: string
   eyebrow?: string | null
   description?: string | null
+  breadcrumbLabel?: string | null
+  interiorLayout?: InteriorLayout | null
+  contentsNavigation?: ContentsNavigation | null
   heroVariant?: 'threshold' | 'landscape' | null
   heroPrimary?: StudioAction | null
   heroSecondary?: StudioAction | null
@@ -84,6 +87,7 @@ export const sectionLibrary = {
 
 const draftFields = {
   title: 'Page heading', intro: 'Introduction', eyebrow: 'Text above heading', description: 'Search description',
+  breadcrumbLabel:'Short navigation label',interiorLayout:'Page layout',contentsNavigation:'On-this-page links',
   heroVariant: 'Header layout', heroPrimary: 'Main header button', heroSecondary: 'Secondary header button',
   asset: 'Header media', image: 'Header image', imageAlt: 'Header image description', imageCaption: 'Header caption',
   imageCrop: 'Header crop', focalX: 'Horizontal focal point', focalY: 'Vertical focal point', sections: 'Page sections',
@@ -170,13 +174,13 @@ function readImage({asset,image,imageAlt,imageCaption,imageCrop,focalX,focalY}: 
 }
 
 export function readStudioDocument(input: unknown): StudioDocument {
-  const { id, revision, updatedAt, path, title, intro, eyebrow, description, heroVariant, heroPrimary, heroSecondary, sections, ...image }
+  const { id, revision, updatedAt, path, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant, heroPrimary, heroSecondary, sections, ...image }
     = input as StudioDraft & { id: number | string; revision?: number; updatedAt?: string }
   const readAction = (value: StudioAction | null | undefined) => value ? { label:value.label, href:value.href } : null
   return {
     id: String(id), revision: Number(revision ?? 0), updatedAt,
     data: {
-      path, title, intro, eyebrow, description, heroVariant,
+      path, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant,
       heroPrimary:readAction(heroPrimary), heroSecondary:readAction(heroSecondary),
       ...readImage(image),
       sections: (sections ?? []).map(({ id, kind, title, body, href, label, visible, items, videoAsset, variant, alignment, surface, density, mobileDensity, motionPreset, motionDuration, schemaVersion, ...sectionImage }, index) => ({

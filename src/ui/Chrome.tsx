@@ -1,14 +1,21 @@
 import { brandAssets } from '@/content/assets'
 import {HandHeart} from 'lucide-react'
 import {MotionControl} from '@/motion/MotionControl'
-import { defaultFooterGroups, type SiteData } from '@/cms/types'
+import { defaultFooterGroups, defaultHeaderAction, type SiteData } from '@/cms/types'
 import {MenuPanel} from './MenuPanel'
 export function Header({site,path}:{site:SiteData,path:string}){
- const navigation = site.navigation.some(item => item.href === '/contact') || !site.pages.some(page => page.path === '/contact')
-   ? site.navigation : [...site.navigation,{label:'Contact',href:'/contact'}]
- return <header className="mast"><div className="wrap mast-in"><a className="brand" href="/" aria-label="Aashrayalaya Seva Foundation home"><img src={site.logo || brandAssets.horizontal} alt="Aashrayalaya Seva Foundation" className="brand-custom" width="919" height="211"/></a>
- <nav className="desktop-nav" aria-label="Primary">{navigation.map(l=><a aria-current={(l.href===path || (l.href!=='/' && path.startsWith(l.href+'/')))?'page':undefined} key={l.href} href={l.href}>{l.label}</a>)}</nav>
- <div className="mast-actions"><a className="primary support" href="/support"><HandHeart size={18} aria-hidden="true"/> Support our work</a><MenuPanel links={navigation}/></div></div></header>
+ const configured = site.headerAction ?? defaultHeaderAction
+ const action = 'href' in configured && (!configured.href.startsWith('/') || site.pages.some(page=>page.path===configured.href)) ? configured : undefined
+ const links = site.navigation.filter(link => link.href !== action?.href)
+ const current = (href:string) => href===path ? 'page' as const : undefined
+ return <header className="mast"><div className="wrap mast-in">
+   <a className="brand" href="/" aria-label="Aashrayalaya Seva Foundation home"><img src={site.logo || brandAssets.horizontal} alt="Aashrayalaya Seva Foundation" className="brand-custom" width="919" height="211"/></a>
+   <nav className="desktop-nav" aria-label="Primary">{links.map(link=><a aria-current={current(link.href)} key={link.href} href={link.href}>{link.label}</a>)}</nav>
+   <div className="mast-actions">
+     {action && <a className="primary support mast-cta" href={action.href} aria-current={current(action.href)}><HandHeart size={18} aria-hidden="true"/> {action.label}</a>}
+     <MenuPanel links={links} action={action} path={path}/>
+   </div>
+ </div></header>
 }
 export function Footer({site}:{site:SiteData}){
  const footer = site.footerGroups ?? defaultFooterGroups

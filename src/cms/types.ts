@@ -4,6 +4,15 @@ export const sectionKinds = ['editorial', 'links', 'faq', 'gallery', 'shelter', 
 export const motionPresets = ['none','micro','imageReveal','headlineAccent','depth','shelterScene'] as const
 export const imageCrops = ['natural','portrait','landscape','square'] as const
 export const sectionVariants = ['standard','inset','split','reverse'] as const
+export const interiorLayouts = [
+  {value:'story',label:'Editorial story'},
+  {value:'guide',label:'Practical guide'},
+  {value:'directory',label:'Directory'},
+  {value:'document',label:'Reading page'},
+] as const
+export const contentsNavigationModes = ['show','hide'] as const
+export type InteriorLayout = typeof interiorLayouts[number]['value']
+export type ContentsNavigation = typeof contentsNavigationModes[number]
 export type MotionPreset = typeof motionPresets[number]
 export type ImageCrop = typeof imageCrops[number]
 export const densities = ['compact', 'normal', 'airy'] as const
@@ -48,6 +57,9 @@ export interface PageData extends ImageData {
   intro: string
   eyebrow?: string
   description?: string
+  breadcrumbLabel?: string
+  interiorLayout?: InteriorLayout
+  contentsNavigation?: ContentsNavigation
   heroVariant?: 'threshold' | 'landscape'
   heroPrimary?: { href:string; label:string }
   heroSecondary?: { href:string; label:string }
@@ -85,6 +97,7 @@ export interface SiteData {
   pages: PageData[]
   theme: Theme
   navigation: { label: string; href: string }[]
+  headerAction?: {label:string;href:string} | {enabled:false}
   footer: string
   footerGroups?: {title:string; links:{label:string;href:string}[]}[]
   logo?: string
@@ -103,6 +116,7 @@ export const defaultNavigation = [
   { label: 'Admissions', href: '/admissions' },
   { label: 'Get involved', href: '/get-involved' },
 ]
+export const defaultHeaderAction = {label:'Support our work',href:'/support'}
 export const defaultFooterGroups = [
   { title:'Foundation', links:[['Our story','/about'],['Our mission','/mission'],['Life at Aashrayalaya','/life'],['Gallery','/gallery'],['Stories & events','/stories']] },
   { title:'Find support', links:[['Care & facilities','/care'],['Admissions','/admissions'],['Visit','/visit'],['FAQs','/faq'],['Contact','/contact']] },

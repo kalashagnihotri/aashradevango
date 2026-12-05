@@ -56,6 +56,8 @@ The cinematic source supplies the defaults for the approved homepage composition
 
 Stop the dev server before using `start` on the same port. With the site and database running, `./scripts/npm run qa` runs the Chromium checks, using Google Chrome at `/usr/bin/google-chrome`. It writes screenshots under `docs/screenshots/` and logs under `.local/qa/`. Automated tests use synthetic fixture records and isolated databases where needed.
 
+Use `./scripts/npm run qa:interiors` against the seeded local demo to check the 27 public interior routes at desktop, tablet and phone sizes. Set `INTERIOR_CAPTURE_DIR` to save examples from the four page layouts.
+
 For a fresh external local PostgreSQL database, set the loopback connection in `.env`, run `./scripts/npm run migrate`, then `./scripts/npm run seed`. The default bundled development workflow uses Payload schema push. An initial migration is versioned under `src/migrations/` and verified on an empty database. Seed also initializes the local giving ledger. Do not run a fresh migration against an existing schema-push database. For an earlier local demo seeded before the new imagery, `./scripts/npm run assets:apply` updates the legacy illustration slots while preserving custom media and unpublished content.
 
 For a previous local demo with the original storyboard, run the seed to update the local schema and then `./scripts/npm run design:apply`. The updater checks the original seeded page revisions and preserves existing staff edits. Fresh demos include the updated storyboard when seeded.
@@ -88,6 +90,7 @@ The web-ready asset copies and manifest are tracked. The original `aashrayalaya-
 | [18-STATUS](docs/18-STATUS.md) | Small living checkpoint maintained by Codex after each accepted task |
 | [21-ADMIN-DESIGN-SPECIFICATION](docs/21-ADMIN-DESIGN-SPECIFICATION.md) | Studio design and acceptance scenarios |
 | [22-STUDIO-IMPLEMENTATION](docs/22-STUDIO-IMPLEMENTATION.md) | Studio architecture, workflows, verification and remaining scope |
+| [23-STUDIO-SPEC-AUDIT](docs/23-STUDIO-SPEC-AUDIT.md) | Studio specification audit and deferred admin tasks |
 
 ### Design thesis
 

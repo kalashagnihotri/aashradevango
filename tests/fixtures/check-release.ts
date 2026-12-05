@@ -16,10 +16,15 @@ try {
   assert.ok((original?.snapshot as {pages:unknown[]}).pages.length>=28)
   const page=(await payload.find({collection:'pages',where:{path:{equals:'/'}},user,overrideAccess:false})).docs[0]
   await payload.update({collection:'pages',id:page.id,data:{revision:page.revision,title:'Synthetic preview heading'},user,overrideAccess:false})
+  const about=(await payload.find({collection:'pages',where:{path:{equals:'/about'}},user,overrideAccess:false})).docs[0]
+  const interiorSettings = {interiorLayout:'guide',contentsNavigation:'show',breadcrumbLabel:'Our foundation'} as const
+  await payload.update({collection:'pages',id:about.id,data:{revision:about.revision,...interiorSettings},user,overrideAccess:false})
+  const headerAction = {label:'Arrange a visit',href:'/visit'}
   const settings = await payload.findGlobal({slug:'website',user,overrideAccess:false})
   await payload.updateGlobal({
     slug:'website', user, overrideAccess:false, data:{
       revision:settings.revision,
+      headerAction:{enabled:true,...headerAction},
       cinematicGallery:{count:1,cards:[{title:'A photograph for review',description:'An example caption.',photo:'room'}]},
       cinematicStudio:{version:1,chapters:{home:{heading:['Synthetic cinematic heading'],scrollScreens:2}},motion:{reelHandoff:'cut'}},
     },
@@ -30,6 +35,9 @@ try {
     {title:'A photograph for review',description:'An example caption.',photo:'room'},
   ])
   assert.equal(draft.pages.find(p=>p.path==='/')?.title,'Synthetic preview heading')
+  const draftAbout = draft.pages.find(p=>p.path==='/about')
+  for (const [key,value] of Object.entries(interiorSettings)) assert.equal(draftAbout?.[key as keyof typeof interiorSettings],value)
+  assert.deepEqual(draft.headerAction,headerAction)
   assert.equal((await latestRelease(payload))?.checksum,original?.checksum)
   const editorUser={...editor.user,collection:'users' as const}
   await assert.rejects(reviewRelease(payload,editorUser,1),/permission/)
@@ -40,6 +48,8 @@ try {
   assert.ok(review.changes.some(change => change.publicPath === '/' && change.details?.includes('Heading')))
   assert.ok(review.changes.some(change => change.title === 'Homepage photo cards'))
   assert.ok(review.changes.some(change => change.title === 'Homepage chapters and transitions'))
+  assert.ok(review.changes.some(change => change.publicPath === '/about' && change.details?.includes('Page layout')))
+  assert.ok(review.changes.some(change => change.title === 'Header button'))
 
   await assert.rejects(payload.update({collection:'pages',id:page.id,data:{revision:page.revision,title:'Stale page heading'},user:editorUser,overrideAccess:false}),/stale/)
   const savedPage = await payload.findByID({collection:'pages',id:page.id,user,overrideAccess:false})
@@ -87,6 +97,11 @@ try {
     revision:invalidSettings.revision,navigation:savedSettings.navigation,
     cinematicGallery:{count:1,cards:[{title:'Synthetic color sample',description:'Review test image.',asset:media.id}]},
   }})
+  const aboutWithCrop = await payload.findByID({collection:'pages',id:about.id,user,overrideAccess:false})
+  await payload.update({collection:'pages',id:about.id,user,overrideAccess:false,data:{revision:aboutWithCrop.revision,asset:media.id,imageCrop:'square'}})
+  const photoPlacement = (await draftSite(payload,user)).pages.find(p=>p.path==='/about')
+  assert.equal(photoPlacement?.imageCrop,'square')
+  assert.equal(photoPlacement?.imageAlt,'Synthetic color sample')
   const withMedia = await reviewRelease(payload,user,4)
   assert.equal(withMedia.mediaCount,1)
   assert.match(withMedia.warnings[0]?.message,/1,200 pixels/)
