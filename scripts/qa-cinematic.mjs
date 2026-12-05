@@ -128,7 +128,8 @@ async function checkWebsiteEditor(mediaID) {
   }
   await saveGallery({count:1,cards:[{title:'Saved QA photo',description:'Saved QA story.',photo:'hands',asset:mediaID}]})
   try {
-    await page.goto(new URL('/admin/globals/website', origin).href)
+    await page.goto(new URL('/admin/globals/website', origin).href, {waitUntil:'networkidle'})
+    await page.getByRole('button', {name:'Homepage',exact:true}).click()
     const layout = page.getByRole('region', {name:'Homepage card layout'})
     await layout.getByText('1 of 1 cards shown', {exact:false}).waitFor()
     await layout.getByText('Needs an approved photo', {exact:false}).waitFor()
@@ -207,7 +208,8 @@ async function checkWebsiteEditor(mediaID) {
       return result.docs?.[0]?.id
     })
     assert.ok(id)
-    await page.goto(new URL('/admin/collections/pages/' + id, origin).href)
+    await page.goto(new URL('/admin/collections/pages/' + id, origin).href, {waitUntil:'networkidle'})
+    await page.getByRole('button', {name:'Page header',exact:true}).click()
     await page.locator('#field-title').waitFor()
     await page.getByRole('button', {name:'Page sections',exact:true}).click()
     await page.getByText('Arrange the sections below the header.', {exact:false}).waitFor()
