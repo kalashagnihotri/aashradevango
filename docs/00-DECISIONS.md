@@ -131,4 +131,6 @@ Media Library previews the collage, reel and expanded photo crops as soon as sta
 
 Website settings separate homepage cards, navigation and footer, and appearance. The homepage tab shows the current editing order with thumbnails and visibility. The device preview loads the private saved homepage, where staff can scroll the real site at phone, tablet and desktop sizes. The Media Library sets the focal point on the source photo and updates the crop previews before upload. The existing release workflow continues to control publication.
 
-The staff interface uses a consistent light palette based on the foundation's cream, sage and forest green. Use gold for decorative accents, readable amber for review states, and blue for keyboard focus. The existing foundation logo identifies the sign-in and dashboard links.
+The staff interface offers a cream, sage and forest light palette and a deep-green dark palette. The browser remembers staff members' choice from the admin toolbar or sign-in. Gold is decorative, amber accompanies review text, and blue marks keyboard focus. The existing foundation logo identifies the sign-in and dashboard links.
+
+Website settings provide immediate previews for homepage cards, navigation, footer, logo and interior-page appearance. Staff can type a hex code or pick a swatch. The appearance sample uses the same contrast rule as publishing. The card-count dropdown uses the existing numeric setting and offers the available card counts. The page address editor shows an example search result.

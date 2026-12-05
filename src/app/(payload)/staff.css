@@ -1,12 +1,23 @@
 /* Payload surfaces and controls use Aashrayalaya's light staff palette. */
+html[data-theme] {
+  font-size: 14px;
+  --staff-radius: 8px;
+  --staff-panel-radius: 12px;
+  --theme-bg: var(--staff-canvas);
+  --theme-input-bg: var(--staff-surface);
+  --theme-text: var(--staff-ink);
+  --accessibility-outline: 2px solid var(--staff-focus);
+}
 html[data-theme='light'] {
   color-scheme: light;
-  font-size: 14px;
   --staff-canvas: #fbfaf6;
   --staff-surface: #fffefa;
   --staff-sage: #eef4eb;
   --staff-pine: #1f4a35;
   --staff-pine-hover: #285c43;
+  --staff-solid: var(--staff-pine);
+  --staff-solid-hover: var(--staff-pine-hover);
+  --staff-on-solid: white;
   --staff-ink: #202c24;
   --staff-muted: #516159;
   --staff-border: #d4ddd0;
@@ -15,11 +26,9 @@ html[data-theme='light'] {
   --staff-amber-surface: #f8efd9;
   --staff-amber-text: #76501d;
   --staff-focus: #235ea0;
-  --theme-bg: var(--staff-canvas);
-  --theme-input-bg: var(--staff-surface);
-  --theme-text: var(--staff-ink);
+  --staff-mark: #e0ebdc;
+  --staff-error: #9a2c24;
   --theme-overlay: rgb(19 46 35 / 43%);
-  --accessibility-outline: 2px solid var(--staff-focus);
   --theme-success-500: #337052;
   --theme-elevation-0: var(--staff-surface);
   --theme-elevation-50: #f5f5ed;
@@ -44,8 +53,83 @@ html[data-theme='light'] {
   --theme-elevation-1000: #132e23;
 }
 
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --staff-canvas: #14241d;
+  --staff-surface: #1c3026;
+  --staff-sage: #233b2e;
+  --staff-pine: #c1e4ce;
+  --staff-solid: #a9d7bd;
+  --staff-solid-hover: #c2e7cf;
+  --staff-on-solid: #132b20;
+  --staff-ink: #f2f5ef;
+  --staff-muted: #b7cbbf;
+  --staff-border: #3c5748;
+  --staff-control-border: #7c9c89;
+  --staff-gold: #c9ab69;
+  --staff-amber-surface: #4b3b22;
+  --staff-amber-text: #f4d59a;
+  --staff-focus: #a4cdf5;
+  --staff-mark: #2f4f3d;
+  --staff-error: #ffb8ae;
+  --theme-overlay: rgb(8 17 13 / 68%);
+  --theme-success-500: #87bba1;
+  --theme-elevation-0: var(--staff-surface);
+  --theme-elevation-50: #20362b;
+  --theme-elevation-100: var(--staff-sage);
+  --theme-elevation-150: var(--staff-border);
+  --theme-elevation-200: #4d6a59;
+  --theme-elevation-250: #587762;
+  --theme-elevation-300: #678971;
+  --theme-elevation-350: var(--staff-control-border);
+  --theme-elevation-400: #92af9e;
+  --theme-elevation-450: #a5bfb0;
+  --theme-elevation-500: var(--staff-muted);
+  --theme-elevation-550: #bed2c5;
+  --theme-elevation-600: #c7dccf;
+  --theme-elevation-650: #d2e4d8;
+  --theme-elevation-700: #dcece1;
+  --theme-elevation-750: #e4f0e8;
+  --theme-elevation-800: var(--staff-pine);
+  --theme-elevation-850: #e8f3ea;
+  --theme-elevation-900: #eef6ef;
+  --theme-elevation-950: #f5f9f3;
+  --theme-elevation-1000: #fcfdf9;
+}
+
 .staff-logo { display: block; width: min(100%, 290px); height: auto; }
 .staff-icon { display: block; width: 28px; height: 24px; object-fit: contain; }
+html[data-theme='dark'] .staff-logo { background: #fbfaf6; padding: 8px 12px; border-radius: var(--staff-radius); }
+html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; padding: 2px; }
+.staff-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--staff-control-border);
+  border-radius: var(--staff-radius);
+  background: var(--staff-surface);
+  color: var(--staff-pine);
+  font: inherit;
+}
+.staff-theme-toggle:hover { background: var(--staff-sage); }
+.staff-theme-toggle[aria-pressed='true'] { background: var(--staff-mark); }
+.login__form + .staff-theme-toggle { margin-block-start: 12px; }
+@media (max-width: 520px) {
+  .app-header .staff-theme-toggle { justify-content: center; }
+  .app-header .staff-theme-toggle span { display: none; }
+}
+.btn.btn--style-primary:not(.btn--disabled):not(:disabled) {
+  --bg-color: var(--staff-solid);
+  --hover-bg: var(--staff-solid-hover);
+  --color: var(--staff-on-solid);
+  --hover-color: var(--staff-on-solid);
+  border-radius: var(--staff-radius);
+}
 .login__brand { margin-block-end: 24px; }
 .login__form {
   padding: clamp(16px, 5vw, 28px);
@@ -80,7 +164,7 @@ html[data-theme='light'] {
   min-height: 44px;
   padding: 6px 12px;
   border: 1px solid var(--staff-control-border);
-  border-radius: 6px;
+  border-radius: var(--staff-radius);
   background: var(--staff-surface);
   color: var(--staff-pine);
   font: inherit;
@@ -107,7 +191,7 @@ html[data-theme='light'] {
   color: var(--staff-amber-text);
   font-weight: 600;
 }
-.staff-release-label[data-live='true'] { background: #dceadb; color: var(--staff-pine); }
+.staff-release-label[data-live='true'] { background: var(--staff-mark); color: var(--staff-pine); }
 .staff-release-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .staff-website-steps, .staff-editor-links {
   display: grid;
@@ -141,7 +225,7 @@ html[data-theme='light'] {
   height: 36px;
   margin-block-end: 4px;
   border-radius: 6px;
-  background: #e0ebdc;
+  background: var(--staff-mark);
   color: var(--staff-pine);
 }
 .staff-editor-links li:nth-child(3) .staff-shortcut-icon { background: var(--staff-amber-surface); color: var(--staff-amber-text); }
@@ -153,13 +237,13 @@ html[data-theme='light'] {
 }
 .staff-publish-status { margin: 4px 0 10px; color: var(--staff-muted); }
 .staff-publish-status[data-state='review'] { color: var(--staff-amber-text); }
-.staff-publish-status[data-state='error'] { color: #9a2c24; }
+.staff-publish-status[data-state='error'] { color: var(--staff-error); }
 .release-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; }
 .release-controls label { display: grid; gap: 3px; }
 .release-controls button:not(:disabled) { cursor: pointer; }
 .release-controls button:disabled { opacity: .58; }
-.release-controls .staff-publish-button { color: white; background: var(--staff-pine); border-color: var(--staff-pine); }
-.release-controls .staff-publish-button:not(:disabled):hover { background: var(--staff-pine-hover); }
+.release-controls .staff-publish-button { color: var(--staff-on-solid); background: var(--staff-solid); border-color: var(--staff-solid); }
+.release-controls .staff-publish-button:not(:disabled):hover { background: var(--staff-solid-hover); }
 .staff-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 16px 22px; margin-block-start: 22px; }
 .staff-directory section { min-width: 0; }
 .staff-directory h2 { margin: 0 0 8px; font-size: 16px; }

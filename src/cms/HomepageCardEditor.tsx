@@ -1,16 +1,17 @@
 'use client'
 
-import { useFormFields, useFormModified, useRowLabel } from '@payloadcms/ui'
-import { useEffect, useMemo, useState } from 'react'
+import { NumberField, useField, useFormFields, useFormModified, useRowLabel } from '@payloadcms/ui'
+import { useEffect, useId, useMemo, useState, type ComponentProps } from 'react'
 import photos from '../../cinematic-homepage/config/photos.json'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import HomepagePreview from './HomepagePreview'
 import styles from './editor-preview.module.css'
+import fields from './settings-preview.module.css'
 
-type Card = { title?: string; photo?: string; asset?: number }
+type Card = { title?: string; description?: string; photo?: string; asset?: number }
 type Asset = { id: number; filename: string; alt: string; status: string; focalX?: number; focalY?: number }
 const cardsPath = 'cinematicGallery.cards'
-const originalCards = photos.slice(1).map(photo => ({ title: photo.title, photo: photo.key }))
+const originalCards = photos.slice(1).map(photo => ({ title:photo.title, photo:photo.key, description:photo.description }))
 
 function assetID(value: unknown) {
   const raw = typeof value === 'object' && value && 'id' in value ? value.id : value
@@ -26,7 +27,10 @@ export function HomepageCardEditor() {
     const total = Math.min(maxGalleryCards, field?.rows?.length ?? (Number(field?.value) || 0))
     return JSON.stringify(Array.from({ length: total }, (_, i) => {
       const row = cardsPath + '.' + i
-      return { title: fields[row + '.title']?.value, photo: fields[row + '.photo']?.value, asset: assetID(fields[row + '.asset']?.value) }
+      return {
+        title:fields[row + '.title']?.value, description:fields[row + '.description']?.value,
+        photo:fields[row + '.photo']?.value, asset:assetID(fields[row + '.asset']?.value),
+      }
     }))
   })
   const custom = useMemo(() => JSON.parse(formCards) as Card[], [formCards])
@@ -81,12 +85,35 @@ export function HomepageCardEditor() {
             <strong>{index + 1}. {card.title?.trim() || 'Untitled card'}</strong>
             <small className={active ? styles.shown : undefined}>{active ? 'Shown' : 'Hidden by card count'}</small>
             {asset && asset.status !== 'approved' && <small className={styles.review}>Needs an approved photo</small>}
+            <details className={styles.cardDetails}>
+              <summary>Pop-up text</summary>
+              <p>{card.description?.trim() || 'Add a pop-up description.'}</p>
+            </details>
           </div>
         </li>
       })}
     </ol>
     <p className={styles.note}>{modified ? 'Unsaved changes are shown here. Save to review the real homepage preview.' : 'Cards appear in this order. Open the homepage preview to check their crops during scrolling.'}</p>
   </section>
+}
+
+export function CardCountField({path,readOnly}: ComponentProps<typeof NumberField>) {
+  const id = useId()
+  const field = useField<number | null>({ path })
+  const customCount = useFormFields(([fields]) => fields[cardsPath]?.rows?.length ?? Number(fields[cardsPath]?.value ?? 0))
+  const available = customCount || originalCards.length
+  return <div className={fields.selectField}>
+    <label htmlFor={id}>Number of cards to show</label>
+    <select className={fields.quietButton} id={id} value={field.value ?? ''} aria-describedby={id + '-help'}
+      disabled={readOnly || field.disabled} aria-invalid={field.showError}
+      onChange={event => field.setValue(event.target.value === '' ? null : Number(event.target.value))}>
+      <option value="">Show all available cards</option>
+      <option value="0">Hide collage and reel</option>
+      {Array.from({ length:maxGalleryCards }, (_,i) => <option key={i + 1} value={i + 1} disabled={i >= available}>Show {i + 1} {i === 0 ? 'card' : 'cards'}</option>)}
+    </select>
+    <p id={id + '-help'}>Cards appear in order from the top of the list. The preview above shows which ones are visible.</p>
+    {field.showError && <p role="alert">{field.errorMessage}</p>}
+  </div>
 }
 
 export function PhotoCardRowLabel() {

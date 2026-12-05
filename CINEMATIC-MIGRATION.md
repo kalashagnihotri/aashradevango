@@ -28,7 +28,7 @@ The hosted build uses the isolated Neon PostgreSQL database and its private S3-c
 
 ## Homepage photo cards
 
-Open the staff workspace and choose **Website settings → Homepage**. The number field controls how many cards appear in the collage and reel. A blank count shows every configured card, and zero hides both card chapters. An empty card list uses the four original photographs. Add and reorder up to eight cards with an image, title and pop-up description. The card layout shows the current editing order and which cards will appear. The default postcard remains part of the last chapter.
+Open the staff workspace and choose **Website settings → Homepage**. The card-count dropdown controls how many cards appear in the collage and reel. **Show all available cards** uses the complete list, and **Hide collage and reel** hides both card chapters. An empty card list uses the four original photographs. Add and reorder up to eight cards with an image, title and pop-up description. The card layout shows the current order, which cards will appear, and their pop-up text. The default postcard remains part of the last chapter.
 
 Save the working settings, then open **Preview saved homepage** from Website settings or the staff dashboard. Choose Phone, Tablet or Desktop and jump directly to the collage, reel or the following chapter. The preview renders the saved draft with the real public layout and scroll animation. Publish the reviewed site to apply it to the public homepage. Media Library images require approval to appear in a release.
 

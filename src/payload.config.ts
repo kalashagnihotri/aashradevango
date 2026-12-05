@@ -21,9 +21,10 @@ export default buildConfig({
   graphQL:{ disable:true }, upload:{limits:{fileSize:8 * 1024 * 1024},abortOnLimit:true},
   db: postgresAdapter({pool:{connectionString:databaseURL},push:process.env.LOCAL_DEMO === 'true',migrationDir:path.resolve('src/migrations')}),
   admin: {
-    user:'users', avatar:'default', theme:'light',
+    user:'users', avatar:'default', theme:'all',
     importMap:{baseDir:path.resolve('src'),importMapFile:path.resolve('src/app/(payload)/admin/importMap.js')},
     components:{
+      actions:['/cms/StaffThemeToggle#StaffThemeToggle'], afterLogin:['/cms/StaffThemeToggle#StaffThemeToggle'],
       graphics:{Logo:'/cms/StaffBrand#StaffLogo',Icon:'/cms/StaffBrand#StaffIcon'},
       views:{dashboard:{Component:'/cms/Dashboard'}},
     },

@@ -66,3 +66,9 @@ Production build, type checks, lint and 25 automated tests passed. Chromium chec
 Staff sign-in, dashboard, editor, media previews and device controls use the foundation's light palette and logo. Primary actions are forest green, with text labels for draft and publication states and visible keyboard focus.
 
 Production build, type checks, lint and 25 automated tests passed. Chromium checked the light interface with a dark browser preference, keyboard focus, desktop and phone layouts, and the existing upload and homepage preview flows. The main text, controls and focus colors meet the contrast targets in the design system.
+
+## Staff theme switch and setting previews
+
+Staff can switch admin themes from the toolbar or sign-in. Website settings now preview homepage card pop-up text, navigation and footer content, logo, and interior-page appearance before saving. Color controls show the hex value and an editable swatch. Appearance includes live contrast checks, a motion example and collapsible settings groups. Page address and search includes an example search result.
+
+Production build, type checks, lint and 25 automated tests passed. Chromium verified theme persistence, accessible focus and phone layout, card-count input and saving, dynamic footer and search previews, synchronized color controls, low-contrast feedback, and the existing private homepage and Media Library previews.

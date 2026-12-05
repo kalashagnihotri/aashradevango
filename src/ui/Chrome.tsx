@@ -1,7 +1,7 @@
 import { brandAssets } from '@/content/assets'
 import {HandHeart} from 'lucide-react'
 import {MotionControl} from '@/motion/MotionControl'
-import type {SiteData} from '@/cms/types'
+import { defaultFooterGroups, type SiteData } from '@/cms/types'
 import {MenuPanel} from './MenuPanel'
 export function Header({site,path}:{site:SiteData,path:string}){
  const navigation = site.navigation.some(item => item.href === '/contact') || !site.pages.some(page => page.path === '/contact')
@@ -11,8 +11,7 @@ export function Header({site,path}:{site:SiteData,path:string}){
  <div className="mast-actions"><a className="primary support" href="/support"><HandHeart size={18} aria-hidden="true"/> Support our work</a><MenuPanel links={navigation}/></div></div></header>
 }
 export function Footer({site}:{site:SiteData}){
- const groups=[['Foundation',['Our story','/about'],['Our mission','/mission'],['Life at Aashrayalaya','/life'],['Gallery','/gallery'],['Stories & events','/stories']],['Find support',['Care & facilities','/care'],['Admissions','/admissions'],['Visit','/visit'],['FAQs','/faq'],['Contact','/contact']],['Get involved',['Volunteer','/get-involved/volunteer'],['Partnerships','/get-involved/partnership'],['Giving','/support'],['Transparency','/transparency']]]
- const footer = site.footerGroups ?? groups.map(([title,...links])=>({title:String(title),links:links.map(([label,href])=>({label,href}))}))
+ const footer = site.footerGroups ?? defaultFooterGroups
  const available = new Set(site.pages.map(page => page.path))
  return <footer className="footer"><div className="wrap">
    <div className="footer-grid"><div><p className="footer-name">Aashrayalaya</p><p>{site.footer}</p></div>

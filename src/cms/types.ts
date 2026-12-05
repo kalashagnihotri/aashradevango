@@ -99,6 +99,11 @@ export const defaultNavigation = [
   { label: 'Admissions', href: '/admissions' },
   { label: 'Get involved', href: '/get-involved' },
 ]
+export const defaultFooterGroups = [
+  { title:'Foundation', links:[['Our story','/about'],['Our mission','/mission'],['Life at Aashrayalaya','/life'],['Gallery','/gallery'],['Stories & events','/stories']] },
+  { title:'Find support', links:[['Care & facilities','/care'],['Admissions','/admissions'],['Visit','/visit'],['FAQs','/faq'],['Contact','/contact']] },
+  { title:'Get involved', links:[['Volunteer','/get-involved/volunteer'],['Partnerships','/get-involved/partnership'],['Giving','/support'],['Transparency','/transparency']] },
+].map(({title,links}) => ({ title, links:links.map(([label,href]) => ({label,href})) }))
 export const bundledImages = [
   ...illustrations.map(asset => asset.default.url),
   '/images/belonging.webp', '/images/hills.webp', '/images/companionship.webp',

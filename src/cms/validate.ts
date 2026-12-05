@@ -1,6 +1,7 @@
 import cinematicPhotos from '../../cinematic-homepage/config/photos.json'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrationByUrl, logoOptions } from '@/content/assets'
+import { contrastRatio, isHexColor } from './color'
 import {
   bundledImages, defaultTheme, densities, imageCrops, motionPresets, sectionKinds, sectionVariants,
   type CinematicGallery, type ImageData, type PageData, type SectionData, type SiteData, type Theme,
@@ -50,21 +51,15 @@ function link(value: unknown) {
   if (!safeLink(value)) throw new ContentError('Use a site path or an HTTPS link without credentials.')
   return value
 }
-function relativeLuminance(color: string) {
-  const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255)
-    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
-}
 export function validateTheme(input: unknown): Theme {
   const t = object(input)
   const color = (value: unknown) => {
-    if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) throw new ContentError('Use six-digit hex colors.')
+    if (!isHexColor(value)) throw new ContentError('Use six-digit hex colors.')
     return value.toLowerCase()
   }
   const surface = color(t.surface), ink = color(t.ink), accent = color(t.accent)
   for (const [a, b] of [[ink, surface], [accent, surface], [accent, '#ffffff']]) {
-    const [lo, hi] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => x - y)
-    if ((hi + 0.05) / (lo + 0.05) < 4.5) throw new ContentError('Text, links and primary buttons require a contrast ratio of 4.5 to 1.')
+    if (contrastRatio(a,b) < 4.5) throw new ContentError('Text, links and primary buttons require a contrast ratio of 4.5 to 1.')
   }
   const bodySize = t.bodySize
   if (typeof bodySize !== 'number' || !Number.isInteger(bodySize) || bodySize < 17 || bodySize > 22) throw new ContentError('Body size must be 17–22 pixels.')
