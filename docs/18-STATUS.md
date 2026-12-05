@@ -94,3 +94,7 @@ The additive `20261205_181500_interior_page_settings` migration extends pages, w
 Local verification covered all 27 interior routes at 320, 768 and 1440 pixels, including keyboard navigation, breadcrumbs and section links. Desktop and phone screenshots covered all four layouts. Axe reported zero WCAG violations on seven representative routes at desktop and phone widths. The PostgreSQL suite verified drafts, the additive migration, publication and rollback.
 
 The [Studio specification audit](23-STUDIO-SPEC-AUDIT.md) records the remaining admin work for a later pass.
+
+## Whole-site production review · 6 December 2026
+
+The Vercel alias still serves the earlier Studio build. All 28 public routes responded. The latest interior build passed local responsive route checks. The [production readiness checklist](24-PRODUCTION-READINESS.md) records 13 informational launch gates, five polish tasks and six separate approvals for live features.

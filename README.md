@@ -91,6 +91,7 @@ The web-ready asset copies and manifest are tracked. The original `aashrayalaya-
 | [21-ADMIN-DESIGN-SPECIFICATION](docs/21-ADMIN-DESIGN-SPECIFICATION.md) | Studio design and acceptance scenarios |
 | [22-STUDIO-IMPLEMENTATION](docs/22-STUDIO-IMPLEMENTATION.md) | Studio architecture, workflows, verification and remaining scope |
 | [23-STUDIO-SPEC-AUDIT](docs/23-STUDIO-SPEC-AUDIT.md) | Studio specification audit and deferred admin tasks |
+| [24-PRODUCTION-READINESS](docs/24-PRODUCTION-READINESS.md) | Whole-site audit, launch priorities, task owners and acceptance criteria |
 
 ### Design thesis
 
