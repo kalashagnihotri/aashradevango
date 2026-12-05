@@ -1,75 +1,60 @@
-import photos from '../../../../cinematic-homepage/config/photos.json'
-import { applyGallery } from '../../../../cinematic-homepage/scripts/gallery.mjs'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { APIError, createLocalReq, getPayload } from 'payload'
+import { notFound } from 'next/navigation'
+import config from '@/payload.config'
+import { hasRole } from '@/cms/access'
 import { readPublishedSite, readSite } from '@/cms/read'
+import { studioBridge } from '@/cms/studio-cinematic-bridge'
+import { readStudioDraft, StudioInputError } from '@/cms/studio-cinematic-data'
+import { readCinematicTemplate, renderCinematicPage } from '@/cms/studio-cinematic-render'
+import { studioBody, studioHeaders, studioRenderData } from '@/cms/studio-cinematic-req'
+import { escapeHTML } from '../../../../cinematic-homepage/scripts/gallery.mjs'
 import { ContentError } from '@/cms/validate'
-import type { SiteData } from '@/cms/types'
 
 export const dynamic = 'force-dynamic'
+const htmlHeaders = { 'Content-Type':'text/html; charset=utf-8' }
 
-function applyPublishedSettings(document: string, site: SiteData) {
-  const motion = site.theme.motion
-  if (motion === 'off' || motion === 'low') {
-    document = document.replace('data-motion="standard"', `data-motion="${motion}"`)
-  }
-
-  // These destinations provide information. Workflow policies stay on the existing server routes.
-  const information = { volunteering: '/get-involved', admissions: '/admissions' }
-  for (const [action, path] of Object.entries(information)) {
-    if (site.pages.some(page => page.path === path)) {
-      document = document.replace(`data-action="${action}" href="#contact"`, `data-action="${action}" href="${path}"`)
-    }
-  }
-  return document
-}
-
-const bundled = photos.map(photo => ({
-  ...photo, src: '/cinematic/' + photo.local, caption: photo.illustrative ? 'Illustrative photograph' : undefined,
-}))
-
-function applyPublishedGallery(document: string, gallery: SiteData['cinematicGallery']) {
-  if (!gallery) return document
-  const cards = gallery.cards.length ? gallery.cards.map(card => {
-    if (card.image) {
-      const position = `${(card.focalX ?? 0.5) * 100}% ${(card.focalY ?? 0.5) * 100}%`
-      return { title: card.title, description: card.description, src: card.image, alt: card.imageAlt,
-        caption: card.imageCaption, pos: position, origin: position }
-    }
-    const photo = bundled.find(item => item.key === card.photo)
-    if (!photo) throw new ContentError('Choose a listed card photograph.')
-    return { ...photo, title: card.title, description: card.description }
-  }) : bundled.slice(1)
-  return applyGallery(document, cards.slice(0, gallery.count ?? cards.length))
-}
-
-function page(template: string, site: SiteData) {
-  return applyPublishedSettings(applyPublishedGallery(template, site.cinematicGallery), site)
-}
-
-export async function GET(request: Request) {
-  const template = await readFile(join(process.cwd(), 'public/cinematic/index.html'), 'utf8')
-  const preview = new URL(request.url).searchParams.get('preview') === '1'
-  let document = template
+export async function GET(request:Request) {
+  const url = new URL(request.url)
+  const preview = url.searchParams.get('preview') === '1'
+  const studio = preview && url.searchParams.get('studio') === '1'
+  let document = await readCinematicTemplate()
   if (preview) {
     try {
-      document = page(template, await readSite(true))
+      document = renderCinematicPage(document,await readSite(true),studio)
+      if (studio) document = studioBridge(document,0)
     } catch (error) {
-      if (error instanceof ContentError) return new Response(error.message, { status: 422, headers: { 'Cache-Control': 'no-store' } })
+      if (error instanceof ContentError) return new Response(error.message,{status:422,headers:studioHeaders})
       throw error
     }
   } else {
     try {
       const site = await readPublishedSite()
-      if (site) document = page(template, site)
+      if (site) document = renderCinematicPage(document,site)
     } catch {
       console.warn('Cinematic homepage is using its bundled content while the published release is unavailable.')
     }
   }
-  return new Response(document, {
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
-  })
+  return new Response(document,{headers:{...htmlHeaders,...(preview ? studioHeaders : {'Cache-Control':'no-store'})}})
+}
+
+export async function POST(request:Request) {
+  const url = new URL(request.url)
+  if (url.searchParams.get('preview') !== '1' || url.searchParams.get('studio') !== '1') notFound()
+  const payload = await getPayload({config})
+  const { user } = await payload.auth({headers:request.headers})
+  if (!user || !hasRole(user,'admin','publisher','editor')) notFound()
+  try {
+    const revision = Number(url.searchParams.get('frame') ?? 0)
+    if (!Number.isSafeInteger(revision) || revision < 0) throw new APIError('Invalid preview selection.',400)
+    const draft = readStudioDraft(await studioBody(request,true))
+    const req = await createLocalReq({user,req:{headers:request.headers}},payload)
+    const [template,site] = await Promise.all([readCinematicTemplate(),studioRenderData(req,draft)])
+    return new Response(studioBridge(renderCinematicPage(template,site,true),revision),{headers:{...htmlHeaders,...studioHeaders}})
+  } catch (error) {
+    const known = error instanceof StudioInputError || error instanceof ContentError || error instanceof APIError
+    const label = known ? error.message : 'The preview could not load. Try again.'
+    const status = error instanceof APIError ? error.status : known ? 422 : 500
+    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Preview unavailable</title><main data-studio-error role="status"><h1>Preview unavailable</h1><p>${escapeHTML(label)}</p></main></html>`,
+      {headers:{...htmlHeaders,...studioHeaders},status})
+  }
 }

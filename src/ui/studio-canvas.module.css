@@ -1,0 +1,10 @@
+.canvas { display: contents; }
+.canvas[data-studio-mode='edit'] [data-studio-section] { cursor: crosshair; }
+.canvas[data-studio-mode='edit'] [data-studio-selected] {
+  outline: 3px solid #2674bc;
+  outline-offset: -3px;
+}
+.canvas[data-studio-mode='edit'] :is([data-studio-field]:hover,[data-studio-selected-field]) {
+  outline: 2px dashed #2674bc;
+  outline-offset: 2px;
+}

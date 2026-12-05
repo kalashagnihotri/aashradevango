@@ -63,7 +63,7 @@ export const workflowGlobals: GlobalConfig[] = [
   {
     slug: 'workflow-policy', label: 'Intake availability', admin: { group, description: 'Each setting applies only to the local fictional form. Changes are recorded in case history.' },
     access: { read: ({ req }) => mayConfigure(req.user), update: ({ req }) => mayConfigure(req.user) },
-    fields: [...kinds.map((kind): Field => ({
+    fields: [{name:'intakeAvailabilityPreview',type:'ui',admin:{components:{Field:'/operations/IntakeAvailabilityPreview'}}},...kinds.map((kind): Field => ({
       name: kind, label: titles[kind], type: 'select', required: true,
       options: modes[kind].map((value) => ({ label: label(value), value })), defaultValue: () => localDemo() ? modes[kind][0] : 'information_only',
     })), { name: 'visitBlackouts', label: 'Unavailable visit dates (India)', type: 'array', maxRows: 60,

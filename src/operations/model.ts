@@ -23,6 +23,8 @@ export const modes = {
 }
 export const isKind = (value: string): value is Kind => kinds.some((kind) => kind === value)
 export const isOpen = (kind: Kind, mode: unknown) => typeof mode === 'string' && modes[kind].includes(mode) && mode.endsWith('_open')
+export const intakeTitle = (kind: Kind, mode: string) => mode === 'interest_open' ? 'Admission interest' : titles[kind]
+export const closedIntakeMessage = 'This example form is currently closed.'
 export const FORM_VERSION = 'demo-intake-1'
 export const NOTICE = 'sample-privacy-1'
 export const noticeText = 'I agree to save this fictional example in the local staff queue for review.'

@@ -70,7 +70,7 @@ export async function render(site,photos,{assetDir=join(root,'public')}={}){
     const src=exists?local:(remote||local);
     v[`BG_${p.key}`]=`url('${escape(src)}')`;
     v[`IMAGE_${p.key}`]=escape(src);
-    clientPhotos.push({title:p.title,pos:p.pos,origin:p.origin,src,alt:p.alt,description:p.description,
+    clientPhotos.push({id:p.key,title:p.title,pos:p.pos,origin:p.origin,src,alt:p.alt,description:p.description,
       caption:p.illustrative?'Illustrative photograph':undefined});
     if(p.illustrative)credits.push(`<a href="${escape(webUrl(p.creditUrl))}">${escape(p.credit)}</a>`);
   }

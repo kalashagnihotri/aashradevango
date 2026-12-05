@@ -134,3 +134,7 @@ Website settings separate homepage cards, navigation and footer, and appearance.
 The staff interface offers a cream, sage and forest light palette and a deep-green dark palette. The browser remembers staff members' choice from the admin toolbar or sign-in. Gold is decorative, amber accompanies review text, and blue marks keyboard focus. The existing foundation logo identifies the sign-in and dashboard links.
 
 Website settings provide immediate previews for homepage cards, navigation, footer, logo and interior-page appearance. Staff can type a hex code or pick a swatch. The appearance sample uses the same contrast rule as publishing. The card-count dropdown uses the existing numeric setting and offers the available card counts. The page address editor shows an example search result.
+
+### Studio design implementation
+
+The owner supplied the [Studio design specification](21-ADMIN-DESIGN-SPECIFICATION.md) and requested working previews and fewer steps for routine editing. The Studio stores homepage overrides in the existing versioned Website settings. The source templates retain the eight approved chapter positions and their defaults. Interior pages keep their existing section types and version history. The admin theme remains a personal preference, and the local synthetic operations workspace remains governed by its own roles and policies.

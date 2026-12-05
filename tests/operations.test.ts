@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { postgresAdapter, type PostgresAdapter } from '@payloadcms/db-postgres'
-import { buildConfig, getPayload, type Payload } from 'payload'
+import { buildConfig, createLocalReq, getAccessResults, getPayload, type Payload } from 'payload'
 import pg from 'pg'
 import { workflowCollections, workflowGlobals } from '../src/operations/config'
 import { checkSubmission, choices, dayInIndia, FORM_VERSION, IntakeError, kinds, modes, NOTICE, profiles, queues, validVisitDate, type Kind } from '../src/operations/model'
 import { actOnCase, reports, simulateDelivery, submitExample } from '../src/operations/service'
+import { parseInboxSearch, readInbox } from '../src/operations/studio-inbox-data'
 
 function sample(kind: Kind): Record<string, unknown> {
   return { mode: modes[kind][0], formVersion: FORM_VERSION, noticeVersion: NOTICE, profile: profiles[0], consent: true, idempotencyKey: randomUUID(),
@@ -145,5 +146,44 @@ test('Postgres workflows preserve case, audit, outbox, policy and role boundarie
     }
     assert.ok(limited)
     assert.equal((await payload.count({ collection: queues.enquiry })).totalDocs, already.totalDocs)
+  })
+  await t.test('the inbox paginates all readable queues and returns only routing metadata', async () => {
+    const req = await createLocalReq({ user: { ...operator, collection: 'users' } }, payload)
+    const permissions = await getAccessResults({ req })
+    for (const user of [null, observer, administrator]) {
+      const denied = await createLocalReq({ user: user ? { ...user, collection: 'users' } : undefined }, payload)
+      assert.equal(await readInbox(denied, permissions, parseInboxSearch()), null)
+    }
+    const search = (filters?: Record<string, unknown>) => readInbox(req, permissions, parseInboxSearch(filters))
+    const initial = await search()
+    assert.ok(initial)
+    assert.equal(initial.counts.length, 5)
+    for (const kind of ['visit', 'volunteer', 'partnership'] as const) {
+      for (let n = 0; n < 6; n++) await submitExample(payload, kind, sample(kind))
+    }
+    const first = await search()
+    const last = await search({ page: '2' })
+    assert.ok(first && last)
+    assert.equal(first.total, initial.total + 18)
+    assert.equal(first.pages, 2)
+    assert.equal(first.rows.length, 20)
+    const rows = [...first.rows, ...last.rows]
+    assert.equal(new Set(rows.map(row => row.reference)).size, first.total)
+    assert.ok(rows.every((row, index) => index === 0 || rows[index - 1].createdAt >= row.createdAt))
+    assert.deepEqual(Object.keys(rows[0]).sort(), ['assignee', 'createdAt', 'id', 'kind', 'reference', 'status', 'updatedAt'])
+
+    const confirmed = await search({ queue: 'visit', status: 'confirmed', assignee: 'mine' })
+    assert.ok(confirmed)
+    assert.equal(confirmed.total, 1)
+    assert.equal(confirmed.rows[0].assignee, operator.id)
+    const match = await search({ reference: confirmed.rows[0].reference.toLowerCase(), queue: 'visit' })
+    assert.deepEqual(match?.rows, confirmed.rows)
+    const day = dayInIndia(0, Date.parse(confirmed.rows[0].createdAt))
+    const receivedThatDay = await search({ from: day, to: day, sort: 'oldest' })
+    assert.ok(receivedThatDay?.rows.length)
+    assert.ok(receivedThatDay.rows.every(row => dayInIndia(0, Date.parse(row.createdAt)) === day))
+    assert.ok(receivedThatDay.rows.every((row, index) => index === 0 || receivedThatDay.rows[index - 1].createdAt <= row.createdAt))
+    assert.equal((await search({ assignee: 'unassigned' }))?.total, first.total - 1)
+    assert.equal((await search({ queue: 'admission', status: 'confirmed' }))?.total, 0)
   })
 })

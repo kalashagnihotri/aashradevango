@@ -5,6 +5,7 @@ import { APIError, type CollectionConfig, type Field, type GlobalConfig, type Pa
 import { adminOnly, canEdit, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
 import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, motionPresets, sectionKinds, sectionVariants } from './types'
 import { safeLink, safePath, validateTheme } from './validate'
+import { readStudioConfig } from './studio-cinematic-data'
 
 const text = (name: string, maxLength: number, required = false): Field => ({ name, type: 'text', maxLength, required })
 const select = (name: string, values: readonly string[], defaultValue?: string): Field => ({
@@ -131,6 +132,10 @@ export const Website: GlobalConfig = {
   },
   fields:[
     revisionField,
+    {name:'cinematicStudio',type:'json',admin:{hidden:true},validate:value => {
+      if (value == null) return true
+      try { readStudioConfig(value); return true } catch (error) { return (error as Error).message }
+    }},
     {type:'tabs',tabs:[
       {label:'Homepage',fields:[
         {name:'homepageCardEditor',type:'ui',admin:{components:{Field:'/cms/HomepageCardEditor#HomepageCardEditor'}}},
@@ -144,6 +149,7 @@ export const Website: GlobalConfig = {
             fields:[
               {name:'title',label:'Card title',type:'text',maxLength:100,required:true,admin:{description:'Shown under the photograph and at the top of the pop-up.'}},
               {name:'description',label:'Pop-up description',type:'textarea',required:true,maxLength:1200,admin:{description:'Visitors read this when they open the card.'}},
+              {name:'enabled',label:'Show card',type:'checkbox',defaultValue:true},
               {name:'photo',label:'Bundled photograph',type:'select',options:cinematicPhotos.map(photo => ({label:photo.title,value:photo.key}))},
               {name:'asset',label:'Media Library photograph',type:'upload',relationTo:'media',
                 filterOptions:{mimeType:{equals:'image/webp'}},admin:{description:'This replaces the bundled choice for this card. Set its crop in Media Library and approve it before publishing.'}},

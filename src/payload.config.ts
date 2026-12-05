@@ -9,6 +9,7 @@ import { Media } from './cms/media'
 import { Audit, Pages, Releases, Users, Website } from './cms/schema'
 import { editorDevices } from './cms/editor-devices'
 import { releaseEndpoint } from './cms/releaseEndpoint'
+import { studioCinematicEndpoints } from './cms/studio-cinematic-endpoint'
 
 const secret = process.env.PAYLOAD_SECRET
 const databaseURL = process.env.DATABASE_URL
@@ -24,16 +25,23 @@ export default buildConfig({
     user:'users', avatar:'default', theme:'all',
     importMap:{baseDir:path.resolve('src'),importMapFile:path.resolve('src/app/(payload)/admin/importMap.js')},
     components:{
-      actions:['/cms/StaffThemeToggle#StaffThemeToggle'], afterLogin:['/cms/StaffThemeToggle#StaffThemeToggle'],
+      actions:['/cms/StudioCommand#StudioCommand','/cms/StaffThemeToggle#StaffThemeToggle'],
+      beforeNavLinks:['/cms/StudioCommand#StudioNavigation'],
+      afterLogin:['/cms/StaffThemeToggle#StaffThemeToggle'],
       graphics:{Logo:'/cms/StaffBrand#StaffLogo',Icon:'/cms/StaffBrand#StaffIcon'},
-      views:{dashboard:{Component:'/cms/Dashboard'}},
+      views:{
+        dashboard:{Component:'/cms/Dashboard'},
+        studioPages:{Component:'/cms/StudioPagesServer',path:'/studio/pages',exact:true},
+        studioCinematic:{Component:'/cms/StudioCinematicServer',path:'/studio/cinematic',exact:true},
+        operationsInbox:{Component:'/operations/StudioInbox',path:'/operations/inbox',exact:true},
+      },
     },
     livePreview:{breakpoints:[...editorDevices]},
     meta:{titleSuffix:' · Aashrayalaya staff'},
   },
   typescript:{outputFile:path.resolve('src/payload-types.ts'),autoGenerate:false},
   collections:[Users,Pages,Media,Releases,Audit,...workflowCollections,...financeCollections],
-  globals:[Website,...workflowGlobals], endpoints:[releaseEndpoint],
+  globals:[Website,...workflowGlobals], endpoints:[releaseEndpoint,...studioCinematicEndpoints],
   plugins:[s3Storage({
     enabled: Boolean(bucket), alwaysInsertFields:true, bucket:bucket || '', collections:{media:true}, clientUploads:false,
     config:{region:process.env.S3_REGION || process.env.AWS_REGION || 'us-east-1',endpoint:storageEndpoint,

@@ -1,8 +1,9 @@
 'use client'
 
 import { TextField, useField, useFormFields } from '@payloadcms/ui'
-import { useState, type ComponentProps, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react'
 import { contrastRatio, isHexColor } from './color'
+import { editorDevices } from './editor-devices'
 import { defaultTheme, type Theme } from './types'
 import styles from './settings-preview.module.css'
 
@@ -34,6 +35,7 @@ export function AppearancePreview() {
   )))
   const theme = JSON.parse(raw) as Theme
   const [play, setPlay] = useState(0)
+  const [showPage,setShowPage] = useState(false)
   const palette = paletteStyles[theme.palette] ?? paletteStyles.forest
   const accent = isHexColor(theme.accent) ? theme.accent : defaultTheme.accent
   const surface = isHexColor(theme.surface) ? theme.surface : defaultTheme.surface
@@ -85,5 +87,82 @@ export function AppearancePreview() {
         <span key={play} data-play={play > 0} data-intensity={theme.motion} style={{ animationDuration:duration + 'ms' }}/>
       </span>}
     </div>
+    <details className={styles.actualAppearance} onToggle={event => setShowPage(event.currentTarget.open)}>
+      <summary>Preview these settings on a website page</summary>
+      {showPage && <AppearancePage theme={raw}/>}
+    </details>
   </section>
+}
+
+function AppearancePage({theme}:{theme:string}) {
+  const [pages,setPages] = useState<{title:string;path:string}[]>()
+  const [unable,setUnable] = useState(false)
+  const [selected,setSelected] = useState('')
+  const [device,setDevice] = useState<string>('desktop')
+  const [ready,setReady] = useState('')
+  const [valid,setValid] = useState(true)
+  const [width,setWidth] = useState(0)
+  const frame = useRef<HTMLIFrameElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  const path = selected || pages?.[0]?.path
+  const screen = editorDevices.find(item => item.name === device) ?? editorDevices[2]
+  const scale = width ? Math.min(width/screen.width,1) : 1
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const params = new URLSearchParams({depth:'0',sort:'path',limit:'500','where[path][not_equals]':'/','select[path]':'true','select[title]':'true'})
+    async function loadPages() {
+      try {
+        const response = await fetch('/api/pages?' + params,{signal:controller.signal})
+        if (!response.ok) throw Error('Pages unavailable')
+        const {docs} = await response.json() as {docs:{title:string;path:string}[]}
+        setPages(docs.filter(page => /^\/[a-z0-9][a-z0-9/-]*$/.test(page.path)))
+      } catch {
+        if (!controller.signal.aborted) setUnable(true)
+      }
+    }
+    void loadPages()
+    return () => controller.abort()
+  },[])
+
+  useEffect(() => {
+    if (!path) return
+    function receive(event:MessageEvent) {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return
+      if (event.data?.type === 'studio-appearance-ready') setReady(path!)
+      if (event.data?.type === 'studio-appearance-applied') setValid(event.data.ok === true)
+    }
+    window.addEventListener('message',receive)
+    return () => window.removeEventListener('message',receive)
+  },[path])
+
+  useEffect(() => {
+    if (path && ready === path) frame.current?.contentWindow?.postMessage({type:'studio-appearance-theme',theme:JSON.parse(theme)},location.origin)
+  },[path,ready,theme])
+
+  useEffect(() => {
+    const element = viewport.current
+    if (!element || !path) return
+    const measure = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    measure.observe(element)
+    return () => measure.disconnect()
+  },[path])
+
+  if (!path) return <p role="status" className={styles.appearanceStatus}>{unable ? 'The page preview could not load.' : pages ? 'Add an interior page to preview its appearance.' : 'Loading pages…'}</p>
+  return <>
+    <div className={styles.appearanceControls}>
+      <label>Website page<select className={styles.quietButton} aria-label="Website page" value={path} onChange={event=>{setReady('');setSelected(event.target.value)}}>
+        {pages?.map(page => <option key={page.path} value={page.path}>{page.title}</option>)}
+      </select></label>
+      <label>Screen<select className={styles.quietButton} aria-label="Appearance preview screen" value={device} onChange={event=>setDevice(event.target.value)}>
+        {editorDevices.map(item => <option key={item.name} value={item.name}>{item.label}</option>)}
+      </select></label>
+    </div>
+    <p className={styles.appearanceStatus} role="status">{ready !== path ? 'Loading the page preview…' : valid ? 'Showing the current settings, including unsaved edits.' : 'Complete the color codes and any unfinished settings to update this preview.'}</p>
+    <div className={styles.appearanceViewport} ref={viewport}>
+      <div style={{width:screen.width*scale,height:screen.height*scale}}>
+        <iframe ref={frame} key={path} title="Live website appearance" src={path+'?preview=1&appearance=1'} style={{width:screen.width,height:screen.height,transform:`scale(${scale})`}}/>
+      </div>
+    </div>
+  </>
 }

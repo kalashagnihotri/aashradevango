@@ -72,3 +72,7 @@ Production build, type checks, lint and 25 automated tests passed. Chromium chec
 Staff can switch admin themes from the toolbar or sign-in. Website settings now preview homepage card pop-up text, navigation and footer content, logo, and interior-page appearance before saving. Color controls show the hex value and an editable swatch. Appearance includes live contrast checks, a motion example and collapsible settings groups. Page address and search includes an example search result.
 
 Production build, type checks, lint and 25 automated tests passed. Chromium verified theme persistence, accessible focus and phone layout, card-count input and saving, dynamic footer and search previews, synchronized color controls, low-contrast feedback, and the existing private homepage and Media Library previews.
+
+## Aashrayalaya Studio · 5 December 2026
+
+The local review branch adds visual homepage and interior-page editors, draft autosave and conflict detection, device-specific previews, a reel transition timeline, Media Library usage and publication checks, a real appearance preview and a role-scoped synthetic intake inbox. The [Studio checkpoint](22-STUDIO-IMPLEMENTATION.md) records workflows, technical decisions, verification and outstanding scope.

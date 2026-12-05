@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { checkSubmission, choices, FORM_VERSION, IntakeError, NOTICE, noticeText, profiles, profilesHelp, titles, type Kind } from './model'
 import styles from './forms.module.css'
 
-type Props = { kind: Kind; mode: string; initialKey: string; minDate: string; maxDate: string; blackouts: string[] }
-export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackouts }: Props) {
+type Props = { kind: Kind; mode: string; initialKey: string; minDate: string; maxDate: string; blackouts: string[]; preview?: boolean }
+export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackouts, preview }: Props) {
   const [enabled, setEnabled] = useState(false)
   const [step, setStep] = useState<'details' | 'review' | 'done'>('details')
   const [values, setValues] = useState<Record<string, string>>({})
@@ -34,6 +34,7 @@ export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackou
   const updateStep = (next: typeof step) => { changedStep.current = true; setStep(next) }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (preview) e.stopPropagation()
     if (submitting.current) return
     setError(undefined)
     const data = body()
@@ -44,6 +45,7 @@ export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackou
       return
     }
     if (step === 'details') { updateStep('review'); return }
+    if (preview) { updateStep('done'); return }
     setBusy(true); submitting.current = true; attempted.current = true
     try {
       const response = await fetch('/api/intake/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -64,6 +66,11 @@ export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackou
     </select>
   </label>
   const details = [{ key: 'profile', label: 'Fictional profile' }, ...choices[kind], ...(kind === 'visit' ? [{ key: 'preferredDate', label: 'Preferred date in India' }] : [])]
+  if (step === 'done' && preview) return <div role="status" className={styles.receipt}>
+    <h3 ref={heading} tabIndex={-1}>Preview complete</h3>
+    <p>Your test answers passed validation. This preview leaves the intake queue unchanged.</p>
+    <button type="button" className={styles.secondary} onClick={() => updateStep('details')}>Review form again</button>
+  </div>
   if (step === 'done' && result) return <div role="status" className={styles.receipt}>
     <h3 ref={heading} tabIndex={-1}>{result.duplicate ? 'Example already received' : 'Example received'}</h3>
     <p>Your reference is <strong>{result.reference}</strong>.</p>
@@ -89,7 +96,7 @@ export function IntakeWizard({ kind, mode, initialKey, minDate, maxDate, blackou
       <label className={styles.check}><input id={id('consent')} type="checkbox" required checked={consent} onChange={(e) => { setConsent(e.target.checked); setError(undefined) }} />{noticeText}</label>
       <small>{titles[kind]} · Sample notice {NOTICE}</small>
       <div className={styles.actions}><button type="button" className={styles.secondary} disabled={busy} onClick={() => { setError(undefined); updateStep('details') }}>Edit details</button>
-        <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Sending…' : 'Send example request'}</button></div>
+        <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Sending…' : preview ? 'Finish preview' : 'Send example request'}</button></div>
     </>}
   </form>
 }

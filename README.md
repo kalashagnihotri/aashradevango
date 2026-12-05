@@ -21,6 +21,9 @@ Keep that terminal open. In a second terminal from this folder:
 
 - Website at [127.0.0.1:3001](http://127.0.0.1:3001/)
 - Staff workspace at [127.0.0.1:3001/admin](http://127.0.0.1:3001/admin)
+- Homepage Studio at [127.0.0.1:3001/admin/studio/cinematic](http://127.0.0.1:3001/admin/studio/cinematic)
+- Page Studio at [127.0.0.1:3001/admin/studio/pages](http://127.0.0.1:3001/admin/studio/pages)
+- Synthetic operations inbox at [127.0.0.1:3001/admin/operations/inbox](http://127.0.0.1:3001/admin/operations/inbox)
 - Test giving at [127.0.0.1:3001/donate](http://127.0.0.1:3001/donate)
 
 Sign in with `DEV_ADMIN_EMAIL` and the generated `DEV_ADMIN_PASSWORD` from your local `.env`. Open the file in your editor to copy the password. Setup creates it with restricted file permissions. The initial administrator and example staff are seeded from the terminal. Demo accounts for editing, publication, operations, finance and observation use the corresponding role name at `example.test` and the same generated demo password. Preserve your `.env` with its matching local database.
@@ -39,7 +42,7 @@ CHROMIUM_PATH=/usr/bin/chromium npm run qa:cinematic
 
 Development and production builds regenerate the homepage automatically. To apply edits while Next.js is running, run `npm run cinematic:sync` and refresh. For a standalone homepage preview without PostgreSQL, run `PORT=3002 npm --prefix cinematic-homepage run dev`.
 
-The server applies the published CMS motion setting and links to published admissions and participation pages. Chapter copy, photo crops, typography and the approved palette are configured in the cinematic source. Staff can still preview the legacy home CMS record through its authenticated preview link. See [CINEMATIC-MIGRATION.md](CINEMATIC-MIGRATION.md) for the integration.
+The cinematic source supplies the defaults for the approved homepage composition. Use Homepage Studio to edit chapter copy, photo placement, visible cards, screen-specific crops and headline sizes, timing and reel handoff. The private canvas runs the same website renderer as the published homepage. Saved drafts go through the publication review in the staff workspace. See the [Studio checkpoint](docs/22-STUDIO-IMPLEMENTATION.md) for the workflow and [Cinematic integration](CINEMATIC-MIGRATION.md) for the source layout.
 
 ## Verification and maintenance
 
@@ -83,6 +86,8 @@ The web-ready asset copies and manifest are tracked. The original `aashrayalaya-
 | [16-CODEX-WORKFLOW](docs/16-CODEX-WORKFLOW.md) | First prompt, scoped handoffs, skill routing, token management |
 | [17-LAUNCH-OPERATIONS](docs/17-LAUNCH-OPERATIONS.md) | Content verification, launch checklist, backups, maintenance |
 | [18-STATUS](docs/18-STATUS.md) | Small living checkpoint maintained by Codex after each accepted task |
+| [21-ADMIN-DESIGN-SPECIFICATION](docs/21-ADMIN-DESIGN-SPECIFICATION.md) | Studio design and acceptance scenarios |
+| [22-STUDIO-IMPLEMENTATION](docs/22-STUDIO-IMPLEMENTATION.md) | Studio architecture, workflows, verification and remaining scope |
 
 ### Design thesis
 

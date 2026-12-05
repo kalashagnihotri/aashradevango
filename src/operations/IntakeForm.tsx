@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { database } from './http'
-import { choices, dayInIndia, FORM_VERSION, isOpen, NOTICE, noticeText, profiles, profilesHelp, titles, type Kind } from './model'
+import { choices, closedIntakeMessage, dayInIndia, FORM_VERSION, intakeTitle, isOpen, NOTICE, noticeText, profiles, profilesHelp, titles, type Kind } from './model'
 import { localDemo, policy } from './storage'
 import { IntakeWizard } from './IntakeWizard'
 import styles from './forms.module.css'
@@ -10,9 +10,9 @@ export default async function IntakeForm({ kind }: { kind: Kind }) {
   if (!localDemo()) return closed('This form is currently information only.')
   let settings
   try { settings = await policy(await database(), kind) } catch { return closed('The local example queue is temporarily unavailable. Please try again later.') }
-  if (!isOpen(kind, settings.mode)) return closed('This example form is currently closed.')
+  if (!isOpen(kind, settings.mode)) return closed(closedIntakeMessage)
   const id = randomUUID(), today = dayInIndia(1), last = dayInIndia(30)
-  const title = settings.mode === 'interest_open' ? 'Admission interest' : titles[kind]
+  const title = intakeTitle(kind,settings.mode)
   return <section className={styles.form} aria-labelledby={'example-' + kind}>
     <h2 id={'example-' + kind}>{title}</h2>
     <p className={styles.intro}>Try this form using fictional details. The example stays in the local demonstration.</p>

@@ -8,7 +8,7 @@ import HomepagePreview from './HomepagePreview'
 import styles from './editor-preview.module.css'
 import fields from './settings-preview.module.css'
 
-type Card = { title?: string; description?: string; photo?: string; asset?: number }
+type Card = { title?: string; description?: string; photo?: string; asset?: number; enabled?: boolean }
 type Asset = { id: number; filename: string; alt: string; status: string; focalX?: number; focalY?: number }
 const cardsPath = 'cinematicGallery.cards'
 const originalCards = photos.slice(1).map(photo => ({ title:photo.title, photo:photo.key, description:photo.description }))
@@ -29,7 +29,7 @@ export function HomepageCardEditor() {
       const row = cardsPath + '.' + i
       return {
         title:fields[row + '.title']?.value, description:fields[row + '.description']?.value,
-        photo:fields[row + '.photo']?.value, asset:assetID(fields[row + '.asset']?.value),
+        photo:fields[row + '.photo']?.value, asset:assetID(fields[row + '.asset']?.value), enabled:fields[row + '.enabled']?.value,
       }
     }))
   })
@@ -38,7 +38,9 @@ export function HomepageCardEditor() {
   const [assets, setAssets] = useState<{ ids: string; byID: Record<number, Asset> }>()
   const requested = currentCount == null || currentCount === '' ? undefined : Number(currentCount)
   const cards: Card[] = custom.length ? custom : originalCards
-  const shown = requested !== undefined && Number.isInteger(requested) ? Math.max(0, Math.min(requested, cards.length)) : cards.length
+  const available = cards.filter(card => card.enabled !== false).length
+  const shown = requested !== undefined && Number.isInteger(requested) ? Math.max(0, Math.min(requested, available)) : available
+  const visible = new Set(cards.filter(card => card.enabled !== false).slice(0,shown))
 
   useEffect(() => {
     if (!ids) return
@@ -68,8 +70,8 @@ export function HomepageCardEditor() {
       </div>
       <HomepagePreview />
     </div>
-    {requested !== undefined && requested > cards.length && <p className={styles.note} role="status">
-      Add more cards or lower the count to {cards.length} or fewer before reviewing the saved homepage.
+    {requested !== undefined && requested > available && <p className={styles.note} role="status">
+      Enable more cards or lower the count to {available} or fewer before reviewing the saved homepage.
     </p>}
     <ol className={styles.cards}>
       {cards.map((card, index) => {
@@ -77,13 +79,13 @@ export function HomepageCardEditor() {
         const asset = card.asset && assets?.ids === ids ? assets.byID[card.asset] : undefined
         const src = card.asset ? (asset?.filename ? '/api/media/file/' + encodeURIComponent(asset.filename) : '') : photo ? '/cinematic/' + photo.local : ''
         const position = asset ? `${(asset.focalX ?? .5) * 100}% ${(asset.focalY ?? .5) * 100}%` : photo?.pos
-        const active = index < shown
+        const active = visible.has(card)
         return <li className={styles.card} key={index} data-shown={active}>
           <div className={styles.cardPhoto}>{src ? <img src={src} alt={asset?.alt || photo?.alt || ''} style={{ objectPosition: position }} />
             : card.asset ? (assets?.ids === ids ? 'Photo unavailable' : 'Loading photo…') : 'Choose a photograph'}</div>
           <div className={styles.cardInfo}>
             <strong>{index + 1}. {card.title?.trim() || 'Untitled card'}</strong>
-            <small className={active ? styles.shown : undefined}>{active ? 'Shown' : 'Hidden by card count'}</small>
+            <small className={active ? styles.shown : undefined}>{active ? 'Shown' : card.enabled === false ? 'Turned off' : 'Hidden by card count'}</small>
             {asset && asset.status !== 'approved' && <small className={styles.review}>Needs an approved photo</small>}
             <details className={styles.cardDetails}>
               <summary>Pop-up text</summary>
@@ -100,8 +102,11 @@ export function HomepageCardEditor() {
 export function CardCountField({path,readOnly}: ComponentProps<typeof NumberField>) {
   const id = useId()
   const field = useField<number | null>({ path })
-  const customCount = useFormFields(([fields]) => fields[cardsPath]?.rows?.length ?? Number(fields[cardsPath]?.value ?? 0))
-  const available = customCount || originalCards.length
+  const available = useFormFields(([fields]) => {
+    const total = fields[cardsPath]?.rows?.length ?? Number(fields[cardsPath]?.value ?? 0)
+    if (!total) return originalCards.length
+    return Array.from({length:total},(_,i) => fields[`${cardsPath}.${i}.enabled`]?.value).filter(enabled => enabled !== false).length
+  })
   return <div className={fields.selectField}>
     <label htmlFor={id}>Number of cards to show</label>
     <select className={fields.quietButton} id={id} value={field.value ?? ''} aria-describedby={id + '-help'}

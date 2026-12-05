@@ -51,16 +51,15 @@ function link(value: unknown) {
   if (!safeLink(value)) throw new ContentError('Use a site path or an HTTPS link without credentials.')
   return value
 }
-export function validateTheme(input: unknown): Theme {
+export function validateTheme(input: unknown, enforceContrast = true): Theme {
   const t = object(input)
   const color = (value: unknown) => {
     if (!isHexColor(value)) throw new ContentError('Use six-digit hex colors.')
     return value.toLowerCase()
   }
   const surface = color(t.surface), ink = color(t.ink), accent = color(t.accent)
-  for (const [a, b] of [[ink, surface], [accent, surface], [accent, '#ffffff']]) {
-    if (contrastRatio(a,b) < 4.5) throw new ContentError('Text, links and primary buttons require a contrast ratio of 4.5 to 1.')
-  }
+  if (enforceContrast && [[ink,surface],[accent,surface],[accent,'#ffffff']].some(([a,b]) => contrastRatio(a,b) < 4.5))
+    throw new ContentError('Text, links and primary buttons require a contrast ratio of 4.5 to 1.')
   const bodySize = t.bodySize
   if (typeof bodySize !== 'number' || !Number.isInteger(bodySize) || bodySize < 17 || bodySize > 22) throw new ContentError('Body size must be 17–22 pixels.')
   return {
@@ -87,12 +86,13 @@ function imageData(source: Obj, preview: boolean, snapshot: boolean): ImageData 
     if (media.status === 'withdrawn' || (!preview && media.status !== 'approved')) throw new ContentError('Replace or remove the unapproved or withdrawn image.')
     const filename = words(media.filename, 'filename', 100)
     if (!/^[a-f\d-]{36}\.webp$/.test(filename)) throw new ContentError('Invalid image file.')
+    const caption = optional(media.caption, 'caption', 400)
     return {
       ...crop(media), image: uploadPrefix + filename,
       imageAlt: words(media.alt, 'image description', 240),
       imageCaption: media.provenance === 'illustration'
-        ? 'Concept illustration. ' + (optional(media.caption, 'caption', 400) || '')
-        : optional(media.caption, 'caption', 400),
+        ? ['Concept illustration.', caption].filter(Boolean).join(' ')
+        : caption,
     }
   }
   if (!source.image) return {}
@@ -101,7 +101,11 @@ function imageData(source: Obj, preview: boolean, snapshot: boolean): ImageData 
     throw new ContentError('Choose a listed image or a media library asset.')
   }
   const concept = illustrationByUrl.get(image)
-  return { ...crop(source), image, imageCrop, imageAlt: optional(source.imageAlt, 'image description', 240) ?? concept?.alt, imageCaption: optional(source.imageCaption, 'caption', 440) }
+  // Previously published uploads used this caption verbatim when no extra caption was supplied.
+  const legacyCaption = 'Concept illustration. '
+  const imageCaption = snapshot && image.startsWith(uploadPrefix) && source.imageCaption === legacyCaption
+    ? legacyCaption : optional(source.imageCaption, 'caption', 440)
+  return { ...crop(source), image, imageCrop, imageAlt: optional(source.imageAlt, 'image description', 240) ?? concept?.alt, imageCaption }
 }
 
 function videoData(source:Obj, preview:boolean, snapshot:boolean) {
@@ -167,20 +171,23 @@ export function cleanPage(input: unknown, preview = false, snapshot = false): Pa
     ...imageData(p, preview, snapshot), heroVariant:p.heroVariant ? options(p.heroVariant,['threshold','landscape'] as const,'hero layout') : undefined, heroPrimary:action(p.heroPrimary), heroSecondary:action(p.heroSecondary), sections,
   }
 }
-function cleanCinematicGallery(input: unknown, preview: boolean, snapshot: boolean): CinematicGallery | undefined {
+export function cleanCinematicGallery(input: unknown, preview: boolean, snapshot = false): CinematicGallery | undefined {
   if (input == null) return undefined
   const gallery = object(input)
   const cards = list(gallery.cards ?? [], maxGalleryCards, 'homepage photo cards').map(raw => {
     const card = object(raw)
     const title = words(card.title, 'card title', 100)
     const description = words(card.description, 'card description', 1200)
+    const id = typeof card.id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(card.id) ? card.id : undefined
+    if (card.enabled === false) return {id,title,description,enabled:false}
     const media = imageData(card, preview, snapshot)
-    if (media.image) return { title, description, ...media }
+    if (media.image) return { title, description, ...media, id }
     const photo = options(card.photo, cinematicPhotos.map(item => item.key), 'card photograph')
-    return { title, description, photo }
+    return { title, description, photo, id }
   })
   const count = gallery.count == null ? undefined : bounded(gallery.count, 4, 0, maxGalleryCards, 'card count')
-  if (count !== undefined && (!Number.isInteger(count) || count > (cards.length || cinematicPhotos.length - 1))) {
+  const available = cards.length ? cards.filter(card => card.enabled !== false).length : cinematicPhotos.length - 1
+  if (count !== undefined && (!Number.isInteger(count) || count > available)) {
     throw new ContentError('The card count must be a whole number within the available photo cards.')
   }
   if (count !== undefined || cards.length) return { count, cards }
@@ -210,11 +217,19 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
   }
   const logo = cfg.logo ? words(cfg.logo, 'logo', 160) : undefined
   if (logo && !logoOptions.some(option => option.value === logo)) throw new ContentError('Choose an approved logo.')
-  return { pages, theme: validateTheme(cfg.theme ?? defaultTheme), navigation, footer: words(cfg.footer, 'footer', 600), logo, footerGroups, cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot) }
+  const cinematicStudio = cfg.cinematicStudio as SiteData['cinematicStudio'] | null
+  for (const action of Object.values(cinematicStudio?.actions ?? {})) {
+    if (!action?.hidden && action?.href?.startsWith('/') && !paths.has(action.href)) {
+      throw new ContentError(`The homepage link to ${action.href} needs a matching page.`)
+    }
+  }
+  return { pages, theme: validateTheme(cfg.theme ?? defaultTheme), navigation, footer: words(cfg.footer, 'footer', 600), logo, footerGroups,
+    cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot), cinematicStudio: cinematicStudio ?? undefined }
 }
 export function referencedFiles(site: SiteData) {
   const pageMedia = site.pages.flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])
   const gallery = site.cinematicGallery
-  const cardMedia = gallery?.cards.slice(0, gallery.count ?? gallery.cards.length).map(card => card.image) ?? []
-  return new Set([...pageMedia, ...cardMedia].filter((src): src is string => !!src?.startsWith(uploadPrefix)).map(src => src.slice(uploadPrefix.length)))
+  const cardMedia = gallery?.cards.filter(card => card.enabled !== false).slice(0, gallery.count ?? gallery.cards.length).map(card => card.image) ?? []
+  const sceneMedia = Object.values(site.cinematicStudio?.photos ?? {}).map(photo => photo?.image)
+  return new Set([...pageMedia, ...cardMedia, ...sceneMedia].filter((src): src is string => !!src?.startsWith(uploadPrefix)).map(src => src.slice(uploadPrefix.length)))
 }

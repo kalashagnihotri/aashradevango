@@ -1,4 +1,5 @@
 import { illustrations } from '@/content/assets'
+import type { RenderedCinematicStudio } from './studio-cinematic-model'
 export const sectionKinds = ['editorial', 'links', 'faq', 'gallery', 'shelter', 'pathways', 'care', 'notice', 'steps', 'stories', 'participation', 'trust', 'closing'] as const
 export const motionPresets = ['none','micro','imageReveal','headlineAccent','depth','shelterScene'] as const
 export const imageCrops = ['natural','portrait','landscape','square'] as const
@@ -68,6 +69,8 @@ export interface Theme {
 }
 
 export interface CinematicCard extends ImageData {
+  id?: string
+  enabled?: boolean
   title: string
   description: string
   photo?: string
@@ -86,6 +89,7 @@ export interface SiteData {
   footerGroups?: {title:string; links:{label:string;href:string}[]}[]
   logo?: string
   cinematicGallery?: CinematicGallery
+  cinematicStudio?: RenderedCinematicStudio
 }
 
 export const defaultTheme: Theme = {

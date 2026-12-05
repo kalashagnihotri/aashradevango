@@ -3,6 +3,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { APIError, type CollectionConfig } from 'payload'
 import { canEdit, canRelease, deny, hasRole } from './access'
+import { hasFileCrop, imageFormats, mediaUploadLimit, storedImageEdgeLimit } from './media-framing'
+import { mediaUsageEndpoint } from './media-usage'
 import { logChange } from './schema'
 import { latestRelease } from './store'
 import { referencedFiles } from './validate'
@@ -10,8 +12,10 @@ import type { SiteData } from './types'
 
 export const Media: CollectionConfig = {
   slug: 'media', labels: { singular: 'Media asset', plural: 'Media library' },
-  admin: { group: 'Website', useAsTitle: 'alt', defaultColumns: ['alt','status','provenance','updatedAt'],
+  admin: { group: 'Website', useAsTitle: 'alt', defaultColumns: ['filename','alt','width','height','filesize','status','provenance'],
+    listSearchableFields: ['alt', 'filename', 'caption'],
     description: 'Upload and frame photographs for the website. A publisher approves media before it can go live.' },
+  endpoints: [mediaUsageEndpoint],
   access: {
     create: canEdit, update: canEdit, delete: deny,
     read: async ({req, data, isReadingStaticFile}) => {
@@ -24,7 +28,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     staticDir: path.resolve(process.env.CMS_MEDIA_DIR || '.local/media'),
-    mimeTypes: ['image/jpeg','image/png','image/webp','video/mp4'], pasteURL:false, hideRemoveFile:true, focalPoint:false,
+    mimeTypes: [...imageFormats, 'video/mp4'], pasteURL:false, hideRemoveFile:true, focalPoint:false, displayPreview:true,
     modifyResponseHeaders: ({headers}) => {
       headers.set('Cache-Control','private, no-store, max-age=0')
       headers.set('X-Content-Type-Options','nosniff')
@@ -34,9 +38,11 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeOperation:[async ({req,operation}) => {
       if (operation !== 'create' && operation !== 'update') return
-      if (operation === 'update' && req.file) throw new APIError('Upload a new asset for a replacement image.',400)
+      if (operation === 'update' && (req.file || hasFileCrop(req.query?.uploadEdits))) {
+        throw new APIError('Upload a new asset to replace these saved image pixels.',400)
+      }
       if (operation !== 'create') return
-      if (!req.file?.data || req.file.size > 8 * 1024 * 1024) throw new APIError('Upload a JPEG, PNG, WebP or MP4 under 8 MB.',400)
+      if (!req.file?.data || req.file.size > mediaUploadLimit) throw new APIError('Upload a JPEG, PNG, WebP or MP4 under 8 MB.',400)
       if (req.file.mimetype === 'video/mp4') {
         const bytes = req.file.data
         if (bytes.length < 32 || bytes.toString('ascii',4,8) !== 'ftyp' || !['isom','iso2','mp41','mp42','avc1','M4V '].includes(bytes.toString('ascii',8,12))) {
@@ -50,7 +56,7 @@ export const Media: CollectionConfig = {
         const input = sharp(req.file.data,{limitInputPixels:25000000,animated:false,failOn:'error'})
         const {format} = await input.metadata()
         if (!format || !['jpeg','png','webp'].includes(format)) throw new Error('format')
-        data = await input.rotate().resize({width:2400,height:2400,fit:'inside',withoutEnlargement:true}).webp({quality:86}).toBuffer()
+        data = await input.rotate().resize({width:storedImageEdgeLimit,height:storedImageEdgeLimit,fit:'inside',withoutEnlargement:true}).webp({quality:86}).toBuffer()
       } catch {
         throw new APIError('The image could not be decoded within the image limits.',400)
       }

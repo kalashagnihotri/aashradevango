@@ -47,6 +47,14 @@
 .motionTrack > span { display: block; inline-size: 14px; block-size: 14px; margin: 4px; border-radius: 50%; background: var(--staff-pine); }
 .motionTrack [data-play='true'] { --sample-distance: 38px; animation: slide ease-in-out 2 alternate; }
 .motionTrack [data-intensity='low'] { --sample-distance: 17px; }
+.actualAppearance { margin-top: 12px; border-top: 1px solid var(--staff-border); }
+.actualAppearance summary { padding: 10px 0; min-height: 44px; font-weight: 600; color: var(--staff-pine); cursor: pointer; }
+.appearanceControls { display: flex; gap: 10px; flex-wrap: wrap; }
+.appearanceControls label { display: grid; gap: 4px; min-width: 0; }
+.appearanceControls select { max-width: 100%; }
+.panel .appearanceStatus { margin: 8px 0; color: var(--staff-muted); }
+.appearanceViewport { display: grid; justify-items: center; overflow: hidden; border-radius: var(--staff-radius); background: var(--staff-canvas); }
+.appearanceViewport iframe { display: block; border: 0; transform-origin: top left; }
 @keyframes slide { to { transform: translateX(var(--sample-distance)); } }
 @media (prefers-reduced-motion: reduce) { .motionTrack [data-play='true'] { animation: none; } }
 .colorField { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; align-items: start; }

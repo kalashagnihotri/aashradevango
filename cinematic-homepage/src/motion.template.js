@@ -1,27 +1,44 @@
 (()=>{
 'use strict';
 // All camera movement is a transform of a real photograph. There is no 3D scene,
-// canvas, scroll hijacking, timer-driven animation, or framework dependency.
+// canvas, scroll hijacking, or framework dependency.
 const root=document.documentElement,stage=document.querySelector('#stage'),header=document.querySelector('#header'),rail=document.querySelector('.rail'),index=document.querySelector('.chapter-index'),progress=document.querySelector('.progress i'),hud=document.querySelector('.hud'),scrim=document.querySelector('.scrim'),guides=document.querySelector('.reel-guides'),menu=document.querySelector('.menu'),nav=document.querySelector('.nav'),mq=matchMedia('(prefers-reduced-motion: reduce)');
-const scenes=[...document.querySelectorAll('.scene')],markers=[...document.querySelectorAll('.marker')],names=%%CHAPTER_NAMES%%;
-const cameraPhotos = %%PHOTOS%%;
-const gallery = JSON.parse(document.querySelector('#cinematic-gallery').textContent);
+const scenes=[...document.querySelectorAll('.scene')],markers=[...document.querySelectorAll('.marker')];
+const readData = (id, fallback) => {
+  const element = document.getElementById(id);
+  return element ? JSON.parse(element.textContent) : fallback;
+};
+const bundledCameraPhotos = %%PHOTOS%%;
+const cameraPhotos = readData('cinematic-camera', bundledCameraPhotos);
+const gallery = readData('cinematic-gallery', []);
+const motion = readData('cinematic-motion', {});
+const names = readData('cinematic-names', %%CHAPTER_NAMES%%);
 const photos = [...cameraPhotos];
-const gallerySlots = gallery.map(card => {
-  const cameraIndex = cameraPhotos.findIndex((photo, index) => index > 0 && photo.src === card.src);
+const allGallerySlots = gallery.map(card => {
+  const cameraIndex = cameraPhotos.findIndex((photo, index) => index > 0 && photo.src === card.src &&
+    photo.pos === card.pos && photo.origin === card.origin &&
+    JSON.stringify(photo.devicePositions ?? {}) === JSON.stringify(card.devicePositions ?? {}));
   const reused = cameraIndex > 0 && photos[cameraIndex] === cameraPhotos[cameraIndex];
   const index = reused ? cameraIndex : photos.length;
   photos[index] = card;
   return index;
 });
+let gallerySlots = allGallerySlots;
+const cardIds = new Map(allGallerySlots.map((slot, index) => [slot, String(gallery[index].id ?? gallery[index].key ?? `photo-${index + 1}`)]));
 const collageFrames = %%COLLAGE_FRAMES%%;
 const reelFrames = %%REEL_FRAMES%%;
 const selectReelFrame = %%SELECT_REEL_FRAME%%;
 const expansionStart = .73;
+const reelCut = motion.reelHandoff === 'cut';
 const visibleChapters = gallery.length ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 4, 5, 6, 7];
 const nextChapter = chapter => chapter === 1 && !gallery.length ? 4 : chapter + 1;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=(a,b,v)=>{const q=clamp((v-a)/(b-a));return q*q*(3-2*q)},px=v=>`${Math.round(v*100)/100}px`;
+const bounded = (value, min, max, fallback) => typeof value === 'number' && Number.isFinite(value) ? clamp(value, min, max) : fallback;
 const shortViewport = matchMedia('(max-height: 520px), (max-width: 359px)');
+const phoneViewport = matchMedia('(max-width: 600px)');
+const tabletViewport = matchMedia('(max-width: 1024px)');
+const device = () => phoneViewport.matches ? 'phone' : tabletViewport.matches ? 'tablet' : 'desktop';
+const photoPosition = photo => photo.devicePositions?.[device()] ?? photo;
 const copyBlocks = scenes.map(scene => scene.querySelector('.copy'));
 const valueLines = [...scenes[5].querySelectorAll('.value-line')];
 const count = document.querySelector('#count');
@@ -42,6 +59,7 @@ let pointerDownOutside = false;
 
 function openCard(photo, opener) {
   if (dialog.open) return;
+  stopStudioPlayback();
   dialogOpener = opener;
   dialogScroll = window.scrollY;
   dialogImage.src = photo.src;
@@ -78,12 +96,10 @@ dialog.addEventListener('click', event => {
 const tiles = photos.map((photo, i) => {
   const el = document.createElement('div');
   el.className = 'tile';
-  el.style.setProperty('--pos', photo.pos);
-  el.style.setProperty('--origin', photo.origin);
   el.innerHTML = '<div class="photo-window"><img alt="" decoding="async"><span class="image-missing"><span></span></span></div><div class="tile-caption" aria-hidden="true"><span></span><b></b></div>';
   el.querySelector('.image-missing span').textContent = photo.title + ' — Photograph unavailable';
   el.querySelector('.tile-caption span').textContent = photo.title;
-  const order = gallerySlots.indexOf(i);
+  const order = allGallerySlots.indexOf(i);
   el.querySelector('.tile-caption b').textContent = String(order < 0 ? i : order + 1).padStart(2, '0');
   let button;
   if (order !== -1 || i === 4) {
@@ -94,13 +110,31 @@ const tiles = photos.map((photo, i) => {
     button.inert = true;
     button.setAttribute('aria-label', 'Open ' + photo.title);
     button.setAttribute('aria-haspopup', 'dialog');
-    if (order !== -1) button.dataset.galleryIndex = String(order);
-    button.addEventListener('click', () => openCard(photo, button));
+    if (order !== -1) {
+      button.dataset.galleryIndex = String(order);
+      button.addEventListener('focus', () => {
+        if (isReelSelecting() && button.tabIndex === 0) candidatePhoto = i;
+      });
+    }
+    button.addEventListener('click', () => {
+      if (order !== -1 && isReelSelecting()) {
+        explicitPhoto = i;
+        request();
+      }
+      openCard(photo, button);
+    });
     el.append(button);
   }
   photoLayer.append(el);
-  return { el, button, img: el.querySelector('img'), loaded: false };
+  return { el, button, img: el.querySelector('img'), loaded: false, photoSlot: i };
 });
+
+function setPhotoPosition(tile, position) {
+  if (tile.position === position) return;
+  tile.position = position;
+  tile.el.style.setProperty('--pos', position.pos);
+  tile.el.style.setProperty('--origin', position.origin);
+}
 
 function load(i, priority = 'auto') {
   const tile = tiles[i];
@@ -144,7 +178,18 @@ function blank(){return photos.map(()=>hidden())}
 function cards() {
   const out = blank();
   const copy = copyBlocks[2];
-  const frames = collageFrames(W, H, gallerySlots.length, copy.offsetTop + copy.offsetHeight);
+  const frames = collageFrames(W, H, gallerySlots.length, copy.offsetTop + copy.offsetHeight, {
+    spread: bounded(motion.collageSpread, .75, 1.3, 1),
+    rotation: bounded(motion.collageRotation, 0, 1.5, 1),
+    placements: gallerySlots.map(id => {
+      const placement = photos[id].placement;
+      return placement && {
+        x: bounded(placement.x, -.1, .1, 0),
+        y: bounded(placement.y, -.1, .1, 0),
+        rotation: bounded(placement.rotation, -10, 10, 0),
+      };
+    }),
+  });
   gallerySlots.forEach((id, i) => {
     const { x, y, w, h, ...frame } = frames[i];
     out[id] = state(x, y, w, h, { ...frame, cap: 1, z: 2 + i, zoom: 1.02 });
@@ -154,7 +199,7 @@ function cards() {
 
 function reel() {
   const out = blank();
-  const frames = reelFrames(W, H, gallerySlots.length);
+  const frames = reelFrames(W, H, gallerySlots.length, motion.reelDirection);
   gallerySlots.forEach((id, i) => {
     const { x, y, w, h, ...frame } = frames[i];
     out[id] = state(x, y, w, h, { ...frame, cap: 1, z: 2 + i });
@@ -163,33 +208,43 @@ function reel() {
 }
 function split(){if(mobile){return state(25,H*.13,W-50,H*.31,{z:2})}return state(W*.53,H*.14,W*.405,H*.73,{z:2})}
 function postcard(){if(mobile)return state(25,H*.115,W-50,H*(H<690?.29:.36),{pad:7,foot:25,cap:1,z:2});return state(W*.55,H*.14,W*.385,H*.73,{pad:12,foot:40,cap:1,z:2})}
-let pointer = null;
-let reelPhoto = null;
-const homePhoto = () => reelPhoto ?? 3;
+let candidatePhoto, explicitPhoto, testPhoto, handoff;
+const homePhoto = () => handoff?.photo ?? 3;
 const travelAt = progress => layouts.reelTravel * ease(0, expansionStart, progress);
+const isReelSelecting = () => chapter === 3 && !handoff && !!layouts;
 
 window.addEventListener('pointermove', event => {
-  if (event.pointerType === 'mouse') pointer = { x: event.clientX, y: event.clientY };
-  else pointer = null;
+  if (event.pointerType !== 'mouse' || !isReelSelecting()) return;
+  const point = document.elementFromPoint(event.clientX, event.clientY);
+  const index = point?.closest('.tile-action')?.dataset.galleryIndex;
+  if (index !== undefined) candidatePhoto = allGallerySlots[Number(index)];
 }, { passive: true });
-window.addEventListener('pointerout', event => {
-  if (!event.relatedTarget) pointer = null;
-}, { passive: true });
-window.addEventListener('blur', () => { pointer = null; });
 
 function updateReelSelection(progress, previousChapter) {
   if (chapter < 3 || (chapter === 3 && progress < expansionStart)) {
-    reelPhoto = null;
+    if (handoff || chapter < 3) candidatePhoto = undefined;
+    if (chapter < 3) explicitPhoto = undefined;
+    handoff = undefined;
     return;
   }
-  if (reelPhoto !== null || !gallerySlots.length) return;
+  if (handoff || !gallerySlots.length) return;
 
-  // Sample once at the start of the expansion and keep the same photo during the return trip.
-  const focused = gallerySlots.findIndex(id => tiles[id].button === document.activeElement);
-  const fromReel = previousChapter === 3;
-  const index = selectReelFrame(gallerySlots.map(id => layouts.reel[id]), W,
-    travelAt(expansionStart), fromReel ? pointer : null, fromReel ? focused : -1);
-  reelPhoto = gallerySlots[index];
+  // Keep the selected source and crop across chapters and through reverse playback.
+  const configured = gallerySlots.find(id => cardIds.get(id) === motion.defaultReelCardId);
+  const candidate = previousChapter === 3 ? candidatePhoto : undefined;
+  const choice = [testPhoto, explicitPhoto, candidate, configured].find(id => gallerySlots.includes(id));
+  const centered = selectReelFrame(gallerySlots.map(id => layouts.reel[id]), W, layouts.reelTravel, null);
+  const photo = choice ?? gallerySlots[centered];
+  handoff = { photo, position: photoPosition(photos[photo]) };
+}
+
+function transitionGeometry() {
+  const frame = layouts.reel[homePhoto()];
+  const left = frame.x - layouts.reelTravel;
+  const visibleWidth = Math.min(W, left + frame.w) - Math.max(0, left);
+  if (reelCut || visibleWidth >= frame.w * .45) return { start: expansionStart, travel: layouts.reelTravel };
+  // Bring an early, deliberately chosen card back into view before it expands.
+  return { start: .82, travel: frame.x + frame.w / 2 - W / 2 };
 }
 
 const deep=%%DEEP_RGB%%,paper=%%PAPER_RGB%%,rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')})`;
@@ -251,8 +306,11 @@ function composition(chapter, progress) {
       break;
     }
     case 3: {
-      const travel = travelAt(progress);
-      const expand = ease(expansionStart, 1, progress);
+      const geometry = progress >= expansionStart ? transitionGeometry() : null;
+      const travel = geometry && geometry.start > expansionStart
+        ? lerp(layouts.reelTravel, geometry.travel, ease(expansionStart, geometry.start, progress))
+        : travelAt(progress);
+      const expand = reelCut ? 0 : ease(geometry?.start ?? expansionStart, 1, progress);
       a = layouts.reel.map((frame, id) => {
         const x = frame.x - travel;
         const top = photos.length + 2;
@@ -262,8 +320,8 @@ function composition(chapter, progress) {
       });
       shade = expand;
       film = 1 - expand;
-      copyOut = ease(.68, .87, progress);
-      next = ease(.88, 1, progress);
+      copyOut = reelCut ? 0 : ease(.68, .87, progress);
+      next = reelCut ? 0 : ease(.88, 1, progress);
       break;
     }
     case 4: {
@@ -324,6 +382,9 @@ function renderTile(tile, frame, stageOffset) {
     const inView = frame.x < W && frame.x + frame.w > 0 && screenY < H && screenY + frame.h > 0;
     const tabIndex = isCard && inView ? 0 : -1;
     if (tile.button.tabIndex !== tabIndex) tile.button.tabIndex = tabIndex;
+    const active = isReelSelecting() && tabIndex === 0 && cardIds.has(tile.photoSlot);
+    if (active) tile.button.setAttribute('aria-pressed', String(tile.photoSlot === (testPhoto ?? explicitPhoto)));
+    else tile.button.removeAttribute('aria-pressed');
   }
   if (!visible && style.visibility === 'hidden') return;
   style.opacity = frame.o.toFixed(4);
@@ -367,7 +428,11 @@ function paint() {
 
   if (chapter !== 0) photos.forEach((_, i) => load(i));
   const stageOffset = Math.min(0, stop - y);
-  tiles.forEach((tile, i) => renderTile(tile, frame.a[i], stageOffset));
+  tiles.forEach((tile, i) => {
+    const position = handoff?.photo === i && chapter <= 5 ? handoff.position : photoPosition(photos[i]);
+    setPhotoPosition(tile, position);
+    renderTile(tile, frame.a[i], stageOffset);
+  });
 
   footerVisible = y > stop + 15;
   scenes.forEach((scene, i) => {
@@ -412,6 +477,7 @@ function paint() {
     scenes[focusChapter].focus({ preventScroll: true });
     focusChapter = null;
   }
+  updateStudioState();
 }
 
 function request() {
@@ -420,6 +486,8 @@ function request() {
 
 function measure() {
   if (!enhanced) return;
+  const priorRange = studio?.mode === 'timeline' ? studioRange() : null;
+  const priorProgress = priorRange ? progressInRange(priorRange) : null;
   W = stage.clientWidth;
   H = stage.clientHeight;
   mobile = W <= 820;
@@ -438,6 +506,7 @@ function measure() {
     const bounds = marker.getBoundingClientRect();
     return { start: bounds.top + y, end: bounds.bottom + y };
   });
+  if (priorProgress !== null) seekStudio(priorProgress);
   request();
 }
 
@@ -460,8 +529,9 @@ function navigate(hash, { focus = false, behavior = 'instant' } = {}) {
 }
 
 function configure() {
-  const enabled = !mq.matches && !shortViewport.matches && root.dataset.motion !== 'off';
-  if (enabled === enhanced) return;
+  const enabled = !mq.matches && !shortViewport.matches && root.dataset.motion !== 'off' &&
+    !(phoneViewport.matches && motion.mobileMotion === 'static');
+  if (enabled === enhanced) return false;
   const active = enhanced ? (footerVisible ? '#contact' : '#' + scenes[chapter].id)
     : [...visibleChapters.map(index => scenes[index]), document.querySelector('#contact')].findLast(scene => scene.getBoundingClientRect().top <= 1);
   enhanced = enabled;
@@ -470,6 +540,7 @@ function configure() {
     preloadPhotos();
     measure();
   } else {
+    stopStudioPlayback();
     cancelAnimationFrame(raf);
     raf = 0;
     focusChapter = null;
@@ -488,12 +559,193 @@ function configure() {
   }
   const destination = typeof active === 'string' ? active : active ? '#' + active.id : location.hash;
   if (destination) navigate(destination);
+  updateStudioState();
+  return true;
 }
 
 const reelMarker = markers[3];
 const reelSpan = Number(reelMarker.style.getPropertyValue('--span'));
-const reelLength = clamp((gallery.length - 1) / 3, .58, 1.85);
-reelMarker.style.setProperty('--span', String(reelSpan * reelLength));
+const staticGallery = [...document.querySelectorAll('[data-gallery-card]')];
+let lastDevice;
+
+function applyDeviceOptions() {
+  const screen = device();
+  if (screen === lastDevice) return;
+  lastDevice = screen;
+  const cap = screen === 'phone' ? motion.phoneCards : screen === 'tablet' ? motion.tabletCards : undefined;
+  gallerySlots = allGallerySlots.slice(0, Number.isInteger(cap) ? clamp(cap, 1, 8) : allGallerySlots.length);
+  const reelLength = clamp((gallerySlots.length - 1) / 3, .58, 1.85) * bounded(motion.reelScrollLength, .6, 2, 1);
+  reelMarker.style.setProperty('--span', String(reelSpan * reelLength));
+  if (handoff && !gallerySlots.includes(handoff.photo)) handoff = undefined;
+  staticGallery.forEach(link => {
+    const index = Number(link.dataset.galleryCard);
+    link.closest('figure').hidden = index >= gallerySlots.length;
+    link.querySelector('img').style.objectPosition = photoPosition(gallery[index]).pos;
+  });
+  if (cameraPhotos !== bundledCameraPhotos) {
+    const destinations = [[0, 0], [1, 1], [5, 2], [4, 3], [6, 4], [7, 4]];
+    destinations.forEach(([chapter, photoSlot]) => {
+      const scene = scenes[chapter];
+      const position = photoPosition(cameraPhotos[photoSlot]).pos;
+      const positionOverride = position !== bundledCameraPhotos[photoSlot].pos ? position : '';
+      const image = scene.querySelector('img');
+      if (image) image.style.objectPosition = positionOverride;
+      else if (positionOverride) scene.style.setProperty('--fallback-position', positionOverride);
+      else scene.style.removeProperty('--fallback-position');
+    });
+  }
+}
+
+const studioScenes = visibleChapters.map(chapter => ({ id: scenes[chapter].id, label: names[chapter] }));
+if (gallery.length) studioScenes.splice(4, 0, { id: 'reel-handoff', label: 'Reel → ' + names[4] });
+const hasStudioScene = id => studioScenes.some(scene => scene.id === id);
+const studio = root.dataset.studioPreview === 'true' && parent !== window &&
+  new URLSearchParams(location.search).get('studio') === '1'
+  ? { scene: hasStudioScene(location.hash.slice(1)) ? location.hash.slice(1) : scenes[0].id,
+      mode: 'scroll', playback: null, frame: 0, lastReport: '', session: Date.now() + Math.random() }
+  : null;
+
+function studioRange() {
+  if (!positions.length) return null;
+  if (studio.scene === 'reel-handoff') {
+    const reel = positions[3];
+    const incoming = positions[4];
+    return { start: lerp(reel.start, reel.end, expansionStart), end: lerp(incoming.start, incoming.end, .55) };
+  }
+  const chapter = scenes.findIndex(scene => scene.id === studio.scene);
+  const range = positions[chapter];
+  if (chapter === scenes.length - 1) return { start: range.start, end: Math.max(range.start + 1, range.end - H) };
+  return range;
+}
+
+const progressInRange = (range) => clamp((scrollY - range.start) / Math.max(1, range.end - range.start));
+const studioDuration = (range) => clamp((range.end - range.start) / 720, 1.5, 8);
+const studioSpeed = value => [.5, 1, 2].includes(value) ? value : 1;
+
+function seekStudio(progress) {
+  const range = studioRange();
+  if (!enhanced || !range) return;
+  window.scrollTo({ top: lerp(range.start, range.end, progress), behavior: 'instant' });
+  request();
+}
+
+function updateStudioState(force = false) {
+  if (!studio) return;
+  let range = enhanced ? studioRange() : null;
+  if (range && studio.mode === 'scroll' && (scrollY < range.start - 1 || scrollY > range.end + 1)) {
+    studio.scene = scenes[chapter].id;
+    range = studioRange();
+  }
+  const testing = gallerySlots.includes(testPhoto) ? testPhoto : undefined;
+  const active = [handoff?.photo, testing, explicitPhoto, candidatePhoto].find(id => gallerySlots.includes(id));
+  const phases = range && studio.scene === 'reel-handoff' ? [0, .25, .5, .75, 1].map(sample => {
+    if (sample === 0) return 'Selected card';
+    if (sample === 1) return 'Next crop';
+    const y = lerp(range.start, range.end, sample);
+    if (y >= positions[4].start) return 'Incoming chapter';
+    if (reelCut) return 'Hold reel';
+    const start = lerp(positions[3].start, positions[3].end, transitionGeometry().start);
+    return y < start ? 'Reposition' : 'Expand';
+  }) : null;
+  const state = {
+    type: 'studio-motion-state', session: studio.session, scenes: studioScenes, scene: studio.scene,
+    enabled: enhanced, mode: studio.mode, playing: !!studio.playback,
+    distance: range ? Math.round(range.end - range.start) : 0,
+    progress: range ? Math.round(progressInRange(range) * 1000) / 1000 : 0,
+    cards: gallerySlots.map(id => ({ id: cardIds.get(id), label: photos[id].title })),
+    testCard: cardIds.get(testing) ?? '',
+    activeCard: cardIds.get(active) ?? '',
+    phases,
+  };
+  const report = JSON.stringify(state);
+  if (force || report !== studio.lastReport) {
+    studio.lastReport = report;
+    parent.postMessage(state, location.origin);
+  }
+}
+
+function stopStudioPlayback() {
+  if (!studio?.playback) return;
+  cancelAnimationFrame(studio.frame);
+  studio.playback = null;
+  updateStudioState();
+}
+
+function playStudio(direction, speed) {
+  const range = studioRange();
+  if (!enhanced || !range || dialog.open) return;
+  stopStudioPlayback();
+  let progress = progressInRange(range);
+  if (direction === -1 && progress <= .001) progress = 1;
+  if (direction === 1 && progress >= .999) progress = 0;
+  studio.mode = 'timeline';
+  studio.playback = { speed };
+  let previousTime = performance.now();
+  function tick(now) {
+    const duration = studioDuration(studioRange()) * 1000;
+    progress = clamp(progress + direction * studio.playback.speed * Math.min(now - previousTime, 100) / duration);
+    previousTime = now;
+    seekStudio(progress);
+    if (progress === (direction === 1 ? 1 : 0)) stopStudioPlayback();
+    else studio.frame = requestAnimationFrame(tick);
+  }
+  seekStudio(progress);
+  studio.frame = requestAnimationFrame(tick);
+  updateStudioState();
+}
+
+if (studio) {
+  const useNativeScroll = () => {
+    stopStudioPlayback();
+    studio.mode = 'scroll';
+    updateStudioState();
+  };
+  window.addEventListener('wheel', useNativeScroll, { passive: true });
+  window.addEventListener('touchmove', useNativeScroll, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (!event.target.closest?.('button, a, input, select, textarea') &&
+        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) useNativeScroll();
+  });
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'studio-motion-command') return;
+    const { action, scene, progress, direction, speed, id, mode } = event.data;
+    switch (action) {
+      case 'connect': updateStudioState(true); break;
+      case 'select': {
+        if (!hasStudioScene(scene)) break;
+        stopStudioPlayback();
+        studio.scene = scene;
+        studio.mode = mode === 'scroll' || !enhanced ? 'scroll' : 'timeline';
+        if (enhanced) seekStudio(bounded(progress, 0, 1, 0));
+        else navigate('#' + (scene === 'reel-handoff' ? scenes[3].id : scene));
+        updateStudioState();
+        break;
+      }
+      case 'scrub':
+      case 'reset':
+        if (!enhanced) break;
+        stopStudioPlayback();
+        studio.mode = 'timeline';
+        seekStudio(action === 'reset' ? 0 : bounded(progress, 0, 1, 0));
+        break;
+      case 'play':
+        playStudio(direction === -1 ? -1 : 1, studioSpeed(speed));
+        break;
+      case 'speed': if (studio.playback) studio.playback.speed = studioSpeed(speed); break;
+      case 'pause': stopStudioPlayback(); break;
+      case 'scroll': useNativeScroll(); break;
+      case 'card': {
+        const match = gallerySlots.find(slot => cardIds.get(slot) === id);
+        if (id !== '' && match === undefined) break;
+        testPhoto = match;
+        handoff = undefined;
+        request();
+        updateStudioState();
+        break;
+      }
+    }
+  });
+}
 
 document.querySelectorAll('[data-gallery-card], [data-postcard]').forEach(link => {
   if (link.hasAttribute('data-postcard')) link.setAttribute('aria-label', 'Open ' + photos[4].title);
@@ -542,10 +794,16 @@ window.addEventListener('hashchange', () => {
   if (location.hash) navigate(location.hash);
 });
 window.addEventListener('scroll', request, { passive: true });
-window.addEventListener('resize', measure, { passive: true });
+window.addEventListener('resize', () => {
+  applyDeviceOptions();
+  if (!configure()) measure();
+  if (!enhanced) updateStudioState();
+}, { passive: true });
 mq.addEventListener('change', configure);
 shortViewport.addEventListener('change', configure);
 root.classList.add('js');
+applyDeviceOptions();
 configure();
 if (location.hash) navigate(location.hash);
+updateStudioState(true);
 })();
