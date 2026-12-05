@@ -76,3 +76,9 @@ Production build, type checks, lint and 25 automated tests passed. Chromium veri
 ## Aashrayalaya Studio · 5 December 2026
 
 The local review branch adds visual homepage and interior-page editors, draft autosave and conflict detection, device-specific previews, a reel transition timeline, Media Library usage and publication checks, a real appearance preview and a role-scoped synthetic intake inbox. The [Studio checkpoint](22-STUDIO-IMPLEMENTATION.md) records workflows, technical decisions, verification and outstanding scope.
+
+### Studio production rollout · 5 December 2026
+
+The Aashrayalaya Studio build from commit `f854188` is live at [aashradevango.vercel.app](https://aashradevango.vercel.app/). The source and deployment fix are on `studio/admin-design`. The production build applied the additive `20261205_153600_cinematic_studio` migration. The first candidate revealed that the homepage HTML was left out of the function bundle. The corrected build includes it in the output file trace, and Vercel switched the production domain after the protected candidate passed its checks. The live homepage, information pages, compiled CSS and JavaScript, and all five bundled photographs passed verification.
+
+Live checks verified staff sign-in, both Studio editors, the private cinematic preview, and the draft and media APIs. Guests were denied access to the private preview and draft API.
