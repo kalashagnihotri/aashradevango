@@ -61,7 +61,8 @@ export const Releases: CollectionConfig = {
   ],
 }
 
-const revisionField: Field = { name: 'revision', type: 'number', defaultValue: 0, admin: { readOnly: true, position: 'sidebar', description: 'Reload before saving an older copy.' } }
+const revisionField: Field = { name: 'revision', label: 'Saved revision', type: 'number', defaultValue: 0,
+  admin: { readOnly: true, position: 'sidebar', description: 'Increases when you save. Reload to see changes saved by another editor.' } }
 function nextRevision(incoming: unknown, previous: unknown) {
   const current = Number(previous ?? 0)
   if (current && incoming !== current) throw new APIError('This working copy is stale. Reload and reapply your changes.',409)
@@ -71,7 +72,7 @@ export const Pages: CollectionConfig = {
   slug: 'pages', versions: { maxPerDoc: 40 }, defaultSort: 'path',
   admin: {
     group: 'Website', useAsTitle: 'title', defaultColumns: ['title','path','updatedAt','revision'],
-    description: 'Save changes to the private working copy. A publisher releases the complete site from the dashboard.',
+    description: 'Edit page content and use Live Preview to check screen sizes. Save keeps your edits private until a publisher releases the site.',
     preview: doc => safePath(doc.path) ? doc.path + '?preview=1' : null,
     livePreview: { url: ({ data }) => safePath(data.path) ? data.path + '?preview=1' : '/?preview=1' },
   },
@@ -84,26 +85,41 @@ export const Pages: CollectionConfig = {
     afterDelete: [async ({ req, id }) => { await logChange(req,'delete-page','pages/' + id) }],
   },
   fields: [
-    {name:'path',type:'text',required:true,unique:true, validate: (value:unknown) => safePath(value) || 'Use a lowercase public page path.'},
-    text('title',220,true), {name:'intro',type:'textarea',required:true,maxLength:3000}, text('eyebrow',140), text('description',400),
-    select('heroVariant',['threshold','landscape']), ...mediaFields(), revisionField,
-    ...['heroPrimary','heroSecondary'].map((name):Field => ({name,type:'group',fields:[urlField,text('label',100)]})),
-    {name:'sections',type:'array',maxRows:24, labels:{singular:'Section',plural:'Sections'},fields:[
-      {name:'kind',type:'select',options:[...sectionKinds],required:true},text('title',220,true),
-      {name:'body',type:'textarea',maxLength:8000},urlField,text('label',100), ...mediaFields(),
-      {name:'videoAsset',type:'upload',relationTo:'media',filterOptions:{mimeType:{equals:'video/mp4'}},label:'Optional video with transcript'},
-      {name:'items',type:'array',maxRows:40,fields:[text('title',220,true),{name:'body',type:'textarea',maxLength:8000},urlField, {type:'collapsible',label:'Optional editorial image',admin:{initCollapsed:true},fields:mediaFields()}]},
-      { type: 'collapsible', label: 'Appearance', admin: { initCollapsed: true }, fields: [
-        {name:'visible',type:'checkbox',defaultValue:true},select('variant',sectionVariants),
-        select('motionPreset',motionPresets), {name:'motionDuration',type:'number',min:150,max:800,admin:{description:'In milliseconds. Visitor and system motion preferences take precedence.'}},
-        select('density',densities), select('mobileDensity',densities), select('alignment',['start','center']),select('surface',['paper','mist','forest']),
-      ] },
-      {name:'schemaVersion',type:'number',defaultValue:1, min:1, max:1, admin:{hidden:true}},
+    revisionField,
+    {type:'tabs',tabs:[
+      {label:'Page header',admin:{description:'The top of this page. The Cinematic homepage has separate controls in Website settings.'},fields:[
+        {...text('title',220,true),label:'Page heading'} as Field,
+        {name:'intro',label:'Introduction below the heading',type:'textarea',required:true,maxLength:3000},
+        {...text('eyebrow',140),label:'Short text above the heading'} as Field,
+        {...select('heroVariant',['threshold','landscape']),label:'Header image layout'} as Field,
+        {type:'collapsible',label:'Header image and crop',fields:mediaFields()},
+        ...['heroPrimary','heroSecondary'].map((name,index):Field => ({name,label:index === 0 ? 'Main header button' : 'Secondary header button',type:'group',fields:[urlField,text('label',100)]})),
+      ]},
+      {label:'Page sections',admin:{description:'Arrange the sections below the header. Open Appearance in a section to control its visibility and layout.'},fields:[
+        {name:'sections',type:'array',maxRows:24, labels:{singular:'Section',plural:'Sections'},fields:[
+          {name:'kind',type:'select',options:[...sectionKinds],required:true},text('title',220,true),
+          {name:'body',type:'textarea',maxLength:8000},urlField,text('label',100), ...mediaFields(),
+          {name:'videoAsset',type:'upload',relationTo:'media',filterOptions:{mimeType:{equals:'video/mp4'}},label:'Optional video with transcript'},
+          {name:'items',type:'array',maxRows:40,fields:[text('title',220,true),{name:'body',type:'textarea',maxLength:8000},urlField, {type:'collapsible',label:'Optional editorial image',admin:{initCollapsed:true},fields:mediaFields()}]},
+          { type: 'collapsible', label: 'Appearance', admin: { initCollapsed: true }, fields: [
+            {name:'visible',type:'checkbox',defaultValue:true},select('variant',sectionVariants),
+            select('motionPreset',motionPresets), {name:'motionDuration',type:'number',min:150,max:800,admin:{description:'In milliseconds. Visitor and system motion preferences take precedence.'}},
+            select('density',densities), select('mobileDensity',densities), select('alignment',['start','center']),select('surface',['paper','mist','forest']),
+          ] },
+          {name:'schemaVersion',type:'number',defaultValue:1, min:1, max:1, admin:{hidden:true}},
+        ],admin:{components:{RowLabel:'/cms/HomepageCardEditor#PageSectionRowLabel'}}},
+      ]},
+      {label:'Page address & search',fields:[
+          {name:'path',label:'Page address',type:'text',required:true,unique:true, validate: (value:unknown) => safePath(value) || 'Use a lowercase public page path.',
+            admin:{description:'For example, /admissions. Check links to this page if you change its address.'}},
+          {...text('description',400),label:'Search description'} as Field,
+      ]},
     ]},
   ],
 }
 export const Website: GlobalConfig = {
-  slug: 'website', label: 'Navigation, footer and theme', versions:{ max:40 }, admin: {group:'Website',description:'Private working settings. Publish from the dashboard.'},
+  slug: 'website', label: 'Website settings', versions:{ max:40 },
+  admin: {group:'Website',description:'Save a private draft here. Review the saved homepage and publish from the staff workspace.'},
   access: {read:canEdit,update:canEdit,readVersions:canEdit},
   hooks: {
     beforeChange:[({data,originalDoc}) => {
@@ -113,37 +129,49 @@ export const Website: GlobalConfig = {
     afterChange:[async ({req,doc}) => { await logChange(req,'save-settings','website','website/' + doc.revision) }],
   },
   fields:[
-    {name:'navigation',type:'array',maxRows:16,required:true,defaultValue:defaultNavigation,fields:[text('label',80,true),{...urlField,required:true} as Field]},
-    {name:'footer',type:'textarea',required:true,maxLength:600,defaultValue:defaultFooter},
-    {name:'footerGroups',type:'array',maxRows:4,admin:{description:'Optional ordered link groups. Standard groups appear when this list is empty.'},fields:[
-      text('title',80,true),
-      {name:'links',type:'array',minRows:1,maxRows:10,fields:[text('label',80,true),{...urlField,required:true} as Field]},
-    ]},
-    {name:'logo',type:'select',options:logoOptions},revisionField,
-    {name:'cinematicGallery',label:'Homepage photo cards',type:'group',fields:[
-      {name:'count',label:'Number of cards to show',type:'number',min:0,max:maxGalleryCards,
-        validate:(value:unknown) => value == null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= maxGalleryCards)
-          || `Enter a whole number from 0 to ${maxGalleryCards}.`,
-        admin:{description:'Leave blank to show every available card. Enter 0 to hide the collage and reel.'}},
-      {name:'cards',type:'array',maxRows:maxGalleryCards,labels:{singular:'Photo card',plural:'Photo cards'},
-        admin:{description:'Rows set the order in both the collage and reel. An empty list uses the four original cards.'},
-        fields:[
-          text('title',100,true),
-          {name:'description',type:'textarea',required:true,maxLength:1200},
-          {name:'photo',label:'Bundled photograph',type:'select',options:cinematicPhotos.map(photo => ({label:photo.title,value:photo.key}))},
-          {name:'asset',label:'Media library photograph',type:'upload',relationTo:'media',
-            filterOptions:{mimeType:{equals:'image/webp'}},admin:{description:'A library image takes precedence over a bundled photograph. Approve it before publishing.'}},
-        ],
-      },
-    ]},
-    {name:'theme',type:'group',fields:[
-      select('palette',['forest','clay','ink'],defaultTheme.palette),select('font',['editorial','humanist'],defaultTheme.font),select('density',densities,defaultTheme.density),
-      {name:'headingScale',type:'number',required:true,defaultValue:1,min:0.95,max:1.15},
-      {name:'headingWeight',type:'number',required:true,defaultValue:500,min:400,max:700},
-      {name:'motionDuration',type:'number',required:true,defaultValue:350,min:150,max:800},
-      {name:'bodySize',type:'number',required:true,defaultValue:18,min:17,max:22},
-      ...(['accent','surface','ink'] as const).map(name => ({ name,type:'text' as const,required:true,defaultValue:defaultTheme[name],maxLength:7 })),
-      select('motion',['off','low','standard'],defaultTheme.motion),
+    revisionField,
+    {type:'tabs',tabs:[
+      {label:'Homepage',fields:[
+        {name:'homepageCardEditor',type:'ui',admin:{components:{Field:'/cms/HomepageCardEditor#HomepageCardEditor'}}},
+        {name:'cinematicGallery',label:'Homepage photo cards',type:'group',fields:[
+          {name:'count',label:'Number of cards to show',type:'number',min:0,max:maxGalleryCards,
+            validate:(value:unknown) => value == null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= maxGalleryCards)
+              || `Enter a whole number from 0 to ${maxGalleryCards}.`,
+            admin:{description:'Leave blank to show every available card. Enter 0 to hide the collage and reel. With a smaller count, the first cards in the list are shown.'}},
+          {name:'cards',type:'array',maxRows:maxGalleryCards,labels:{singular:'Photo card',plural:'Photo cards'},
+            admin:{description:'Drag to reorder. Clear all custom cards to use the four original cards.',components:{RowLabel:'/cms/HomepageCardEditor#PhotoCardRowLabel'}},
+            fields:[
+              {name:'title',label:'Card title',type:'text',maxLength:100,required:true,admin:{description:'Shown under the photograph and at the top of the pop-up.'}},
+              {name:'description',label:'Pop-up description',type:'textarea',required:true,maxLength:1200,admin:{description:'Visitors read this when they open the card.'}},
+              {name:'photo',label:'Bundled photograph',type:'select',options:cinematicPhotos.map(photo => ({label:photo.title,value:photo.key}))},
+              {name:'asset',label:'Media Library photograph',type:'upload',relationTo:'media',
+                filterOptions:{mimeType:{equals:'image/webp'}},admin:{description:'This replaces the bundled choice for this card. Set its crop in Media Library and approve it before publishing.'}},
+            ],
+          },
+      ]},
+      ]},
+      {label:'Navigation & footer',admin:{description:'Edit menus, footer details and the logo for the interior pages. The Cinematic homepage has its own navigation and footer.'},fields:[
+        {name:'navigation',type:'array',maxRows:16,required:true,defaultValue:defaultNavigation,fields:[text('label',80,true),{...urlField,required:true} as Field]},
+        {name:'footer',type:'textarea',required:true,maxLength:600,defaultValue:defaultFooter},
+        {name:'footerGroups',type:'array',maxRows:4,admin:{description:'Optional ordered link groups. Standard groups appear when this list is empty.'},fields:[
+          text('title',80,true),
+          {name:'links',type:'array',minRows:1,maxRows:10,fields:[text('label',80,true),{...urlField,required:true} as Field]},
+      ]},
+        {name:'logo',type:'select',options:logoOptions},
+      ]},
+      {label:'Appearance',admin:{description:'Motion level applies to the homepage and interior pages. Colours, typography and spacing here apply to the interior pages.'},fields:[
+        {name:'theme',type:'group',fields:[
+          {name:'motion',label:'Motion level',type:'select',defaultValue:defaultTheme.motion,
+            options:[{label:'Off · static reading layout',value:'off'},{label:'Low · gentler movement',value:'low'},{label:'Standard · full motion',value:'standard'}],
+            admin:{description:'Visitor reduced-motion preferences take priority.'}},
+          select('palette',['forest','clay','ink'],defaultTheme.palette),select('font',['editorial','humanist'],defaultTheme.font),select('density',densities,defaultTheme.density),
+          {name:'headingScale',type:'number',required:true,defaultValue:1,min:0.95,max:1.15},
+          {name:'headingWeight',type:'number',required:true,defaultValue:500,min:400,max:700},
+          {name:'motionDuration',type:'number',required:true,defaultValue:350,min:150,max:800},
+          {name:'bodySize',type:'number',required:true,defaultValue:18,min:17,max:22},
+          ...(['accent','surface','ink'] as const).map(name => ({ name,type:'text' as const,required:true,defaultValue:defaultTheme[name],maxLength:7 })),
+      ]},
+      ]},
     ]},
   ],
 }

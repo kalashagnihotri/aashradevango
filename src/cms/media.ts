@@ -10,7 +10,8 @@ import type { SiteData } from './types'
 
 export const Media: CollectionConfig = {
   slug: 'media', labels: { singular: 'Media asset', plural: 'Media library' },
-  admin: { group: 'Website', useAsTitle: 'alt', defaultColumns: ['alt','status','provenance','updatedAt'] },
+  admin: { group: 'Website', useAsTitle: 'alt', defaultColumns: ['alt','status','provenance','updatedAt'],
+    description: 'Upload and frame photographs for the website. A publisher approves media before it can go live.' },
   access: {
     create: canEdit, update: canEdit, delete: deny,
     read: async ({req, data, isReadingStaticFile}) => {
@@ -71,16 +72,19 @@ export const Media: CollectionConfig = {
     afterChange:[async ({req,doc}) => { await logChange(req,'media-' + doc.status,'media/' + doc.id) }],
   },
   fields:[
-    {name:'alt',type:'text',required:true,maxLength:240,label:'Image description'},
+    {name:'cinematicPreview',type:'ui',admin:{components:{Field:'/cms/CinematicMediaPreview#CinematicMediaPreview'}}},
+    {type:'collapsible',label:'Precise focal point coordinates',admin:{initCollapsed:true},fields:[
+      {name:'focalX',label:'Horizontal focal point',type:'number',min:0,max:1,defaultValue:0.5,
+        admin:{description:'0 is left, 0.5 is center, and 1 is right.'}},
+      {name:'focalY',label:'Vertical focal point',type:'number',min:0,max:1,defaultValue:0.5,
+        admin:{description:'0 is top, 0.5 is center, and 1 is bottom.'}},
+    ]},
+    {name:'alt',type:'text',required:true,maxLength:240,label:'Image description',
+      admin:{description:'Describe the visible subject for people who use screen readers.'}},
     {name:'transcript',type:'textarea',maxLength:8000,label:'Descriptive transcript for video'},
-    {name:'caption',type:'text',maxLength:400},
+    {name:'caption',type:'text',maxLength:400,admin:{description:'Optional text shown with this media when a page or card uses it.'}},
     {name:'provenance',type:'select',required:true,options:['illustration','photograph','identity'],defaultValue:'illustration'},
     {name:'rights',type:'textarea',maxLength:1500,label:'Private permission or licence review'},
     {name:'status',type:'select',required:true,defaultValue:'pending',options:['pending','approved','withdrawn']},
-    {name:'focalX',label:'Horizontal focal point',type:'number',min:0,max:1,defaultValue:0.5,
-      admin:{description:'0 is left, 0.5 is center, and 1 is right.'}},
-    {name:'focalY',label:'Vertical focal point',type:'number',min:0,max:1,defaultValue:0.5,
-      admin:{description:'0 is top, 0.5 is center, and 1 is bottom.'}},
-    {name:'cinematicPreview',type:'ui',admin:{components:{Field:'/cms/CinematicMediaPreview#CinematicMediaPreview'}}},
   ],
 }

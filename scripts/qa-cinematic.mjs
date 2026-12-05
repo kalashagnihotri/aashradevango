@@ -69,13 +69,104 @@ async function checkReelSelection(page) {
   }
 }
 
-async function checkUploadPreview() {
+async function staffPage() {
   const page = await browser.newPage({ viewport:{width:1440,height:900} })
   await page.goto(new URL('/admin/login', origin).href)
   await page.locator('input[name="email"]').fill(process.env.DEV_ADMIN_EMAIL)
   await page.locator('input[name="password"]').fill(process.env.DEV_ADMIN_PASSWORD)
   await page.locator('button[type="submit"]').click()
   await page.getByRole('heading', {name:'Staff workspace'}).waitFor()
+  return page
+}
+
+async function checkWebsiteEditor(mediaID) {
+  const page = await staffPage()
+  await page.getByRole('heading', {name:'Website editor'}).waitFor()
+  await image(page, 'staff-workspace')
+  const original = await page.evaluate(async () => (await (await fetch('/api/globals/website')).json()).cinematicGallery)
+  async function saveGallery(cinematicGallery) {
+    const status = await page.evaluate(async cinematicGallery => {
+      const url = '/api/globals/website'
+      const { revision } = await (await fetch(url)).json()
+      return (await fetch(url, {
+        method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({revision,cinematicGallery}),
+      })).status
+    }, cinematicGallery)
+    assert.equal(status, 200)
+  }
+  await saveGallery({count:1,cards:[{title:'Saved QA photo',description:'Saved QA story.',photo:'hands',asset:mediaID}]})
+  try {
+    await page.goto(new URL('/admin/globals/website', origin).href)
+    const layout = page.getByRole('region', {name:'Homepage card layout'})
+    await layout.getByText('1 of 1 cards shown', {exact:false}).waitFor()
+    await layout.getByText('Needs an approved photo', {exact:false}).waitFor()
+    await layout.locator('img').evaluate(img => img.decode())
+    assert.match(await layout.locator('img').getAttribute('src'), /^\/api\/media\/file\//)
+    await page.locator('#field-cinematicGallery__cards__0__title').fill('Unsaved QA title')
+    await layout.getByText('1. Unsaved QA title', {exact:true}).waitFor()
+    await page.getByLabel('Number of cards to show').fill('0')
+    await layout.getByText('The collage and reel are hidden.').waitFor()
+    await layout.getByText('Hidden by card count').waitFor()
+    const previewButton = layout.getByRole('button', {name:'Preview saved homepage'})
+    await previewButton.click()
+    const dialog = page.getByRole('dialog', {name:'Homepage preview'})
+    const preview = dialog.frameLocator('iframe')
+    await preview.locator('html[data-gallery-size="1"]').waitFor()
+    await dialog.getByRole('button', {name:'Phone'}).click()
+    await preview.locator('html').evaluate(html => {
+      if (html.ownerDocument.defaultView.innerWidth !== 390) throw Error('Phone preview needs the actual 390px viewport')
+    })
+    await preview.locator('#anchor-memories').evaluate(marker => {
+      const {top,height} = marker.getBoundingClientRect()
+      const win = marker.ownerDocument.defaultView
+      win.scrollTo(0, win.scrollY + top + height * .64)
+    })
+    await preview.getByRole('button', {name:'Open Saved QA photo',exact:true}).waitFor()
+    await image(page, 'staff-homepage-phone')
+    await dialog.getByRole('button', {name:'Tablet'}).click()
+    await preview.locator('html').evaluate(html => {
+      if (html.ownerDocument.defaultView.innerWidth !== 768) throw Error('Tablet preview needs the actual 768px viewport')
+    })
+    await dialog.getByRole('button', {name:'Close'}).click()
+    await dialog.waitFor({state:'hidden'})
+    assert.equal(await previewButton.evaluate(button => document.activeElement === button), true)
+    await page.getByRole('button', {name:'Navigation & footer',exact:true}).click()
+    await page.getByText('The Cinematic homepage has its own navigation and footer.', {exact:false}).waitFor()
+    await page.getByRole('button', {name:'Appearance',exact:true}).click()
+    await page.getByText('Motion level applies to the homepage and interior pages.', {exact:false}).waitFor()
+    await page.setViewportSize({width:390,height:844})
+    await page.getByRole('button', {name:'Homepage',exact:true}).click()
+    await layout.getByText('The collage and reel are hidden.').waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await image(page, 'staff-homepage-settings-mobile')
+    const [savedResponse] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === '/api/globals/website' && response.request().method() === 'POST'),
+      page.getByRole('button', {name:'Save',exact:true}).click(),
+    ])
+    assert.equal(savedResponse.status(), 200)
+    const saved = await page.evaluate(async () => (await (await fetch('/api/globals/website')).json()).cinematicGallery)
+    assert.equal(saved.count, 0)
+    assert.equal(saved.cards[0].title, 'Unsaved QA title')
+    const id = await page.evaluate(async () => {
+      const result = await (await fetch('/api/pages?where[path][equals]=%2Fadmissions&depth=0')).json()
+      return result.docs?.[0]?.id
+    })
+    assert.ok(id)
+    await page.goto(new URL('/admin/collections/pages/' + id, origin).href)
+    await page.locator('#field-title').waitFor()
+    await page.getByRole('button', {name:'Page sections',exact:true}).click()
+    await page.getByText('Arrange the sections below the header.', {exact:false}).waitFor()
+    await page.getByRole('button', {name:'Page address & search',exact:true}).click()
+    assert.equal(await page.locator('#field-path').inputValue(), '/admissions')
+  } finally {
+    await saveGallery({count:original?.count ?? null,cards:original?.cards ?? []})
+    await page.close()
+  }
+  console.log('Website editor shows unsaved card edits and previews the saved homepage at the actual phone and tablet sizes')
+}
+
+async function checkUploadPreview() {
+  const page = await staffPage()
   await page.goto(new URL('/admin/collections/media/create', origin).href)
   await page.locator('input[type="file"]').setInputFiles('cinematic-homepage/public/assets/portrait.webp')
   const preview = page.getByRole('region', {name:'Homepage crop preview'})
@@ -84,7 +175,11 @@ async function checkUploadPreview() {
   assert.equal(await frames.count(), 3)
   await frames.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   assert.ok(await frames.locator('img').first().evaluate(image => image.src.startsWith('blob:')))
-  await page.getByLabel('Horizontal focal point').fill('0.8')
+  const focalPicker = preview.getByRole('button', {name:'Set photo focal point'})
+  await focalPicker.locator('img').evaluate(image => image.decode())
+  const bounds = await focalPicker.boundingBox()
+  await focalPicker.click({position:{x:Math.round(bounds.width * .75),y:Math.round(bounds.height / 2)}})
+  await focalPicker.press('ArrowRight')
   await frames.locator('img').first().evaluate(el => {
     if (el.style.objectPosition !== '80% 50%') throw Error('The preview must update with the focal point field')
   })
@@ -114,6 +209,7 @@ async function checkUploadPreview() {
   await frames.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   await page.close()
   console.log('Media upload previews the unsaved file and responds to focal point, screen and count')
+  return Number(id)
 }
 
 async function root(page, path = '/') {
@@ -274,7 +370,8 @@ try {
     assert.equal(await legacy.locator('canvas').count(), 0)
   }
   console.log('Legacy Journey and Motion Lab use the photographic Shelter')
-  await checkUploadPreview()
+  const mediaID = await checkUploadPreview()
+  await checkWebsiteEditor(mediaID)
 } finally {
   await browser.close()
 }

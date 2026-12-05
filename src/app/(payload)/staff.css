@@ -20,3 +20,14 @@
 .staff-directory a{width:100%;text-decoration:none;padding:.4rem .15rem}
 .staff-directory a:hover{text-decoration:underline}
 .staff-main :focus-visible{outline:2px solid #2574ad;outline-offset:2px}
+.staff-website-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+.staff-website-header h2{margin:0}
+.staff-website-header p{color:var(--theme-elevation-750)}
+.staff-website-steps,.staff-editor-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.65rem 1rem;margin:1rem 0;padding:0;list-style:none}
+.staff-website-steps li{border-block-start:1px solid var(--theme-elevation-250);padding-block:8px}
+.staff-website-steps span,.staff-editor-links span{display:block;color:var(--theme-elevation-750)}
+.staff-editor-links a{display:block;height:100%;padding:.65rem .8rem;border:1px solid var(--theme-elevation-200);border-radius:4px;background:var(--theme-bg);text-decoration:none}
+.staff-editor-links a:hover strong{text-decoration:underline}
+.staff-publish-section{margin-block-start:1rem;padding-block-start:1rem;border-block-start:1px solid var(--theme-elevation-200)}
+.staff-publish-section h3{margin:0}
+.staff-publish-section .release-controls{margin-block-start:.5rem}

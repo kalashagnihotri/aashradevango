@@ -126,3 +126,7 @@ The owner requested the atlas experiments and explicitly asked to prototype a sp
 The collage and reel share an ordered set of up to eight photo cards. Staff edit the count, images, titles and descriptions in Website settings and use the existing preview and release workflow. An empty card list uses the four original cards. An explicit zero count hides both card chapters. Visible photo cards remain operable during transitions and open in a keyboard-accessible dialog.
 
 Media Library previews the collage, reel and expanded photo crops as soon as staff select a file. Staff can compare desktop and phone layouts, change the preview card count and adjust the asset’s focal point. The reel carries the photo under the pointer into the following scene, using a visible focused card or the nearest card to center when the pointer is off the cards.
+
+### Staff website editor
+
+Website settings separate homepage cards, navigation and footer, and appearance. The homepage tab shows the current editing order with thumbnails and visibility. The device preview loads the private saved homepage, where staff can scroll the real site at phone, tablet and desktop sizes. The Media Library sets the focal point on the source photo and updates the crop previews before upload. The existing release workflow continues to control publication.

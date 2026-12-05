@@ -54,3 +54,9 @@ The application build, type checks and lint passed, along with 18 PostgreSQL tes
 The Media Library previews unsaved photos and saved assets in the collage, reel and expanded frames. The preview shares the homepage crop geometry and updates with the asset’s focal point, screen and preview card count. The reel carries the card under the pointer at the start of expansion into the following scene and keeps that selection on reverse scroll.
 
 The build, type checks, lint and seven Cinematic tests passed. Chromium verified the five homepage viewport sizes, two distinct hover selections and an actual Media Library upload with a saved focal point and a decoded preview after saving.
+
+## Staff website editor and device previews
+
+The staff dashboard shows the edit, review and publish workflow. Website settings and page editing use focused tabs. The homepage card layout updates its thumbnails, order and visibility during editing. The private saved homepage opens in a device preview with chapter shortcuts. Media Library includes a source-photo focal point picker and phone, tablet and desktop crop previews.
+
+Production build, type checks, lint and 25 automated tests passed. Chromium checked the phone-layout editor, local image selection and focal point persistence, draft settings saved through the editor, and the saved homepage at real device widths.

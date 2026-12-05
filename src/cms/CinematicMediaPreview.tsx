@@ -1,19 +1,23 @@
 'use client'
 
-import { useDocumentInfo, useFormFields, useUploadEdits } from '@payloadcms/ui'
-import { useEffect, useState } from 'react'
+import { useDocumentInfo, useField, useFormFields, useUploadEdits } from '@payloadcms/ui'
+import { useEffect, useId, useState } from 'react'
 import type { UploadEdits } from 'payload'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { collageFrames, reelFrames } from '../../cinematic-homepage/scripts/photo-layout.mjs'
+import { editorDevices } from './editor-devices'
 import styles from './cinematic-media-preview.module.css'
 
-const viewports = { desktop: [1440, 900], phone: [390, 844] } as const
 const formats = ['image/jpeg', 'image/png', 'image/webp']
 
 function focal(value: unknown) {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return 50
   const number = Number(value)
   return Number.isFinite(number) ? Math.min(100, Math.max(0, number * 100)) : 50
+}
+
+function fraction(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value))) / 100
 }
 
 async function cropPreview(source: string, crop: NonNullable<UploadEdits['crop']>) {
@@ -37,14 +41,16 @@ async function cropPreview(source: string, crop: NonNullable<UploadEdits['crop']
 }
 
 export function CinematicMediaPreview() {
+  const positionID = useId()
   const { data } = useDocumentInfo()
   const { uploadEdits } = useUploadEdits()
   const crop = uploadEdits?.crop
   const file = useFormFields(([fields]) => fields.file?.value)
-  const x = useFormFields(([fields]) => fields.focalX?.value)
-  const y = useFormFields(([fields]) => fields.focalY?.value)
+  const x = useField({ path: 'focalX' })
+  const y = useField({ path: 'focalY' })
   const [local, setLocal] = useState<{file: File; url: string}>()
-  const [viewport, setViewport] = useState<keyof typeof viewports>('desktop')
+  const [viewport, setViewport] = useState<string>('desktop')
+  const [dimensions, setDimensions] = useState<{src: string; width: number; height: number}>()
   const [savedCount, setSavedCount] = useState(4)
   const [overrideCount, setOverrideCount] = useState<number>()
 
@@ -92,11 +98,17 @@ export function CinematicMediaPreview() {
     return () => controller.abort()
   }, [])
 
-  if (!src) return null
+  if (!src) return <p className={styles.empty}>{selectedFile && !photoFile
+    ? 'Homepage crop previews apply to JPEG, PNG and WebP photographs.'
+    : 'Choose a photograph above to see its homepage crops before saving.'}</p>
 
   const count = overrideCount ?? (savedCount || 4)
-  const [width, height] = viewports[viewport]
-  const position = `${focal(x)}% ${focal(y)}%`
+  const { width, height } = editorDevices.find(item => item.name === viewport) ?? editorDevices[2]
+  const horizontal = focal(x.value)
+  const vertical = focal(y.value)
+  const position = `${horizontal}% ${vertical}%`
+  const disabled = x.disabled || y.disabled || x.formProcessing
+  const usableDimensions = dimensions?.src === src ? dimensions : undefined
   const frames = [
     { label: 'Collage', ...collageFrames(width, height, count)[0], zoom: 1.02 },
     { label: 'Reel', ...reelFrames(width, height, count)[0], zoom: 1 },
@@ -105,13 +117,47 @@ export function CinematicMediaPreview() {
 
   return <section className={styles.preview} aria-label="Homepage crop preview">
     <h3>Homepage crop preview</h3>
-    <p>Adjust the focal point to see how the same photo is framed in each stage.</p>
+    <p>Click the subject in the source photo or use the arrow keys. The three crops update as you move the focal point.</p>
     {savedCount === 0 && <p>The saved card count is zero. Choose a count below to check the crop.</p>}
+    <div className={styles.source}>
+      <button className={styles.sourcePhoto} type="button" disabled={disabled}
+        aria-label="Set photo focal point" aria-describedby={positionID}
+        onClick={event => {
+          if (event.detail === 0) return
+          const rect = event.currentTarget.getBoundingClientRect()
+          x.setValue(fraction((event.clientX - rect.left) / rect.width * 100))
+          y.setValue(fraction((event.clientY - rect.top) / rect.height * 100))
+        }}
+        onKeyDown={event => {
+          const offset = 5
+          switch (event.key) {
+            case 'ArrowLeft': x.setValue(fraction(horizontal - offset)); break
+            case 'ArrowRight': x.setValue(fraction(horizontal + offset)); break
+            case 'ArrowUp': y.setValue(fraction(vertical - offset)); break
+            case 'ArrowDown': y.setValue(fraction(vertical + offset)); break
+            default: return
+          }
+          event.preventDefault()
+        }}>
+        <img src={src} alt="" onLoad={event => setDimensions({
+          src, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight,
+        })} />
+        <span className={styles.marker} aria-hidden="true" style={{ left: `${horizontal}%`, top: `${vertical}%` }} />
+      </button>
+      <div>
+        <p><strong>{photoFile ? 'Selected file · unsaved' : 'Saved image'}</strong><br />
+          {photoFile?.name || data?.alt}{usableDimensions && <><br />{usableDimensions.width} × {usableDimensions.height} px</>}</p>
+        <p id={positionID} aria-live="polite">Focal point {Math.round(horizontal)}% across, {Math.round(vertical)}% down</p>
+        <button type="button" className={styles.reset} disabled={disabled} onClick={() => {
+          x.setValue(.5)
+          y.setValue(.5)
+        }}>Center focal point</button>
+      </div>
+    </div>
     <div className={styles.controls}>
       <label>Screen
-        <select value={viewport} onChange={event => setViewport(event.target.value as keyof typeof viewports)}>
-          <option value="desktop">Desktop</option>
-          <option value="phone">Phone</option>
+        <select value={viewport} onChange={event => setViewport(event.target.value)}>
+          {editorDevices.map(device => <option key={device.name} value={device.name}>{device.label}</option>)}
         </select>
       </label>
       <label>Preview card count

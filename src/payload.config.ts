@@ -7,6 +7,7 @@ import { workflowCollections, workflowGlobals } from '@/operations/config'
 import { financeCollections } from '@/finance/config'
 import { Media } from './cms/media'
 import { Audit, Pages, Releases, Users, Website } from './cms/schema'
+import { editorDevices } from './cms/editor-devices'
 import { releaseEndpoint } from './cms/releaseEndpoint'
 
 const secret = process.env.PAYLOAD_SECRET
@@ -22,7 +23,7 @@ export default buildConfig({
   admin: {
     user:'users', avatar:'default', importMap:{baseDir:path.resolve('src'),importMapFile:path.resolve('src/app/(payload)/admin/importMap.js')},
     components:{views:{dashboard:{Component:'/cms/Dashboard'}}},
-    livePreview:{breakpoints:[{name:'phone',label:'Phone',width:390,height:844},{name:'tablet',label:'Tablet',width:768,height:1024},{name:'desktop',label:'Desktop',width:1440,height:900}]},
+    livePreview:{breakpoints:[...editorDevices]},
     meta:{titleSuffix:' · Aashrayalaya staff'},
   },
   typescript:{outputFile:path.resolve('src/payload-types.ts'),autoGenerate:false},
