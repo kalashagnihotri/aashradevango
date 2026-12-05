@@ -79,7 +79,8 @@ export function HomepageCardEditor() {
             : card.asset ? (assets?.ids === ids ? 'Photo unavailable' : 'Loading photo…') : 'Choose a photograph'}</div>
           <div className={styles.cardInfo}>
             <strong>{index + 1}. {card.title?.trim() || 'Untitled card'}</strong>
-            <small>{active ? 'Shown' : 'Hidden by card count'}{asset && asset.status !== 'approved' ? ' · Needs an approved photo' : ''}</small>
+            <small className={active ? styles.shown : undefined}>{active ? 'Shown' : 'Hidden by card count'}</small>
+            {asset && asset.status !== 'approved' && <small className={styles.review}>Needs an approved photo</small>}
           </div>
         </li>
       })}

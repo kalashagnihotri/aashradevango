@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { Monitor } from 'lucide-react'
 import { editorDevices } from './editor-devices'
 import styles from './editor-preview.module.css'
 
@@ -37,10 +38,10 @@ export default function HomepagePreview() {
   }, [open])
 
   return <>
-    <button className={styles.action} type="button" onClick={() => {
+    <button className={`${styles.action} ${styles.previewAction}`} type="button" onClick={() => {
       dialog.current?.showModal()
       setOpen(true)
-    }}>Preview saved homepage</button>
+    }}><Monitor size={17} aria-hidden="true"/> Preview saved homepage</button>
     <dialog className={styles.dialog} ref={dialog} aria-labelledby={titleID} onClose={() => setOpen(false)}>
       {open && <div className={styles.previewWindow}>
         <header className={styles.previewHeader}>

@@ -60,3 +60,9 @@ The build, type checks, lint and seven Cinematic tests passed. Chromium verified
 The staff dashboard shows the edit, review and publish workflow. Website settings and page editing use focused tabs. The homepage card layout updates its thumbnails, order and visibility during editing. The private saved homepage opens in a device preview with chapter shortcuts. Media Library includes a source-photo focal point picker and phone, tablet and desktop crop previews.
 
 Production build, type checks, lint and 25 automated tests passed. Chromium checked the phone-layout editor, local image selection and focal point persistence, draft settings saved through the editor, and the saved homepage at real device widths.
+
+## Staff appearance
+
+Staff sign-in, dashboard, editor, media previews and device controls use the foundation's light palette and logo. Primary actions are forest green, with text labels for draft and publication states and visible keyboard focus.
+
+Production build, type checks, lint and 25 automated tests passed. Chromium checked the light interface with a dark browser preference, keyboard focus, desktop and phone layouts, and the existing upload and homepage preview flows. The main text, controls and focus colors meet the contrast targets in the design system.

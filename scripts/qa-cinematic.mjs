@@ -70,19 +70,37 @@ async function checkReelSelection(page) {
 }
 
 async function staffPage() {
-  const page = await browser.newPage({ viewport:{width:1440,height:900} })
+  const page = await browser.newPage({ viewport:{width:1440,height:900}, colorScheme:'dark' })
   await page.goto(new URL('/admin/login', origin).href)
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+  await page.getByRole('img', {name:'Aashrayalaya Seva Foundation'}).evaluate(img => img.decode())
+  await image(page, 'staff-login')
   await page.locator('input[name="email"]').fill(process.env.DEV_ADMIN_EMAIL)
   await page.locator('input[name="password"]').fill(process.env.DEV_ADMIN_PASSWORD)
   await page.locator('button[type="submit"]').click()
   await page.getByRole('heading', {name:'Staff workspace'}).waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
   return page
 }
 
 async function checkWebsiteEditor(mediaID) {
   const page = await staffPage()
   await page.getByRole('heading', {name:'Website editor'}).waitFor()
+  const publish = page.getByRole('button', {name:'Publish reviewed site'})
+  await page.keyboard.press('Tab')
+  await publish.focus()
+  await publish.evaluate(button => {
+    const style = getComputedStyle(button)
+    if (style.backgroundColor !== 'rgb(31, 74, 53)' || style.color !== 'rgb(255, 255, 255)' ||
+        style.outlineStyle !== 'solid' || parseFloat(style.outlineWidth) < 2) {
+      throw Error('The primary action needs a forest green background, white text and a visible focus ring')
+    }
+  })
   await image(page, 'staff-workspace')
+  await page.setViewportSize({width:390,height:844})
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await image(page, 'staff-workspace-mobile')
+  await page.setViewportSize({width:1440,height:900})
   const original = await page.evaluate(async () => (await (await fetch('/api/globals/website')).json()).cinematicGallery)
   async function saveGallery(cinematicGallery) {
     const status = await page.evaluate(async cinematicGallery => {
@@ -137,6 +155,7 @@ async function checkWebsiteEditor(mediaID) {
     await page.setViewportSize({width:390,height:844})
     await page.getByRole('button', {name:'Homepage',exact:true}).click()
     await layout.getByText('The collage and reel are hidden.').waitFor()
+    await layout.locator('img').evaluate(img => img.decode())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await image(page, 'staff-homepage-settings-mobile')
     const [savedResponse] = await Promise.all([

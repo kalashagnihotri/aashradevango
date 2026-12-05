@@ -1,50 +1,56 @@
 .action, .deviceButtons button, .toolbar select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
-  border: 1px solid var(--theme-elevation-250);
-  border-radius: 4px;
-  background: var(--theme-input-bg, var(--theme-elevation-50));
-  color: var(--theme-text);
+  border: 1px solid var(--staff-control-border);
+  border-radius: 6px;
+  background: var(--staff-surface);
+  color: var(--staff-pine);
   font: inherit;
 }
 .action, .deviceButtons button { cursor: pointer; }
-.action:hover, .deviceButtons button:hover { background: var(--theme-elevation-100); }
+.action:hover, .deviceButtons button:hover { background: var(--staff-sage); }
+.previewAction { display: inline-flex; align-items: center; gap: 8px; }
 .dialog {
   width: min(calc(100% - 24px), 1100px);
   max-width: none;
   max-height: calc(100% - 24px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--theme-elevation-250);
-  border-radius: 8px;
-  background: var(--theme-bg);
+  border: 1px solid var(--staff-border);
+  border-radius: 12px;
+  background: var(--staff-surface);
   color: var(--theme-text);
 }
-.dialog::backdrop { background: #102e239c; }
+.dialog::backdrop { background: var(--theme-overlay); }
 .previewWindow { padding: clamp(12px, 2vw, 24px); }
 .previewHeader, .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .previewHeader { justify-content: space-between; }
 .previewHeader h2, .previewHeader p { margin: 0; }
-.previewHeader p { color: var(--theme-elevation-750); }
+.previewHeader h2 { color: var(--staff-pine); }
+.previewHeader p { color: var(--staff-muted); }
 .toolbar { margin-block: 14px; }
 .toolbar label, .deviceButtons { display: flex; gap: 6px; align-items: center; }
-.toolbar a { margin-inline-start: auto; }
-.deviceButtons button[aria-pressed='true'] { color: var(--theme-elevation-0); background: var(--theme-elevation-850); }
-.screenArea { overflow: hidden; block-size: min(66svh, 800px); display: grid; align-items: center; background: var(--theme-elevation-100); }
+.toolbar a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto; }
+.deviceButtons { flex-wrap: wrap; }
+.deviceButtons button[aria-pressed='true'] { color: white; background: var(--staff-pine); border-color: var(--staff-pine); }
+.screenArea { overflow: hidden; block-size: min(66svh, 800px); display: grid; align-items: center; background: var(--staff-sage); border-radius: 6px; }
 .screen { margin-inline: auto; overflow: hidden; background: #102e23; }
 .screen iframe { display: block; border: 0; transform-origin: top left; }
 
-.panel { background: var(--theme-elevation-50); border: 1px solid var(--theme-elevation-150); border-radius: 6px; padding: 16px; margin: 8px 0 20px; }
+.panel { background: var(--staff-sage); border: 1px solid var(--staff-border); border-radius: 10px; padding: 16px; margin: 8px 0 20px; }
 .panel h3, .panel p { margin: 0; }
-.panel p { color: var(--theme-elevation-750); }
+.panel h3 { color: var(--staff-pine); }
+.panel p { color: var(--staff-muted); }
 .panelHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .panel .note { margin-block-start: 10px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 10px; padding: 0; list-style: none; margin: 14px 0 0; }
-.card { min-width: 0; overflow: hidden; border-radius: 4px; border: 1px solid var(--theme-elevation-200); background: var(--theme-bg); }
+.card { min-width: 0; overflow: hidden; border-radius: 6px; border: 1px solid var(--staff-border); background: var(--staff-surface); }
 .cardPhoto { display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; background: var(--theme-elevation-100); color: var(--theme-elevation-750); }
 .cardPhoto img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; filter: saturate(.83); }
 .cardInfo { padding: 8px 10px; }
 .cardInfo strong { display: block; overflow-wrap: anywhere; }
-.cardInfo small { color: var(--theme-elevation-750); }
+.cardInfo small { display: block; color: var(--staff-muted); }
+.cardInfo .shown { color: var(--staff-pine); font-weight: 600; }
+.cardInfo .review { color: var(--staff-amber-text); }
 .card[data-shown='false'] .cardPhoto { opacity: .55; }
 .rowLabel { display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(48vw, 440px); vertical-align: bottom; }
