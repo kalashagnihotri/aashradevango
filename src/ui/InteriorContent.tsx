@@ -33,11 +33,12 @@ export function InteriorContent({page,pages,theme,studio,children}:{
   page:PageData;pages:BreadcrumbPage[];theme:Theme;studio?:boolean;children?:React.ReactNode
 }) {
   const layout = page.interiorLayout ?? defaultLayouts[page.path] ?? 'story'
+  const supportStory = page.path === '/support' && layout === 'story'
   const sections = page.sections.map((section,index) => ({section,anchor:sectionAnchor(section,index)}))
   const showContents = sections.length > 0 && (page.contentsNavigation === 'show' ||
     (page.contentsNavigation !== 'hide' && (sections.length >= 3 || (layout === 'document' && sections.length > 1))))
 
-  return <div className="interior" data-interior-layout={layout}>
+  return <div className={supportStory ? 'interior support-interior' : 'interior'} data-interior-layout={layout}>
     <Breadcrumbs page={page} pages={pages}/>
     <Hero page={page} home={false} studio={studio}/>
     {showContents && <nav className="contents-nav" aria-label="On this page">

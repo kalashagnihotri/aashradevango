@@ -183,6 +183,117 @@
   text-underline-offset: .17em;
 }
 
+.support-interior {
+  --support-width: 76rem;
+  --support-gap: clamp(1rem, 2.4vw, 2rem);
+  --support-padding: clamp(1.25rem, 3.2vw, 2.75rem);
+}
+.support-interior > .breadcrumbs,
+.support-interior :is(.intro-grid, .contents-inner, .interior-sections) {
+  max-inline-size: var(--support-width);
+}
+.support-interior .inner-intro .intro-grid {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+.support-interior .inner-intro h1 {
+  font-size: calc(clamp(2.6rem, 4.75vw, 4.45rem) * var(--scale));
+  max-inline-size: 19ch;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.support-interior .inner-intro .lead { max-inline-size: 48ch; }
+.support-interior .hero-figure { margin-inline: auto; }
+.support-interior .hero-figure::before { display: none; }
+.support-interior .inner-intro .hero-figure .photo-frame {
+  border-radius: 1.5rem .35rem .35rem .35rem;
+}
+.support-interior[data-interior-layout='story'] .inner-intro:not([data-hero='landscape']) .hero-figure .photo-frame:not([data-crop]) {
+  aspect-ratio: 4 / 3;
+  border-radius: 1.5rem .35rem .35rem .35rem;
+}
+.support-interior .hero-figure figcaption { text-align: start; }
+.support-interior .contents-inner { padding-block: .4rem; }
+.support-interior .interior-sections:not(:empty) {
+  display: grid;
+  gap: var(--support-gap);
+  width: min(100% - clamp(2.25rem, 9vw, 10rem), var(--support-width));
+  margin: clamp(1.5rem, 4vw, 3.5rem) auto clamp(2.5rem, 6vw, 5rem);
+}
+.support-interior .interior-sections > .chapter {
+  min-inline-size: 0;
+  padding-inline: var(--support-padding);
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+}
+.support-interior .chapter:not([data-density], [data-mobile-density]) {
+  padding-block: var(--support-padding);
+}
+.support-interior .chapter > .chapter-inner { width: 100%; }
+.support-interior .chapter :is(h2, h3) { text-wrap: balance; }
+.support-interior .chapter h2 {
+  font-size: calc(clamp(1.85rem, 3.2vw, 3rem) * var(--scale));
+}
+.support-interior .chapter-notice:not([data-surface]) {
+  background: var(--page-sage);
+  border-inline-start: 3px solid var(--gold);
+}
+.support-interior .chapter-notice:not([data-surface]) .text-link {
+  margin-block-start: .55rem;
+  padding: .55rem .9rem;
+  color: var(--canvas);
+  background: var(--action);
+  border-radius: .35rem;
+  text-decoration: none;
+  font-weight: 650;
+}
+.support-interior .chapter-notice:not([data-surface]) .text-link:hover {
+  background: var(--pine);
+}
+.support-interior .chapter-editorial:not([data-surface]) { background: var(--page-paper); }
+.support-interior .chapter-links .item-list {
+  margin-block: 1.25rem 0;
+  border-block-start: 0;
+}
+.support-interior .chapter-links .item-list:has(> li:nth-child(2)) { gap: .8rem; }
+.support-interior .chapter-links .item-list > li {
+  position: relative;
+  padding: clamp(.85rem, 2vw, 1.3rem);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.support-interior .chapter-links:not([data-surface='forest']) .item-list > li:has(a:hover) {
+  background: var(--page-sage);
+}
+.support-interior .chapter-links .item-list a::after { content: ''; position: absolute; inset: 0; }
+.support-interior .chapter-links .item-list > li:has(a:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .support-interior[data-interior-layout='story'] .inner-intro:not([data-hero='landscape']) .hero-figure .photo-frame:not([data-crop]) {
+    aspect-ratio: 16 / 10;
+  }
+  .support-interior .contents-inner ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .15rem .8rem;
+  }
+}
+@media (min-width: 861px) {
+  .support-interior .inner-intro.paired:not([data-hero='landscape']) .intro-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .support-interior .interior-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .support-interior .interior-sections > .chapter { grid-column: 1 / -1; }
+  .support-interior .chapter-notice:not(.chapter-illustrated, [data-variant='split']):has(+ .chapter-editorial:not(.chapter-illustrated, [data-variant='split'])),
+  .support-interior .chapter-notice:not(.chapter-illustrated, [data-variant='split']) + .chapter-editorial:not(.chapter-illustrated, [data-variant='split']) {
+    grid-column: auto;
+  }
+}
+
 .mast-cta { max-inline-size: 13rem; overflow-wrap: anywhere; white-space: normal; }
 .mast .desktop-nav {
   flex-wrap: wrap;
