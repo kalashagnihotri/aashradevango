@@ -42,6 +42,9 @@ test('integrated closing chapter links to information and the footer links to th
   }
   assert.match(html,/href="\/contact">Contact/);
   assert.match(html,/href="\/sitemap">All pages/);
+  assert.match(html,/<details class="explore">\s*<summary>Explore<\/summary>/);
+  assert.match(html,/class="story-link" data-action="purpose"/);
+  assert.doesNotMatch(html,/class="(?:cta|nav-cta|menu)\b/);
   assert.doesNotMatch(html,/href="\/donate"/);
 });
 test('rejects missing or reordered animation slots and invalid theme',async()=>{

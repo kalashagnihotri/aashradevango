@@ -11,11 +11,23 @@
 </head>
 <body>
 <a class="skip" href="#mission">Skip to our purpose</a>
-<header class="header" id="header"><a class="brand" href="#home" aria-label="AASHRAYALAYA SEVA FOUNDATION home">%%BRAND%%</a><button class="menu" aria-controls="navigation" aria-expanded="false">Menu</button><nav class="nav" id="navigation" aria-label="Main navigation"><a href="#mission">Our purpose</a><a href="#memories">Life at home</a><a href="#values">Our values</a><a class="nav-cta" href="#participate">Get involved &nbsp;↗</a></nav></header>
+<header class="header" id="header">
+  <a class="brand" href="#home">%%BRAND%%</a>
+  <details class="explore">
+    <summary>Explore</summary>
+    <nav class="explore-panel" aria-label="Explore the site">
+      <div class="explore-index">%%SITE_MAP_LINK%%</div>
+      <!--site-directory:start-->%%DIRECTORY%%<!--site-directory:end-->
+      <div class="explore-end">
+        <a href="#mission">Our purpose</a><a href="#values">Our values</a><a href="#participate">Get involved</a>
+      </div>
+    </nav>
+  </details>
+</header>
 <main class="story" id="story">
 <div class="stage" id="stage">
   <div class="photographs" id="photos"></div><div class="reel-guides" aria-hidden="true"><div class="ticks"></div></div><div class="scrim" aria-hidden="true"></div>
-  <section class="scene hero-copy" id="home" tabindex="-1" style="--fallback:%%BG_hills%%"><div class="copy"><p class="eyebrow" data-studio-field="home.eyebrow">%%CH0_EYEBROW%%</p><h1 data-studio-field="home.heading">%%CH0_HEADING%%</h1><p data-studio-field="home.body">%%CH0_BODY%%</p><a class="cta" data-action="purpose" href="#mission">Discover our purpose <span aria-hidden="true">↓</span></a></div><a class="scroll-note" href="#mission">Scroll to begin <span></span></a></section>
+  <section class="scene hero-copy" id="home" tabindex="-1" style="--fallback:%%BG_hills%%"><div class="copy"><p class="eyebrow" data-studio-field="home.eyebrow">%%CH0_EYEBROW%%</p><h1 data-studio-field="home.heading">%%CH0_HEADING%%</h1><p data-studio-field="home.body">%%CH0_BODY%%</p><a class="story-link" data-action="purpose" href="#mission">Discover our purpose <span aria-hidden="true">↓</span></a></div></section>
   <section class="scene story-copy" id="mission" tabindex="-1" style="--fallback:%%BG_portrait%%"><div class="copy"><p class="eyebrow" data-studio-field="mission.eyebrow">%%CH1_EYEBROW%%</p><h2 data-studio-field="mission.heading">%%CH1_HEADING%%</h2><p data-studio-field="mission.body">%%CH1_BODY%%</p></div></section>
   <section class="scene light cards-copy" id="memories" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="memories.eyebrow">%%CH2_EYEBROW%%</p><h2 data-studio-field="memories.heading">%%CH2_HEADING%%</h2><p data-studio-field="memories.body">%%CH2_BODY%%</p></div><div class="fallback-cards" data-gallery="cards"><!--gallery:start-->%%STATIC_GALLERY%%<!--gallery:end--></div></section>
   <section class="scene reel-copy" id="reel" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="reel.eyebrow">%%CH3_EYEBROW%%</p><h2 data-studio-field="reel.heading">%%CH3_HEADING%%</h2><p data-studio-field="reel.body">%%CH3_BODY%%</p></div><div class="fallback-cards" data-gallery="reel"><!--gallery:start-->%%STATIC_GALLERY%%<!--gallery:end--></div><p class="reel-bottom">A glimpse of the life we hope to create &nbsp; / &nbsp; Illustrative photographs</p></section>

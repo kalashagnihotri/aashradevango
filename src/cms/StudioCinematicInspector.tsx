@@ -9,7 +9,7 @@ import styles from './studio-cinematic.module.css'
 
 const photoByChapter:Partial<Record<StudioChapterKey,StudioPhotoKey>> = {home:'hills',mission:'portrait','home-life':'room',values:'hands',roots:'village',participate:'village'}
 const trackDefaults = {collageSpread:1,collageRotation:1,reelScrollLength:1}
-const actionNames = {purpose:'Opening button',volunteering:'Volunteering button',admissions:'Admissions button',visits:'Visit button',support:'Support button'}
+const actionNames = {purpose:'Opening link',volunteering:'Volunteering link',admissions:'Admissions link',visits:'Visit link',support:'Support link'}
 const actionDefaults = {purpose:{label:'Discover our purpose',href:'#mission'},...cinematicDefaults.informationActions}
 
 export type EditableScene = StudioChapterKey|'footer'
@@ -138,8 +138,8 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
       const targets = [...chapterKeys.map(id=>({path:'#'+id,title:cinematicDefaults.chapters.find(ch=>ch.id===id)?.name ?? id})),...pages]
       return <details className={styles.disclosure} key={key}>
         <summary>{actionNames[key]}</summary><div className={styles.fields}>
-          <label className={styles.check}><input type="checkbox" checked={action?.hidden !== true} onChange={e => set({hidden:!e.target.checked})}/> Show button</label>
-          <label>Button label<input id={`studio-action-${key}`} maxLength={80} value={action?.label ?? actionDefaults[key].label} onChange={e => set({label:e.target.value},'label')}/></label>
+          <label className={styles.check}><input type="checkbox" checked={action?.hidden !== true} onChange={e => set({hidden:!e.target.checked})}/> Show link</label>
+          <label>Link label<input id={`studio-action-${key}`} maxLength={80} value={action?.label ?? actionDefaults[key].label} onChange={e => set({label:e.target.value},'label')}/></label>
           <label>Destination<select value={targets.some(t=>t.path===href) ? href : 'external'} onChange={e => set({href:e.target.value==='external' ? '' : e.target.value})}>
             <optgroup label="Pages and chapters">{targets.map(target=><option key={target.path} value={target.path}>{target.title}</option>)}</optgroup>
             <option value="external">External secure link</option>

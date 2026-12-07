@@ -1,6 +1,7 @@
 import {admissionAction} from '@/operations/public-actions'
 import LiveContent from '@/ui/LiveContent'
 import { brandAssets } from '@/content/assets'
+import { siteMapSections } from '@/content/site-map'
 import {cache} from 'react'
 import {notFound} from 'next/navigation'
 import {readSite} from '@/cms/read'
@@ -30,6 +31,7 @@ export default async function Page(props:Props){
  const kind=kindByPath[path as keyof typeof kindByPath]
  const admission = path==='/' && !preview ? await admissionAction() : undefined
  const controlled = kind || path==='/donate' || path==='/donate/result'
+ const publishedPage = path === '/sitemap' && !preview ? {...page, sections:siteMapSections(site.pages)} : page
  const workflow = preview ? controlled && <p className="wrap draft-form">Forms and checkout are paused in this private preview.</p> : <>{kind&&<div className="wrap workflow"><IntakeForm kind={kind}/></div>}{path==='/donate'&&<div className="wrap workflow"><Giving/></div>}{path==='/donate/result'&&<div className="wrap workflow"><Result/></div>}</>
  const content = <>
    <a className="skip" href="#content">Skip to content</a>{preview&&<Preview/>}<Header site={site} path={path}/>
@@ -37,7 +39,7 @@ export default async function Page(props:Props){
      ? <LiveContent page={page} pages={ancestors} theme={t}>{workflow}</LiveContent>
      : path === '/' ? <>
        <Hero page={page} home admission={admission}/>{workflow}{page.sections.map((s,i)=><Section s={s} theme={t} admission={admission} key={s.id||i}/>)}
-     </> : <InteriorContent page={page} pages={ancestors} theme={t}>{workflow}</InteriorContent>}
+     </> : <InteriorContent page={publishedPage} pages={ancestors} theme={t}>{workflow}</InteriorContent>}
    </main><Footer site={site}/>
  </>
  if (preview && (await props.searchParams).appearance === '1') return <FoundationAppearance theme={t}>{content}</FoundationAppearance>

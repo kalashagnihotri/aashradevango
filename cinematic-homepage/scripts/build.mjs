@@ -48,24 +48,28 @@ export function validate(site, photos) {
   for(const p of photos){localAsset(p.local);text(p.title,'photo.title');text(p.alt,'photo.alt');text(p.description,'photo.description');text(p.pos,'photo.pos');text(p.origin,'photo.origin');if(typeof p.illustrative!=='boolean')throw Error('Photo provenance flag required');if(p.illustrative){if(!Number.isSafeInteger(p.id)||p.id<1)throw Error('Illustrative Pexels ID required');webUrl(p.creditUrl);text(p.credit,'photo.credit');}}
 }
 const heading = parts => parts.map(p=>p.break?'<br>':p.valueLine?`<span class="value-line">${escape(p.text)}</span>`:p.emphasis?`<em>${escape(p.text)}</em>`:escape(p.text)).join('');
-const button = (label,href,alt=false,slot='')=>`<a class="cta${alt?' alt':''}"${slot?` data-action="${slot}"`:''} href="${escape(href)}">${escape(label)} <span>↗</span></a>`;
+const storyLink = (label,href,slot='')=>`<a class="story-link"${slot?` data-action="${slot}"`:''} href="${escape(href)}">${escape(label)}</a>`;
+const siteMapLink = '<a data-site-link href="/sitemap">All pages</a>';
 export async function render(site,photos,{assetDir=join(root,'public'),informationLinks=false}={}){
   validate(site,photos);
   const {organization:o,seo,theme,features:f,homepage:h}=site;
   const v={TITLE:escape(seo.title),DESCRIPTION:escape(seo.description),THEME_COLOR:theme.forest,LOCATION:escape(o.location),FOOTER_NOTE:escape(h.footerNote),COPYRIGHT:escape(h.copyright),FEATURE_NOTE:escape(h.featureNote),CHAPTER_NAMES:JSON.stringify(h.chapters.map(c=>c.name)),DEEP_RGB:JSON.stringify(rgb(theme.deep)),PAPER_RGB:JSON.stringify(rgb(theme.paper))};
-  const brandName=`<span class="wordmark">${escape(o.wordmark)}<small>${escape(o.subtitle)}</small></span>`;
+  const brandName=`<span class="wordmark">${escape(o.wordmark)} <small>${escape(o.subtitle)}</small></span>`;
   if(o.logo && !await fileExists(join(assetDir,o.logo)))throw Error(`Configured logo file missing: ${o.logo}`);
   v.BRAND=(o.logo?`<span class="brand-logo"><img src="${localAsset(o.logo)}" width="336" height="309" alt=""></span>`:'<span class="brand-mark" aria-hidden="true">A</span>')+brandName;
   for(const [key,value] of Object.entries(theme))v[`COLOR_${key}`]=value;
   h.chapters.forEach((c,i)=>{v[`CH${i}_EYEBROW`]=escape(c.eyebrow);v[`CH${i}_HEADING`]=heading(c.heading);v[`CH${i}_BODY`]=escape(c.body);v[`SPAN_${i}`]=String(c.scrollScreens);});
   const fallback=f.contact.enabled?route(f.contact.route):'#contact';
-  v.ACTIONS=button('Explore volunteering',f.volunteering.enabled?route(f.volunteering.route):fallback,false,'volunteering');
-  if(!f.admissions.enabled&&!f.visits.enabled)v.ACTIONS+=button('Admission & visits',fallback,true,'admissions');
-  else {if(f.admissions.enabled)v.ACTIONS+=button('Admission',route(f.admissions.route),true);if(f.visits.enabled)v.ACTIONS+=button('Book a visit',route(f.visits.route),true);}
-  if(f.donations.enabled)v.ACTIONS+=button('Support our mission',route(f.donations.route),true);
-  if(informationLinks) v.ACTIONS=Object.entries(h.informationActions).map(([key,{label,href}],i)=>button(label,route(href),i>0,key)).join('');
+  v.ACTIONS=storyLink('Explore volunteering',f.volunteering.enabled?route(f.volunteering.route):fallback,'volunteering');
+  if(!f.admissions.enabled&&!f.visits.enabled)v.ACTIONS+=storyLink('Admission & visits',fallback,'admissions');
+  else {if(f.admissions.enabled)v.ACTIONS+=storyLink('Admission',route(f.admissions.route));if(f.visits.enabled)v.ACTIONS+=storyLink('Book a visit',route(f.visits.route));}
+  if(f.donations.enabled)v.ACTIONS+=storyLink('Support our mission',route(f.donations.route));
+  if(informationLinks) v.ACTIONS=Object.entries(h.informationActions).map(([key,{label,href}])=>storyLink(label,route(href),key)).join('');
+  v.DIRECTORY = informationLinks ? `<ul class="explore-fallback" role="list">${Object.values(h.informationActions)
+    .map(({label,href})=>`<li><a data-site-link href="${route(href)}">${escape(label)}</a></li>`).join('')}</ul>` : '';
+  v.SITE_MAP_LINK = informationLinks ? siteMapLink : '';
   v.FOOTER_LINKS = informationLinks
-    ? [['Contact','/contact'],['All pages','/sitemap']].map(([label,href])=>'<a data-site-link href="'+href+'">'+label+'</a>').join('')
+    ? '<a data-site-link href="/contact">Contact</a>' + siteMapLink
     : '<a href="#mission">Our purpose</a>';
   const credits=[];const clientPhotos=[];
   for(const p of photos){

@@ -2,7 +2,7 @@
 'use strict';
 // All camera movement is a transform of a real photograph. There is no 3D scene,
 // canvas, scroll hijacking, or framework dependency.
-const root=document.documentElement,stage=document.querySelector('#stage'),header=document.querySelector('#header'),rail=document.querySelector('.rail'),index=document.querySelector('.chapter-index'),progress=document.querySelector('.progress i'),hud=document.querySelector('.hud'),scrim=document.querySelector('.scrim'),guides=document.querySelector('.reel-guides'),menu=document.querySelector('.menu'),nav=document.querySelector('.nav'),mq=matchMedia('(prefers-reduced-motion: reduce)');
+const root=document.documentElement,stage=document.querySelector('#stage'),header=document.querySelector('#header'),rail=document.querySelector('.rail'),index=document.querySelector('.chapter-index'),progress=document.querySelector('.progress i'),hud=document.querySelector('.hud'),scrim=document.querySelector('.scrim'),guides=document.querySelector('.reel-guides'),explore=document.querySelector('.explore'),mq=matchMedia('(prefers-reduced-motion: reduce)');
 const scenes=[...document.querySelectorAll('.scene')],markers=[...document.querySelectorAll('.marker')];
 const readData = (id, fallback) => {
   const element = document.getElementById(id);
@@ -761,24 +761,16 @@ document.querySelectorAll('[data-gallery-card], [data-postcard]').forEach(link =
   });
 });
 
-function closeMenu() {
-  nav.classList.remove('open');
-  menu.setAttribute('aria-expanded', 'false');
-  menu.textContent = 'Menu';
-}
-
-menu.addEventListener('click', () => {
-  if (nav.classList.contains('open')) closeMenu();
-  else {
-    nav.classList.add('open');
-    menu.setAttribute('aria-expanded', 'true');
-    menu.textContent = 'Close';
-  }
+document.addEventListener('pointerdown', event => {
+  if (explore.open && !explore.contains(event.target)) explore.open = false;
+});
+explore.addEventListener('focusout', event => {
+  if (event.relatedTarget && !explore.contains(event.relatedTarget)) explore.open = false;
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    closeMenu();
-    menu.focus();
+  if (event.key === 'Escape' && explore.open) {
+    explore.open = false;
+    explore.querySelector('summary').focus();
   }
 });
 document.addEventListener('click', event => {
@@ -788,7 +780,7 @@ document.addEventListener('click', event => {
   const skip = link.classList.contains('skip');
   event.preventDefault();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-  closeMenu();
+  explore.open = false;
   navigate(link.hash, { focus: true, behavior: enhanced && !skip ? 'smooth' : 'instant' });
 });
 window.addEventListener('hashchange', () => {

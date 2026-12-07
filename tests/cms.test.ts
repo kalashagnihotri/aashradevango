@@ -8,6 +8,18 @@ import test from 'node:test'
 import pg from 'pg'
 import {cleanPage,validateTheme} from '@/cms/validate'
 import {defaultTheme} from '@/cms/types'
+import {siteMapSections} from '@/content/site-map'
+import {pages} from '@/content/pages'
+
+test('the site directory lists every available page once and ignores stale links',()=>{
+  const published = pages.filter(page=>page.path !== '/events')
+  const sections = siteMapSections(published)
+  const links = sections.filter(section=>section.kind === 'links').flatMap(section=>section.items?.map(item=>item.href) ?? [])
+  assert.deepEqual(links.toSorted(),published.map(page=>page.path).filter(path=>path !== '/sitemap').toSorted())
+  const admissions = sections.find(section=>section.items?.some(item=>item.href === '/admissions'))
+  assert.ok(admissions?.items?.some(item=>item.href === '/admissions/apply'))
+  assert.ok(pages.find(page=>page.path === '/sitemap')?.sections.some(section=>section.items?.some(item=>item.href === '/events')))
+})
 
 test('editorial validation rejects invalid links, disallowed fields and inaccessible colours',()=>{
   assert.throws(()=>cleanPage({path:'/api/file',title:'Example',intro:'Sample',sections:[]}),/lowercase public page/)
