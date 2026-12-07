@@ -34,6 +34,16 @@ test('editable copy escapes HTML and route switches require safe local paths',as
   site.features.donations={enabled:true,route:'javascript:alert(1)'};
   await assert.rejects(render(site,photos),/local route/);
 });
+test('integrated closing chapter links to information and the footer links to the site map',async()=>{
+  const [site,photos]=await configs();
+  const {html}=await render(site,photos,{informationLinks:true});
+  for(const {href,label} of Object.values(site.homepage.informationActions)) {
+    assert.ok(html.includes('href="'+href+'">'+label));
+  }
+  assert.match(html,/href="\/contact">Contact/);
+  assert.match(html,/href="\/sitemap">All pages/);
+  assert.doesNotMatch(html,/href="\/donate"/);
+});
 test('rejects missing or reordered animation slots and invalid theme',async()=>{
   const [site,photos]=await configs();
   await assert.rejects(render(site,photos.slice(1)),/five photo keys/);

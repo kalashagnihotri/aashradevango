@@ -508,7 +508,7 @@ function paint() {
   footerVisible = y > stop + 15;
   scenes.forEach((scene, i) => {
     const opacity = i === chapter ? 1 - frame.copyOut : i === incoming ? frame.next : 0;
-    const active = i === current && !footerVisible;
+    const active = i === current;
     scene.style.opacity = opacity.toFixed(3);
     scene.style.visibility = opacity < .001 ? 'hidden' : 'visible';
     scene.classList.toggle('active', active);
@@ -528,8 +528,9 @@ function paint() {
     line.style.transform = `translateY(${(1 - visibility) * 19}px)`;
   });
   const light = frame.light > .58;
-  header.classList.toggle('light', light && !footerVisible);
-  header.style.setProperty('--header-light', footerVisible ? 0 : frame.light.toFixed(3));
+  const footerAtHeader = footerVisible && positions.at(-1).end - y <= header.offsetHeight;
+  header.classList.toggle('light', light && !footerAtHeader);
+  header.style.setProperty('--header-light', footerAtHeader ? 0 : frame.light.toFixed(3));
   rail.classList.toggle('light', light);
   index.classList.toggle('light', light);
   hud.style.visibility = footerVisible ? 'hidden' : 'visible';

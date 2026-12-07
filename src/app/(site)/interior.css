@@ -1,3 +1,32 @@
+.website-mark {
+  position: relative;
+  flex: none;
+  width: 46px;
+  aspect-ratio: 390 / 350;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.website-mark img {
+  position: absolute;
+  width: 352.82%;
+  max-width: none;
+  height: auto;
+  left: -126.67%;
+  top: -41.43%;
+}
+.website-wordmark {
+  color: var(--pine);
+  font: 600 15px/1.25 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.website-wordmark small {
+  display: block;
+  font: 600 9px/1.5 Source,Arial,sans-serif;
+  letter-spacing: .19em;
+}
+.brand:has(.website-mark) { text-decoration: none; }
+
 .interior {
   --page-paper: color-mix(in srgb, var(--canvas), var(--warm-paper) 62%);
   --page-sage: color-mix(in srgb, var(--mist), var(--canvas) 24%);

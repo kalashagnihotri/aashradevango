@@ -5,7 +5,7 @@
     "subtitle": "SEVA FOUNDATION",
     "location": "Barsar / Mehre, Hamirpur, Himachal Pradesh, India.",
     "language": "en",
-    "logo": null,
+    "logo": "assets/foundation-identity.webp",
     "mission": "Free elder care, supported by charity; no resident fees."
   },
   "seo": {
@@ -196,8 +196,26 @@
         "scrollScreens": 1.45
       }
     ],
-    "footerNote": "This is a static concept homepage. Contact information, admission criteria, visit bookings and volunteering details will be added once confirmed. The photographs illustrate our vision; they do not depict actual residents or the foundation's premises.",
+    "footerNote": "Photographs illustrate our vision for the home and its community.",
     "featureNote": "Online donations and applications are not yet available.",
-    "copyright": "© Aashrayalaya Seva Foundation · Homepage concept"
+    "copyright": "© Aashrayalaya Seva Foundation",
+    "informationActions": {
+      "volunteering": {
+        "label": "Explore volunteering",
+        "href": "/get-involved/volunteer"
+      },
+      "admissions": {
+        "label": "Admissions",
+        "href": "/admissions"
+      },
+      "visits": {
+        "label": "Plan a visit",
+        "href": "/visit"
+      },
+      "support": {
+        "label": "Support our work",
+        "href": "/support"
+      }
+    }
   }
 }

@@ -49,13 +49,13 @@ export function validate(site, photos) {
 }
 const heading = parts => parts.map(p=>p.break?'<br>':p.valueLine?`<span class="value-line">${escape(p.text)}</span>`:p.emphasis?`<em>${escape(p.text)}</em>`:escape(p.text)).join('');
 const button = (label,href,alt=false,slot='')=>`<a class="cta${alt?' alt':''}"${slot?` data-action="${slot}"`:''} href="${escape(href)}">${escape(label)} <span>↗</span></a>`;
-export async function render(site,photos,{assetDir=join(root,'public')}={}){
+export async function render(site,photos,{assetDir=join(root,'public'),informationLinks=false}={}){
   validate(site,photos);
   const {organization:o,seo,theme,features:f,homepage:h}=site;
   const v={TITLE:escape(seo.title),DESCRIPTION:escape(seo.description),THEME_COLOR:theme.forest,LOCATION:escape(o.location),FOOTER_NOTE:escape(h.footerNote),COPYRIGHT:escape(h.copyright),FEATURE_NOTE:escape(h.featureNote),CHAPTER_NAMES:JSON.stringify(h.chapters.map(c=>c.name)),DEEP_RGB:JSON.stringify(rgb(theme.deep)),PAPER_RGB:JSON.stringify(rgb(theme.paper))};
   const brandName=`<span class="wordmark">${escape(o.wordmark)}<small>${escape(o.subtitle)}</small></span>`;
   if(o.logo && !await fileExists(join(assetDir,o.logo)))throw Error(`Configured logo file missing: ${o.logo}`);
-  v.BRAND=(o.logo?`<img class="brand-logo" src="${localAsset(o.logo)}" alt="">`:'<span class="brand-mark" aria-hidden="true">A</span>')+brandName;
+  v.BRAND=(o.logo?`<span class="brand-logo"><img src="${localAsset(o.logo)}" width="1376" height="768" alt=""></span>`:'<span class="brand-mark" aria-hidden="true">A</span>')+brandName;
   for(const [key,value] of Object.entries(theme))v[`COLOR_${key}`]=value;
   h.chapters.forEach((c,i)=>{v[`CH${i}_EYEBROW`]=escape(c.eyebrow);v[`CH${i}_HEADING`]=heading(c.heading);v[`CH${i}_BODY`]=escape(c.body);v[`SPAN_${i}`]=String(c.scrollScreens);});
   const fallback=f.contact.enabled?route(f.contact.route):'#contact';
@@ -63,6 +63,10 @@ export async function render(site,photos,{assetDir=join(root,'public')}={}){
   if(!f.admissions.enabled&&!f.visits.enabled)v.ACTIONS+=button('Admission & visits',fallback,true,'admissions');
   else {if(f.admissions.enabled)v.ACTIONS+=button('Admission',route(f.admissions.route),true);if(f.visits.enabled)v.ACTIONS+=button('Book a visit',route(f.visits.route),true);}
   if(f.donations.enabled)v.ACTIONS+=button('Support our mission',route(f.donations.route),true);
+  if(informationLinks) v.ACTIONS=Object.entries(h.informationActions).map(([key,{label,href}],i)=>button(label,route(href),i>0,key)).join('');
+  v.FOOTER_LINKS = informationLinks
+    ? [['Contact','/contact'],['All pages','/sitemap']].map(([label,href])=>'<a data-site-link href="'+href+'">'+label+'</a>').join('')
+    : '<a href="#mission">Our purpose</a>';
   const credits=[];const clientPhotos=[];
   for(const p of photos){
     const local=localAsset(p.local),remote=photoRemote(p),exists=await fileExists(join(assetDir,p.local));
@@ -84,10 +88,10 @@ export async function render(site,photos,{assetDir=join(root,'public')}={}){
   const tpl=async(name)=>readFile(join(root,'src',name),'utf8');
   return {html:apply(await tpl('homepage.template.html'),v),css:apply(await tpl('styles.template.css'),v),js:apply(await tpl('motion.template.js'),v)};
 }
-export async function build(){
+export async function build(options){
   const site=JSON.parse(await readFile(join(root,'config/site.json'),'utf8'));
   const photos=JSON.parse(await readFile(join(root,'config/photos.json'),'utf8'));
-  const result=await render(site,photos);
+  const result=await render(site,photos,options);
   await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
   await cp(join(root,'public/assets'),join(output,'assets'),{recursive:true});
   await Promise.all([writeFile(join(output,'index.html'),result.html),writeFile(join(output,'styles.css'),result.css),writeFile(join(output,'motion.js'),result.js)]);

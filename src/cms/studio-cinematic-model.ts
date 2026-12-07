@@ -5,7 +5,7 @@ import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 
 export const chapterKeys = ['home','mission','memories','reel','home-life','values','roots','participate'] as const
 export const photoKeys = ['hills','portrait','hands','room','village'] as const
-export const actionKeys = ['purpose','volunteering','admissions'] as const
+export const actionKeys = ['purpose','volunteering','admissions','visits','support'] as const
 export const cinematicDefaults = site.homepage
 export const bundledStudioPhotos = photos.map(photo => ({ ...photo, src:'/cinematic/' + photo.local }))
 

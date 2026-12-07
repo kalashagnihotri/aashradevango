@@ -277,6 +277,31 @@ async function root(page, path = '/') {
   assert.match(await page.locator('h1').textContent(), /Everyone deserves/)
 }
 
+async function checkClosingLinks(page, width) {
+  await page.goto('about:blank')
+  await root(page, '/#participate')
+  for (const [name, path] of [
+    ['Explore volunteering','/get-involved/volunteer'],
+    ['Admissions','/admissions'],
+    ['Plan a visit','/visit'],
+    ['Support our work','/support'],
+  ]) {
+    const link = page.locator('#participate').getByRole('link', {name})
+    assert.equal(await link.getAttribute('href'), path)
+    await Promise.all([page.waitForURL(url => url.pathname === path), link.click()])
+    await page.locator('main h1').waitFor()
+    await root(page, '/#participate')
+  }
+  await page.locator('#contact').scrollIntoViewIfNeeded()
+  const footer = page.locator('footer#contact')
+  assert.ok(await footer.evaluate(el => el.offsetHeight < innerHeight / 2), 'Footer stays under half the screen')
+  assert.ok(await footer.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('#stage').getBoundingClientRect().bottom - 1), 'Footer follows the story without covering it')
+  await image(page, `footer-${width}`)
+  const contact = footer.getByRole('link', {name:'Contact'})
+  await contact.focus()
+  await Promise.all([page.waitForURL(url => url.pathname === '/contact'), page.keyboard.press('Enter')])
+}
+
 try {
   for (const [width, height] of [[1440, 900], [1024, 600], [768, 1024], [390, 844], [360, 640]]) {
     const page = await browser.newPage({ viewport: { width, height } })
@@ -364,6 +389,7 @@ try {
     await image(page, `reduced-${width}`)
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.locator('#participate.active').waitFor()
+    if (width === 390 || width === 1440) await checkClosingLinks(page,width)
     assert.deepEqual(errors, [])
     await page.close()
     console.log(`${width}×${height}: forward/reverse motion, focus, deep link and reduced motion`)
@@ -376,6 +402,7 @@ try {
     assert.equal(await page.locator('#memories figure').count(), 4)
     assert.equal(await page.locator('.scene[aria-hidden=true]').count(), 0)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (options.javaScriptEnabled === false) await checkClosingLinks(page,options.viewport.width)
     await page.close()
   }
   console.log('No-JavaScript and narrow-screen fallbacks')

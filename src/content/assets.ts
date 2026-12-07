@@ -10,6 +10,7 @@ export function illustration(id: string) {
 }
 
 export const brandAssets = {
+  websiteIdentity: '/cinematic/assets/foundation-identity.webp',
   horizontal: '/assets/aashrayalaya/brand/logo-horizontal.png',
   stacked: '/assets/aashrayalaya/brand/logo-stacked.png',
   emblem: '/assets/aashrayalaya/brand/logo-emblem.png',

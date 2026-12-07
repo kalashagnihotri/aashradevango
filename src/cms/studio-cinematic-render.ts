@@ -31,16 +31,21 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
   if (site.theme.motion === 'off' || site.theme.motion === 'low') {
     document = document.replace('data-motion="standard"',`data-motion="${site.theme.motion}"`)
   }
-  const legacyLinks:Record<string,string> = { volunteering:'/get-involved',admissions:'/admissions' }
+  const publishedPaths = new Set(site.pages.map(page => page.path))
   document = document.replace(/<a([^>]*\bdata-action="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g, (original,attrs:string,key:string,oldLabel:string) => {
     const action = studio?.actions?.[key as keyof NonNullable<typeof studio.actions>]
     if (action?.hidden) return ''
-    const href = action?.href ?? (site.pages.some(page => page.path === legacyLinks[key]) ? legacyLinks[key] : undefined)
+    const defaultHref = attrs.match(/href="([^"]+)"/)?.[1]
+    const href = action?.href ?? defaultHref
+    if (href?.startsWith('/') && !publishedPaths.has(href)) return ''
     if (!href && !action?.label) return original
-    const attributes = href ? attrs.replace(/href="[^"]*"/,`href="${escapeHTML(href)}"`) : attrs
+    const attributes = action?.href ? attrs.replace(/href="[^"]*"/,`href="${escapeHTML(action.href)}"`) : attrs
     const label = action?.label ? escapeHTML(action.label) + ' ' + (oldLabel.match(/<span[^>]*>[\s\S]*?<\/span>/)?.[0] ?? '') : oldLabel
     return '<a' + attributes + '>' + label + '</a>'
   })
+
+  document = document.replace(/<a data-site-link href="([^"]+)">[^<]*<\/a>/g,(link,href:string) =>
+    publishedPaths.has(href) ? link : '')
 
   const injections:string[] = []
   const addJSON = (id:string,data:unknown) => injections.push(`<script id="${id}" type="application/json">${galleryJSON(data)}</script>`)

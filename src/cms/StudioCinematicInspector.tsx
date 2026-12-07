@@ -2,15 +2,15 @@
 
 import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { bundledStudioPhotos, chapterKeys, cinematicDefaults, originalStudioCards, type CinematicStudio, type StudioAsset, type StudioCard, type StudioChapterKey, type StudioDraft, type StudioPhotoKey } from './studio-cinematic-model'
+import { actionKeys, bundledStudioPhotos, chapterKeys, cinematicDefaults, originalStudioCards, type CinematicStudio, type StudioAsset, type StudioCard, type StudioChapterKey, type StudioDraft, type StudioPhotoKey } from './studio-cinematic-model'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { StudioFramingFields, StudioMediaPicker } from './StudioCinematicMedia'
 import styles from './studio-cinematic.module.css'
 
 const photoByChapter:Partial<Record<StudioChapterKey,StudioPhotoKey>> = {home:'hills',mission:'portrait','home-life':'room',values:'hands',roots:'village',participate:'village'}
 const trackDefaults = {collageSpread:1,collageRotation:1,reelScrollLength:1}
-const actionNames = {purpose:'Opening button',volunteering:'Volunteering button',admissions:'Admissions and visits button'}
-const actionDefaults = {purpose:{label:'Discover our purpose',href:'#mission'},volunteering:{label:'Explore volunteering',href:'/get-involved'},admissions:{label:'Admission & visits',href:'/admissions'}}
+const actionNames = {purpose:'Opening button',volunteering:'Volunteering button',admissions:'Admissions button',visits:'Visit button',support:'Support button'}
+const actionDefaults = {purpose:{label:'Discover our purpose',href:'#mission'},...cinematicDefaults.informationActions}
 
 export type EditableScene = StudioChapterKey|'footer'
 type Change = (update:(value:StudioDraft)=>StudioDraft,group?:string)=>void
@@ -92,7 +92,7 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
   const updateCardSettings = (value:NonNullable<CinematicStudio['cardSettings']>[string]) => {
     if (chosen) change(old => ({...old,studio:{...old.studio,cardSettings:{...old.studio.cardSettings,[chosen.id]:value}}}),chosen.id+'-framing')
   }
-  const actions = scene === 'home' ? ['purpose'] as const : scene === 'participate' ? ['volunteering','admissions'] as const : []
+  const actions = scene === 'home' ? ['purpose'] as const : scene === 'participate' ? actionKeys.slice(1) : []
   return <aside className={styles.inspector} aria-label="Homepage inspector">
     <div className={styles.inspectorTitle}><span>Editing</span><h2>{chapter?.name ?? original?.name ?? 'Footer'}</h2></div>
     {original && <div className={styles.fields}>
