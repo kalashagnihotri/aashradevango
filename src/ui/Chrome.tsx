@@ -13,7 +13,7 @@ export function Header({site,path}:{site:SiteData,path:string}){
    <a className="brand" href="/">{customLogo
      ? <img src={customLogo} alt="Aashrayalaya Seva Foundation" className="brand-custom" width="919" height="211"/>
      : <>
-       <span className="website-mark"><img src={brandAssets.websiteIdentity} alt="" width="1376" height="768"/></span>
+       <span className="website-mark"><img src={brandAssets.websiteIdentity} alt="" width="336" height="309"/></span>
        <span className="website-wordmark">Aashrayalaya <small>Seva Foundation</small></span>
      </>}
    </a>

@@ -10,7 +10,7 @@ export function illustration(id: string) {
 }
 
 export const brandAssets = {
-  websiteIdentity: '/cinematic/assets/foundation-identity.webp',
+  websiteIdentity: '/cinematic/assets/foundation-mark.webp',
   horizontal: '/assets/aashrayalaya/brand/logo-horizontal.png',
   stacked: '/assets/aashrayalaya/brand/logo-stacked.png',
   emblem: '/assets/aashrayalaya/brand/logo-emblem.png',
@@ -18,7 +18,7 @@ export const brandAssets = {
   social: '/assets/aashrayalaya/social/og-default.jpg',
 }
 export const logoOptions = [
-  {label:'Horizontal lockup',value:brandAssets.horizontal},
+  {label:'Default foundation mark',value:brandAssets.horizontal},
   {label:'Stacked lockup',value:brandAssets.stacked},
   {label:'Emblem',value:brandAssets.emblem},
   {label:'Reference crop',value:'/images/foundation.webp'},

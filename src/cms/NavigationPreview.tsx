@@ -49,6 +49,9 @@ export function NavigationPreview() {
     navigation:SiteLink[];headerAction:SiteLink|null;footer:string;logo:string;groups:FooterGroup[];surface:string;ink:string;accent:string
   }
   const selectedLogo = logoOptions.find(option => option.value === logo)
+  const logoSrc = selectedLogo && selectedLogo.value !== brandAssets.horizontal
+    ? selectedLogo.value
+    : brandAssets.websiteIdentity
 
   return <section className={styles.panel} aria-label="Navigation and footer preview">
     <header>
@@ -59,7 +62,7 @@ export function NavigationPreview() {
       backgroundColor:isHexColor(surface) ? surface : defaultTheme.surface,
       color:isHexColor(ink) ? ink : defaultTheme.ink,
     }}>
-      <div><img src={selectedLogo?.value ?? brandAssets.horizontal} alt="Aashrayalaya Seva Foundation" /><small>{selectedLogo?.label ?? 'Default logo'}</small></div>
+      <div><img src={logoSrc} alt="Aashrayalaya Seva Foundation" /><small>{selectedLogo?.label ?? 'Default foundation mark'}</small></div>
       <div>
         <LinkList links={navigation.filter(link=>link.href!==headerAction?.href)}/>
         {headerAction && <div className={styles.actionSample}>
