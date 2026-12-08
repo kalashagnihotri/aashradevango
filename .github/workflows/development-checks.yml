@@ -42,8 +42,8 @@ jobs:
             sleep 1
           done
           grep -q 'PostgreSQL is ready on loopback' .local/postgres.log
-          npm test
           npm run seed
+          npm test
           npm run build
           npm run typecheck
           git diff --exit-code -- public/cinematic
