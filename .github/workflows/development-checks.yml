@@ -1,0 +1,62 @@
+name: Development checks
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+
+permissions:
+  contents: read
+
+jobs:
+  release-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.23.0
+          cache: npm
+      - run: npm ci
+      - name: Check lint and cinematic templates
+        run: |
+          npm run lint
+          npm run cinematic:test
+      - name: Test the built site and Studio
+        run: |
+          npm run setup
+          node --env-file=.env scripts/database.mjs > .local/postgres.log 2>&1 &
+          database_pid=$!
+          trap 'kill "$database_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if grep -q 'PostgreSQL is ready on loopback' .local/postgres.log; then break; fi
+            if ! kill -0 "$database_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          grep -q 'PostgreSQL is ready on loopback' .local/postgres.log
+          npm test
+          npm run seed
+          npm run build
+          npm run typecheck
+          git diff --exit-code -- public/cinematic
+
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001 > .local/next.log 2>&1 &
+          website_pid=$!
+          trap 'kill "$website_pid" "$database_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --fail --max-time 3 http://127.0.0.1:3001/ --output /dev/null; then break; fi
+            if ! kill -0 "$website_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail --max-time 3 http://127.0.0.1:3001/ --output /dev/null
+          npm run qa:studio
+          npm run qa:cinematic
+          npm run qa:interiors
