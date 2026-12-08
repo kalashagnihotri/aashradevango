@@ -98,3 +98,13 @@ The [Studio specification audit](23-STUDIO-SPEC-AUDIT.md) records the remaining 
 ## Whole-site production review · 6 December 2026
 
 The Vercel alias still serves the earlier Studio build. All 28 public routes responded. The latest interior build passed local responsive route checks. The [production readiness checklist](24-PRODUCTION-READINESS.md) records 13 informational launch gates, five polish tasks and six separate approvals for live features.
+
+## Chapter timing and photo slots · 8 December 2026
+
+The `development` branch extends **Studio → Cinematic homepage**. Each of the eight chapters uses the shared copy and timing inspector. Scroll length is measured in viewport heights and can be reset to its original value. The closing chapter holds the postcard for at least 1.25 screens so the stage stays visible before the footer.
+
+Each of the five photo slots can use any bundled photograph or a Media Library image, with its own description, caption and screen-specific crop. The same slot data feeds the draft and published renderers. Default gallery cards follow slot edits; explicitly configured cards keep their own selection and settings. Existing drafts and releases can be read without a migration.
+
+The Vercel `development` preview is visual-only by request. Its branch-scoped Preview configuration keeps it disconnected from the live database, and the homepage uses bundled content and sample closing settings. Payload editing, approval and release verification use the isolated local database.
+
+Local verification passed the production build, lint, application tests, cinematic unit tests, Studio browser checks and the cinematic browser suite. The preview saved and rendered edited scene timing and photo metadata, exercised all eight chapters in both directions, and preserved the prior release through draft changes and rollback. The cinematic suite checked five animated viewport sizes, mobile Explore navigation, reduced motion, keyboard focus, 320-pixel and no-JavaScript fallbacks, and gallery layouts with up to eight cards.

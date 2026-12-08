@@ -24,7 +24,21 @@ export const placementSchema = z.object({
   rotation:z.number().min(-10).max(10).optional(),
 }).strict()
 const cardSettings = framingSchema.extend({ placement:placementSchema.optional() })
-const photo = framingSchema.extend({ asset:mediaID.optional() })
+export const photoTextLimits = { alt: 240, caption: 240 } as const
+const photo = framingSchema.extend({
+  asset:mediaID.optional(),
+  bundled:z.enum(photoKeys).optional(),
+  alt:z.string().trim().max(photoTextLimits.alt).transform(value => value || undefined).optional(),
+  caption:z.string().trim().max(photoTextLimits.caption).transform(value => value || undefined).optional(),
+})
+
+export function chapterScrollLimits(key:StudioChapterKey) {
+  // The fixed stage ends one screen before the end of the track.
+  return { min:key === 'participate' ? 1.25 : .5, max:5 }
+}
+export function chapterScrollScreens(key:StudioChapterKey, value:number) {
+  return Math.max(chapterScrollLimits(key).min, value)
+}
 const headlineScale = z.number().min(.85).max(1.1)
 const chapter = z.object({
   name:text(80).optional(),eyebrow:z.string().trim().max(140).optional(),
@@ -77,7 +91,7 @@ export type StudioChapterKey = typeof chapterKeys[number]
 export type StudioPhotoKey = typeof photoKeys[number]
 export type StudioAsset = { id:number; alt:string; filename:string; status:string; width?:number; height?:number; focalX?:number; focalY?:number }
 export type StudioFraming = z.infer<typeof framingSchema>
-export type StudioCamera = StudioFraming & { image?:string; alt?:string; caption?:string }
+export type StudioCamera = Omit<z.infer<typeof photo>,'asset'> & { image?:string }
 export type RenderedCinematicStudio = Omit<CinematicStudio,'photos'> & { photos?:Partial<Record<StudioPhotoKey,StudioCamera>> }
 
 export function studioValidationMessage(issues: readonly z.ZodIssue[]) {

@@ -337,10 +337,11 @@ try {
     }
 
     if (width <= 820) {
-      await page.getByRole('button', { name: 'Menu' }).click()
-      await page.getByRole('navigation', { name: 'Main navigation' }).waitFor()
+      const explore = page.locator('.explore')
+      await explore.locator('summary').click()
+      await explore.getByRole('navigation', { name: 'Explore the site' }).waitFor()
       await page.keyboard.press('Escape')
-      assert.equal(await page.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded'), 'false')
+      assert.equal(await explore.evaluate(details => details.open), false)
     }
 
     if ([390, 1440].includes(width)) {

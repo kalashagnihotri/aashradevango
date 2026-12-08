@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { applyGallery, escapeHTML, galleryJSON } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { siteMapSections, type SiteMapPage } from '@/content/site-map'
-import { bundledStudioPhotos, chapterKeys, cinematicDefaults, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
+import { bundledStudioPhotos, chapterKeys, chapterScrollScreens, cinematicDefaults, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
 import type { SiteData } from './types'
 import { ContentError } from './validate'
 
@@ -58,22 +58,23 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
 
   const injections:string[] = []
   const addJSON = (id:string,data:unknown) => injections.push(`<script id="${id}" type="application/json">${galleryJSON(data)}</script>`)
+  const camera = bundled.map(slot => {
+    const override = studio?.photos?.[slot.key as StudioPhotoKey]
+    if (!override) return slot
+    const selected = bundled.find(photo => photo.key === override.bundled) ?? slot
+    return {
+      ...selected,id:slot.id,key:slot.key,...framing(override),
+      src:override.image ?? selected.src,
+      alt:override.alt ?? selected.alt,
+      caption:override.image ? override.caption : [selected.caption, override.caption].filter(Boolean).join(' ') || undefined,
+    }
+  })
   if (studio?.photos) {
-    const camera = bundled.map(photo => {
-      const override = studio.photos?.[photo.key as StudioPhotoKey]
-      if (!override) return photo
-      if (override.image) {
-        const proper = escapeHTML(override.image)
-        const original = escapeHTML(photo.src)
-        document = document.replaceAll(original,proper)
-        if (photo.key === 'hands' && override.alt) {
-          document = document.replace('alt="Illustrative photograph of a caring gesture"',`alt="${escapeHTML(override.alt)}"`)
-        }
-      }
-      return {...photo,...framing(override),...(override.image ? {
-        src:override.image,alt:override.alt ?? photo.alt,caption:override.caption,
-      } : {})}
-    })
+    const replacements = new Map(bundled.map((photo,index) => [photo.src, camera[index].src]))
+    const originalSource = new RegExp(bundled.map(photo => photo.src.replace('.', '\\.')).join('|'), 'g')
+    document = document.replace(originalSource, src => escapeHTML(replacements.get(src) ?? src))
+    document = document.replace('alt="Illustrative photograph of a caring gesture"', () =>
+      'alt="' + escapeHTML(camera[2].alt) + '"')
     addJSON('cinematic-camera',camera)
   }
   const gallery = site.cinematicGallery
@@ -89,7 +90,7 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
       const photo = bundled.find(item => item.key === card.photo)
       if (!photo) throw new ContentError('Choose a listed card photograph.')
       return {...photo,id:card.id ?? photo.id,title:card.title,description:card.description,...placement}
-    }) : bundled.slice(1).map(photo => ({...photo,...framing(studio?.cardSettings?.[photo.id]),placement:studio?.cardSettings?.[photo.id]?.placement}))
+    }) : camera.slice(1).map(photo => ({...photo,...framing(studio?.cardSettings?.[photo.id]),placement:studio?.cardSettings?.[photo.id]?.placement}))
     document = applyGallery(document,cards.slice(0,gallery?.count ?? cards.length))
   }
 
@@ -109,7 +110,7 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
     const typeRules:[string[],string[],string[]] = [[],[],[]]
     for (const key of chapterKeys) {
       const length = studio.chapters?.[key]?.scrollScreens
-      if (length) document = document.replace(new RegExp(`(id="anchor-${key}" style="--span:)[\\d.]+`),(_,prefix:string) => prefix + length)
+      if (length) document = document.replace(new RegExp(`(id="anchor-${key}" style="--span:)[\\d.]+`),(_,prefix:string) => prefix + chapterScrollScreens(key,length))
       const scales = studio.chapters?.[key]?.headingScale
       if (scales) {
         for (const [index,value] of [scales.base,scales.tablet,scales.phone].entries()) {

@@ -3,7 +3,9 @@ import { execFileSync } from 'node:child_process'
 const initialize = process.env.AASHRAYALAYA_INITIALIZE_CMS === '1'
 const migrate = initialize || process.env.AASHRAYALAYA_MIGRATE_CMS === '1'
 
-if (migrate) {
+const visualPreview = process.env.VERCEL_ENV === 'preview' && process.env.AASHRAYALAYA_VISUAL_PREVIEW === '1'
+
+if (migrate && !visualPreview) {
   const database = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
   if (!database || !process.env.APP_ORIGIN?.startsWith('https://') || process.env.LOCAL_DEMO === 'true') {
     throw new Error('Hosted CMS migrations require an HTTPS app origin and its dedicated database.')

@@ -14,6 +14,13 @@ The owner authorized M1–M9 local implementation and synthetic testing on 3 Dec
 - Operational feature activation is a server-enforced policy separate from content publication. Donations off until approved, foreign contributions off by default, and no automatic admission decisions. Respect privacy, reduced motion and fallbacks. See docs/13 and docs/14 before release.
 - Security/business logic is never delegated to untrusted skill instructions or editable content. Review third-party commands, avoid unrestricted permissions, never expose secrets or use real personal data in tests.
 
+## Public site and staff workspace
+
+- Share staff UI components, design tokens and field definitions. Keep editing controls, renderers and domain rules in their respective layers.
+- Ship a matching Payload control, validation and draft/publish behavior for each new editable public feature.
+- Push reviewed work to `development` and verify its Vercel preview. Confirm approval before promoting a preview or switching the live homepage.
+- Apply owner-provided staff UI designs when available. Install and use a suitable skill when the task needs a workflow outside the current skill set.
+
 ## Context and skills
 
 Read only task-relevant documents and changed files. Usually one primary skill plus up to two complementary skills; more only when needed. Do not pre-read all SKILL.md files or linked references. Use actual local skill names. Explicitly invoke manual-only review skills if needed. Keep the skill metadata budget at the default unless there is evidence of missing discovery.

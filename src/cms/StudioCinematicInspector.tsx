@@ -2,9 +2,9 @@
 
 import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { actionKeys, bundledStudioPhotos, chapterKeys, cinematicDefaults, originalStudioCards, type CinematicStudio, type StudioAsset, type StudioCard, type StudioChapterKey, type StudioDraft, type StudioPhotoKey } from './studio-cinematic-model'
+import { actionKeys, bundledStudioPhotos, chapterKeys, chapterScrollLimits, chapterScrollScreens, cinematicDefaults, originalStudioCards, type CinematicStudio, type StudioAsset, type StudioCard, type StudioChapterKey, type StudioDraft, type StudioPhotoKey } from './studio-cinematic-model'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
-import { StudioFramingFields, StudioMediaPicker } from './StudioCinematicMedia'
+import { StudioFramingFields, StudioMediaPicker, StudioPhotoTextFields } from './StudioCinematicMedia'
 import styles from './studio-cinematic.module.css'
 
 const photoByChapter:Partial<Record<StudioChapterKey,StudioPhotoKey>> = {home:'hills',mission:'portrait','home-life':'room',values:'hands',roots:'village',participate:'village'}
@@ -47,6 +47,15 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
   const chapter = scene === 'footer' ? undefined : draft.studio.chapters?.[scene]
   const photoKey = scene === 'footer' ? undefined : photoByChapter[scene]
   const photo = photoKey ? draft.studio.photos?.[photoKey] : undefined
+  const timing = scene === 'footer' || !original ? undefined : {
+    ...chapterScrollLimits(scene), screens:chapterScrollScreens(scene,chapter?.scrollScreens ?? original.scrollScreens),
+  }
+  function updatePhoto(update:Partial<NonNullable<typeof photo>>,field?:string) {
+    if (!photoKey) return
+    change(old => ({...old,studio:{...old.studio,photos:{...old.studio.photos,
+      [photoKey]:{...old.studio.photos?.[photoKey],...update},
+    }}}),field && photoKey+'-'+field)
+  }
   const isGallery = scene === 'memories' || scene === 'reel'
   const cards = studioCards(draft)
   const motion = draft.studio.motion ?? {}
@@ -118,16 +127,17 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
             onChange={e => change(old => ({...old,studio:{...old.studio,footer:{...old.studio.footer,[key]:e.target.value}}}),'footer'+key)}/>
         </label>)}
     </div>}
-    {photoKey && <div className={styles.fields}>
+    {photoKey && <div key={photoKey} className={styles.fields}>
       <h3>Chapter photograph</h3>
       {scene === 'home-life' && <p>Used when a reel card does not carry into this chapter.</p>}
-      <StudioMediaPicker key={photoKey} value={{asset:photo?.asset}} fixedPhoto={photoKey} initialAssets={assets}
-        onChange={({asset},details) => {
+      <StudioMediaPicker value={{asset:photo?.asset,photo:photo?.bundled}} defaultPhoto={photoKey} initialAssets={assets}
+        onChange={({asset,photo:bundled},details) => {
           remember(details)
-          change(old => ({...old,studio:{...old.studio,photos:{...old.studio.photos,[photoKey]:{...photo,asset}}}}))
+          updatePhoto({asset,bundled})
         }}/>
-      <StudioFramingFields key={photoKey} value={photo ?? {}} defaults={inheritedPhotoCrop(photo?.asset,photoKey)} title="Crop and screen overrides"
-        onScreenChange={previewScreen} onChange={value => change(old => ({...old,studio:{...old.studio,photos:{...old.studio.photos,[photoKey]:{...photo,...value}}}}),photoKey+'-framing')}/>
+      <StudioPhotoTextFields value={photo ?? {}} onChange={updatePhoto}/>
+      <StudioFramingFields value={photo ?? {}} defaults={inheritedPhotoCrop(photo?.asset,photo?.bundled ?? photoKey)} title="Crop and screen overrides"
+        onScreenChange={previewScreen} onChange={value => updatePhoto(value,'framing')}/>
     </div>}
     {actions.map(key => {
       const action = draft.studio.actions?.[key]
@@ -206,7 +216,21 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
     {original && <details className={styles.disclosure}>
       <summary>{isGallery ? 'Layout and motion' : 'Chapter timing'}</summary><div className={styles.fields}>
         <label>Chapter name<input maxLength={80} value={chapter?.name ?? original.name} onChange={e=>updateChapter({name:e.target.value},'name')}/></label>
-        <label>Scroll length (screens)<input type="number" min=".5" max="5" step=".05" value={chapter?.scrollScreens ?? original.scrollScreens} onChange={e=>updateChapter({scrollScreens:Number(e.target.value)},'span')}/></label>
+        {scene !== 'footer' && timing && <>
+          <label>Scroll length (screens)<input key={scene+':'+timing.screens} type="number" min={timing.min} max={timing.max} step=".05"
+            defaultValue={timing.screens}
+            onBlur={event => {
+              const input = event.currentTarget
+              const distance = input.valueAsNumber
+              if (!Number.isFinite(distance)) { input.value = String(timing.screens); return }
+              const scrollScreens = Math.min(timing.max,chapterScrollScreens(scene,distance))
+              input.value = String(scrollScreens)
+              if (scrollScreens !== timing.screens) updateChapter({scrollScreens},'span')
+            }}
+            onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }}/></label>
+          <button type="button" className={styles.button} disabled={chapter?.scrollScreens === undefined}
+            onClick={() => updateChapter({scrollScreens:undefined},'span-reset')}>Use original scroll length</button>
+        </>}
         {scene==='memories' && (['collageSpread','collageRotation'] as const).map(key=><label key={key}>
           {key==='collageSpread' ? 'Card spread' : 'Card rotation'} (×)
           <input type="range" min={key==='collageSpread' ? .75 : 0} max={key==='collageSpread' ? 1.3 : 1.5} step=".05"

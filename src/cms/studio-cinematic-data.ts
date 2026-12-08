@@ -65,18 +65,20 @@ export async function resolveStudioConfig(payload:Payload,user:TypedUser,input:u
   for (const slot of photoKeys) {
     const entry = photos[slot]
     if (!entry) continue
-    const {asset,...framing} = entry
+    const {asset,...selection} = entry
     if (!asset) {
-      camera[slot] = framing
+      camera[slot] = selection
       continue
     }
     const media = assets.get(asset)
     if (!media || media.status === 'withdrawn' || (!preview && media.status !== 'approved')) {
       throw new StudioInputError(`Choose an available${preview ? '' : ', approved'} photo for the ${slot} scene.`)
     }
-    camera[slot] = { ...framing,image:'/api/media/file/' + media.filename,alt:media.alt,
-      focus:framing.focus ?? {x:media.focalX ?? .5,y:media.focalY ?? .5},
-      caption:media.provenance === 'illustration' ? ['Concept illustration.',media.caption].filter(Boolean).join(' ') : media.caption ?? undefined }
+    const { bundled: _bundled, ...details } = selection
+    const caption = details.caption ?? media.caption
+    camera[slot] = { ...details,image:'/api/media/file/' + media.filename,alt:details.alt ?? media.alt,
+      focus:details.focus ?? {x:media.focalX ?? .5,y:media.focalY ?? .5},
+      caption:media.provenance === 'illustration' ? ['Concept illustration.',caption].filter(Boolean).join(' ') : caption ?? undefined }
   }
   return { ...studio,photos:camera }
 }

@@ -9,6 +9,8 @@ import { readCinematicTemplate, renderCinematicPage } from '@/cms/studio-cinemat
 import { studioBody, studioHeaders, studioRenderData } from '@/cms/studio-cinematic-req'
 import { escapeHTML } from '../../../../cinematic-homepage/scripts/gallery.mjs'
 import { ContentError } from '@/cms/validate'
+import { defaultTheme } from '@/cms/types'
+import { pages } from '@/content/pages'
 
 export const dynamic = 'force-dynamic'
 const htmlHeaders = { 'Content-Type':'text/html; charset=utf-8' }
@@ -18,6 +20,15 @@ export async function GET(request:Request) {
   const preview = url.searchParams.get('preview') === '1'
   const studio = preview && url.searchParams.get('studio') === '1'
   let document = await readCinematicTemplate()
+  if (process.env.VERCEL_ENV === 'preview' && process.env.AASHRAYALAYA_VISUAL_PREVIEW === '1') {
+    if (preview) notFound()
+    document = renderCinematicPage(document,{
+      pages, theme:{ ...defaultTheme, motion:'standard' },
+      cinematicStudio:{ version:1, chapters:{participate:{scrollScreens:1.65}},
+        photos:{village:{caption:'A hillside village in the Himalayan foothills.'}} },
+    })
+    return new Response(document,{headers:{...htmlHeaders,...studioHeaders}})
+  }
   if (preview) {
     try {
       document = renderCinematicPage(document,await readSite(true),studio)

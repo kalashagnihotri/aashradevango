@@ -142,3 +142,7 @@ The owner supplied the [Studio design specification](21-ADMIN-DESIGN-SPECIFICATI
 ### Public interior page layouts
 
 The owner approved the homepage and moved development to the interior pages. The implementation recommends Story, Guide, Directory or Document based on the page’s purpose. Editors can override the layout and section index, shorten the breadcrumb label, and choose a placement crop. The existing CMS preview and publication flow applies to those choices and to the shared interior header button.
+
+### 8 December 2026 — Cinematic Studio controls and review
+
+Use `aashradevango/development` for the cinematic changes. Keep the approved chapter order and native animation, reuse the Studio inspector and media picker, and let each slot control its source, description, caption and framing. Preserve explicit gallery overrides. The owner chose a visual Vercel preview while retaining the existing production deployment.

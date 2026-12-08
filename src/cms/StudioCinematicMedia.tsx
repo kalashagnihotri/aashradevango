@@ -2,14 +2,14 @@
 
 import { ImagePlus, Search } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { bundledStudioPhotos, type StudioAsset, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
+import { bundledStudioPhotos, photoTextLimits, type StudioAsset, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
 import styles from './studio-cinematic.module.css'
 
 export type StudioAssetChoice = {asset?:number;photo?:StudioPhotoKey}
 const thumbnail = (filename:string) => '/api/media/file/' + encodeURIComponent(filename)
 
-export function StudioMediaPicker({value,onChange,fixedPhoto,initialAssets}:{
-  value:StudioAssetChoice;onChange:(value:StudioAssetChoice,asset?:StudioAsset)=>void;fixedPhoto?:StudioPhotoKey;initialAssets:StudioAsset[]
+export function StudioMediaPicker({value,onChange,defaultPhoto,initialAssets}:{
+  value:StudioAssetChoice;onChange:(value:StudioAssetChoice,asset?:StudioAsset)=>void;defaultPhoto?:StudioPhotoKey;initialAssets:StudioAsset[]
 }) {
   const [open,setOpen] = useState(false)
   const [query,setQuery] = useState('')
@@ -23,7 +23,7 @@ export function StudioMediaPicker({value,onChange,fixedPhoto,initialAssets}:{
   const [filePreview,setFilePreview] = useState<{file:File;url:string}>()
   const [unavailableAsset,setUnavailableAsset] = useState<number>()
   const currentAsset = selected?.id === value.asset ? selected : initialAssets.find(asset => asset.id === value.asset)
-  const original = bundledStudioPhotos.find(photo => photo.key === (fixedPhoto ?? value.photo))
+  const original = bundledStudioPhotos.find(photo => photo.key === (value.photo ?? defaultPhoto))
   const src = currentAsset ? thumbnail(currentAsset.filename) : value.asset ? undefined : original?.src
 
   function togglePicker() {
@@ -117,13 +117,15 @@ export function StudioMediaPicker({value,onChange,fixedPhoto,initialAssets}:{
       <label><Search size={15} aria-hidden="true"/> Search photos
         <input type="search" value={query} onChange={event => {setQuery(event.target.value);setPage(1)}}/>
       </label>
-      <label>{fixedPhoto ? 'Original photo' : 'Bundled photographs'}
-        <select value={!value.asset && (fixedPhoto ?? value.photo) || ''} onChange={event => {
+      <label>Bundled photographs
+        <select value={value.asset ? '' : value.photo ?? defaultPhoto ?? ''} onChange={event => {
           const choice = event.target.value as StudioPhotoKey
-          if (choice) { onChange({photo:choice});setOpen(false) }
+          if (choice) { onChange({photo:choice === defaultPhoto ? undefined : choice});setOpen(false) }
         }}>
           <option value="" disabled>Select a bundled photo</option>
-          {bundledStudioPhotos.filter(photo => !fixedPhoto || photo.key === fixedPhoto).map(photo => <option key={photo.key} value={photo.key}>{photo.title}</option>)}
+          {bundledStudioPhotos.map(photo => <option key={photo.key} value={photo.key}>
+            {photo.title}{photo.key === defaultPhoto ? ' (original for this slot)' : ''}
+          </option>)}
         </select>
       </label>
       {!library && !issue && <p role="status">Loading Media Library…</p>}
@@ -151,6 +153,22 @@ export function StudioMediaPicker({value,onChange,fixedPhoto,initialAssets}:{
     </div>}
     {issue && <p role="alert" className={styles.error}>{issue}</p>}
   </div>
+}
+
+export function StudioPhotoTextFields({value,onChange}:{
+  value:{alt?:string;caption?:string}
+  onChange:(update:{alt?:string;caption?:string},field:'alt'|'caption')=>void
+}) {
+  return <details className={styles.disclosure}>
+    <summary>Photo description and caption</summary>
+    <div className={styles.fields}>
+      <label>Image description<input value={value.alt ?? ''} maxLength={photoTextLimits.alt}
+        onChange={event => onChange({alt:event.target.value || undefined},'alt')} /></label>
+      <label>Photo caption<input value={value.caption ?? ''} maxLength={photoTextLimits.caption}
+        onChange={event => onChange({caption:event.target.value || undefined},'caption')} /></label>
+      <p>Leave a field blank to use the photograph’s description or caption.</p>
+    </div>
+  </details>
 }
 
 export function StudioFramingFields({value,onChange,title,defaults={x:.5,y:.5},onScreenChange}:{
