@@ -370,7 +370,7 @@ The released content is typed and constrained. A semantic rich-text editing work
 |---|---|---|
 | Homepage chapter copy, actions, footer, typography and timing | Actual homepage canvas. Chapter names also update the outline. Use the animation timeline or scroll at the selected device size. | Review saved homepage and publish from the staff workspace. |
 | Homepage photo slots, cards, crops and placement | Actual homepage canvas. Use the photo dialog to inspect description and caption, and the device selector to review crops. | Review the draft placements in Media Library and approve uploaded media before release. |
-| Interior page content, navigation label, layout, spacing, media, motion and visible sections | Actual page canvas. Use Interaction mode to scroll through movement. | Save the draft, then review and publish from the staff workspace. |
+| Interior page content, navigation label, layout, spacing, photos, videos, motion and visible sections | Actual page canvas. Use Interaction mode to scroll through movement. | Save the draft, then review and publish from the staff workspace. |
 | Interior page address and search details | Search-result example in Page Studio and the Payload record. The Payload record controls the address. | Review internal destinations after an address change. |
 | Website navigation, footer, header action, theme and logo | Navigation and appearance settings include live samples. The Appearance Studio and editor device controls cover layout and device checks. | Compare the saved draft with the intended pages and publish together. |
 | Admission, enquiry, volunteer and visit availability | Form Studio rehearses the visitor flow without submitting a request. | The operations policy controls whether visitors can submit. |

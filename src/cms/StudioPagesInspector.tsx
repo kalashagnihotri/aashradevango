@@ -101,7 +101,8 @@ function MediaFields({value,media,onChange}: {value:StudioImage;media:StudioMedi
   const image = studioImageUrl(value)
   const asset = typeof value.asset === 'object' ? value.asset : undefined
   const selectedAsset = typeof value.asset === 'object' ? value.asset?.id : value.asset
-  const imageOptions = asset && !media.some(item => item.id === asset.id) ? [asset, ...media] : media
+  const images = media.filter(item => item.mimeType === 'image/webp')
+  const imageOptions = asset && !images.some(item => item.id === asset.id) ? [asset, ...images] : images
   const focalStyle = { objectPosition: ((asset?.focalX ?? value.focalX ?? .5) * 100) + '% ' + ((asset?.focalY ?? value.focalY ?? .5) * 100) + '%' }
   return <>
     <div className={styles.mediaSample}>{image ? <img src={image} alt="" style={focalStyle}/> : <ImageIcon aria-hidden="true" size={28}/>}</div>
@@ -123,6 +124,35 @@ function MediaFields({value,media,onChange}: {value:StudioImage;media:StudioMedi
       </>}
     </>}
   </>
+}
+
+function VideoFields({value,media,onChange}: {
+  value: StudioSection['videoAsset']
+  media: StudioMedia[]
+  onChange: (asset: StudioMedia | null) => void
+}) {
+  const asset = typeof value === 'object' ? value : undefined
+  const selected = typeof value === 'object' ? value?.id : value
+  const videos = media.filter(item => item.mimeType === 'video/mp4')
+  const choices = asset && !videos.some(item => item.id === asset.id) ? [asset, ...videos] : videos
+  const mediaUrl = asset ? '/admin/collections/media/' + encodeURIComponent(asset.id) : '/admin/collections/media'
+  return <StaffDisclosure className={styles.group} data-editor-group="video" label={asset ? 'Section video · attached' : 'Section video'}>
+    <Field label="Media library video" note="Use Interaction mode to play the video and open its transcript in the page preview.">
+      <select data-editor-field="video" value={selected ?? ''} onChange={event => {
+        onChange(choices.find(choice => String(choice.id) === event.target.value) ?? null)
+      }}>
+        <option value="">No video</option>
+        {choices.map(choice => <option key={choice.id} value={choice.id}
+          disabled={choice.status === 'withdrawn' || !choice.transcript?.trim()}>
+          {choice.alt || choice.filename}{choice.status === 'withdrawn' ? ' · withdrawn' : !choice.transcript?.trim() ? ' · transcript required'
+            : choice.status === 'pending' ? ' · awaiting review' : ''}
+        </option>)}
+      </select>
+    </Field>
+    <a className={styles.inlineLink} href={mediaUrl} target="_blank" rel="noreferrer">
+      {asset ? 'Edit the video and transcript in Media Library' : 'Open Media Library'}
+    </a>
+  </StaffDisclosure>
 }
 
 function EntryFields({section,pages,media,patch}: {
@@ -214,7 +244,7 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
       : <p className={styles.hint}>This section uses the website theme. <a href="/admin/globals/website" target="_blank" rel="noreferrer">Open website settings</a></p>)}
     {tab === 'Media' && <>{canUseMedia && <MediaFields value={section ?? draft} media={media} onChange={section ? patchSection : patchPage}/>}
       {gallery && !!section.items.length && <p className={styles.hint}>Choose each photograph under Content and Entries.</p>}
-      {section?.videoAsset && <p className={styles.hint}>Edit the video and transcript in <a href="/admin/collections/media" target="_blank" rel="noreferrer">Media Library</a>.</p>}
+      {section && <VideoFields value={section.videoAsset} media={media} onChange={videoAsset => patchSection({videoAsset})}/>}
     </>}
     {tab === 'Motion' && section && !pathway && <>
       <Choice label="Motion preset" value={section.motionPreset} fallback="Section default" options={shelter
@@ -243,7 +273,6 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
 
 export function availableTabs(section?:StudioSection): readonly StudioTab[] {
   if (!section) return studioTabs.filter(tab => tab !== 'Motion')
-  if (section.kind === 'pathways') return ['Content','Advanced']
-  if (section.kind === 'closing' || section.kind === 'faq') return studioTabs.filter(tab => tab !== 'Media' || !!section.videoAsset)
+  if (section.kind === 'pathways') return ['Content','Media','Advanced']
   return studioTabs
 }

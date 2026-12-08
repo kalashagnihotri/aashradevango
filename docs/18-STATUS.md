@@ -126,3 +126,7 @@ Page Studio previews the search title, path and description as editors type. Its
 In three fresh 390 × 844 Chromium contexts, the median transfer through load fell from 1,084 KiB to 440 KiB. The desktop median also reached 440 KiB. The first two camera photos still load at startup. The gallery and later chapter photos start when the visitor approaches them. The browser keeps image fallbacks for reduced motion, no JavaScript and a failed motion script. The transfer measurement is a local lab result.
 
 A review of the hosted candidate found that the XML sitemap assumed a configured application origin. The preview now uses its Vercel hostname for sitemap and canonical page URLs. Studio opens with the animation timeline collapsed, and the browser suite verifies that staff can open it and scrub the preview. Interior QA now covers automated accessibility checks for all four layouts and recovery through the missing page.
+
+### Section videos in Page Studio
+
+In a section’s **Media** panel, staff can attach an existing MP4 from the Media Library. The production renderer shows the video, its optional caption and its transcript in the draft canvas. Use Interaction mode to play it. Video choices require a transcript, and the existing approval workflow controls publication.

@@ -127,8 +127,11 @@ export function Section({ s, theme, admission, studioId, anchor }: { s: SectionD
   >
     <div className="wrap chapter-inner">
       {layout}
-      {s.video && <div className="editorial-video">
-        <video controls preload="none" src={s.video} aria-label={s.videoCaption || s.title}/>
+      {s.video && <div className="editorial-video" data-studio-field={studioId ? 'video' : undefined}>
+        <figure>
+          <video controls preload="none" src={s.video} aria-label={s.videoCaption || s.title}/>
+          {s.videoCaption && <figcaption>{s.videoCaption}</figcaption>}
+        </figure>
         <details><summary>Video transcript</summary><p>{s.videoTranscript}</p></details>
       </div>}
     </div>

@@ -177,6 +177,7 @@
 .chapter-shelter .shelter-poster { object-position: center 54%; }
 .chapter-shelter .still { min-height: 44px; }
 .editorial-video { grid-column: 1/-1; }
+.editorial-video figure { margin: 0 0 .8rem; }
 .editorial-video video { margin-block-end: .8rem; }
 .motion-preference { margin-inline-start: auto; }
 .motion-preference button {

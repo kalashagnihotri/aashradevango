@@ -206,6 +206,17 @@ function cinematicTitle(html) {
 }
 
 async function checkPages(page,guest) {
+  const videoCaption = 'Studio synthetic video'
+  const videoTranscript = 'A plain green frame appears for one second.'
+  const upload = await page.request.post(location('/api/media'),{
+    headers:{Origin:origin.origin},
+    multipart:{
+      file:{name:'studio-video.mp4',mimeType:'video/mp4',buffer:await readFile(new URL('../tests/fixtures/studio-video.mp4',import.meta.url))},
+      _payload:JSON.stringify({alt:videoCaption,caption:videoCaption,transcript:videoTranscript,provenance:'illustration',status:'pending'}),
+    },
+  })
+  assert.ok(upload.ok(), `Video fixture upload returned ${upload.status()}`)
+  const media = (await upload.json()).doc
   await page.goto(location('/admin/studio/pages'),{waitUntil:'networkidle'})
   const entry = page.getByRole('listitem').filter({has:page.getByText('/about',{exact:true})})
   await entry.getByRole('link').first().click()
@@ -248,6 +259,29 @@ async function checkPages(page,guest) {
     await page.getByRole('dialog').getByRole('button',{name:/^Notice /}).click()
     await page.getByLabel('Section heading',{exact:true}).fill('Studio page section')
     await expect(frame.getByRole('heading',{name:'Studio page section'})).toBeVisible()
+    await page.getByRole('button',{name:'Media',exact:true}).click()
+    await page.getByText('Section video',{exact:true}).click()
+    const picker = page.getByLabel('Media library video')
+    await picker.selectOption(String(media.id))
+    const video = frame.locator('video').filter({visible:true}).last()
+    await expect(video).toHaveAttribute('src','/api/media/file/'+media.filename)
+    await expect(frame.getByText(videoCaption,{exact:true})).toBeVisible()
+    await page.getByRole('button',{name:'Interaction',exact:true}).click()
+    await expect(frame.locator('[data-studio-mode=interact]')).toBeAttached()
+    await frame.getByText('Video transcript',{exact:true}).click()
+    await expect(frame.getByText(videoTranscript,{exact:true})).toBeVisible()
+    const duration = await video.evaluate(async player=>{
+      await player.play()
+      player.pause()
+      return player.duration
+    })
+    assert.ok(duration > 0)
+    const savedVideo = async () => (await load()).sections.find(row=>row.title==='Studio page section')?.videoAsset ?? null
+    await expect.poll(savedVideo,{timeout:10000}).toBe(media.id)
+    await snapshot(page,'studio-section-video-preview')
+    await picker.selectOption('')
+    await expect(video).toHaveCount(0)
+    await expect.poll(savedVideo,{timeout:10000}).toBe(null)
     await page.getByRole('button',{name:'Hide Studio page section'}).click()
     await expect(frame.getByRole('heading',{name:'Studio page section'})).toHaveCount(0)
     await page.getByRole('button',{name:'Undo',exact:true}).click()
@@ -255,6 +289,8 @@ async function checkPages(page,guest) {
     await expect.poll(async()=>(await load()).sections.some(row=>row.title==='Studio page section' && row.visible!==false)).toBe(true)
     const publicHtml = await (await guest.request.get(location('/about'))).text()
     assert.equal(cinematicTitle(publicHtml),publicHeading)
+    assert.ok(!publicHtml.includes(media.filename))
+    assert.ok([403,404].includes((await guest.request.get(location('/api/media/file/'+media.filename))).status()))
     assert.doesNotMatch(publicHtml,/Studio breadcrumb|Private website search example|data-interior-layout="document"/)
     await snapshot(page,'studio-interior-editor')
   } finally {

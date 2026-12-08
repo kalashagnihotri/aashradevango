@@ -225,8 +225,8 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
       }
       if (message.type !== 'studio-page-selection' || mode !== 'edit') return
       if (message.id !== header && !draftRef.current.sections.some(row => row.id === message.id && row.visible !== false)) return
-      const field = ['title','intro','eyebrow','body','heroPrimary','heroSecondary','image','label','items'].includes(message.field) ? message.field as string : undefined
-      setSelection(current => ({id:message.id,field,focus:current.focus,tab:field === 'image' ? 'Media' : 'Content'}))
+      const field = ['title','intro','eyebrow','body','heroPrimary','heroSecondary','image','video','label','items'].includes(message.field) ? message.field as string : undefined
+      setSelection(current => ({id:message.id,field,focus:current.focus,tab:field === 'image' || field === 'video' ? 'Media' : 'Content'}))
       setPane('inspector')
     }
     window.addEventListener('message',receive)

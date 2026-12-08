@@ -37,13 +37,14 @@ export async function StudioPagesServer(view: AdminViewServerProps) {
   if (!requested || typeof requested !== 'string') return <StudioAdminShell view={view}><StudioPagesCatalog pages={pages}/></StudioAdminShell>
   const doc = documents.find(item => item.id === requested)
   if (!doc || doc.data.path === '/') notFound()
-  const media = (await payload.find({
+  const mediaResults = await Promise.all(['image/webp', 'video/mp4'].map(mimeType => payload.find({
     collection:'media',depth:0,limit:100,sort:'-updatedAt',req,user,overrideAccess:false,
-    where:{and:[{mimeType:{equals:'image/webp'}},{status:{not_equals:'withdrawn'}}]},
-  })).docs.flatMap(item => {
-    const image = studioMedia(item)
-    return image ? [image] : []
-  })
+    where:{and:[{mimeType:{equals:mimeType}},{status:{not_equals:'withdrawn'}}]},
+  })))
+  const media = mediaResults.flatMap(result => result.docs.flatMap(item => {
+    const asset = studioMedia(item)
+    return asset ? [asset] : []
+  }))
   return <StudioAdminShell view={view}><StudioPagesEditor key={doc.id} doc={doc} pages={pages} media={media} channel={randomUUID()} publisher={canRelease(user)} /></StudioAdminShell>
 }
 
