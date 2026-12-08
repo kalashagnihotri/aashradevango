@@ -178,7 +178,14 @@
 .chapter-shelter .still { min-height: 44px; }
 .editorial-video { grid-column: 1/-1; }
 .editorial-video figure { margin: 0 0 .8rem; }
-.editorial-video video { margin-block-end: .8rem; }
+.editorial-video video {
+  display: block;
+  width: 100%;
+  max-height: min(65svh, 38rem);
+  margin-block-end: .8rem;
+  background: var(--ink);
+  object-fit: contain;
+}
 .motion-preference { margin-inline-start: auto; }
 .motion-preference button {
   padding: .25rem .65rem;

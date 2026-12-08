@@ -265,6 +265,7 @@ async function checkPages(page,guest) {
     await picker.selectOption(String(media.id))
     const video = frame.locator('video').filter({visible:true}).last()
     await expect(video).toHaveAttribute('src','/api/media/file/'+media.filename)
+    assert.ok(await video.evaluate(player=>player.clientWidth === player.closest('figure').clientWidth))
     await expect(frame.getByText(videoCaption,{exact:true})).toBeVisible()
     await page.getByRole('button',{name:'Interaction',exact:true}).click()
     await expect(frame.locator('[data-studio-mode=interact]')).toBeAttached()

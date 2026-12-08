@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { Image as ImageIcon, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { illustrations } from '@/content/assets'
 import { bundledImages, densities, imageCrops, interiorLayouts } from './types'
 import {
@@ -105,7 +105,7 @@ function MediaFields({value,media,onChange}: {value:StudioImage;media:StudioMedi
   const imageOptions = asset && !images.some(item => item.id === asset.id) ? [asset, ...images] : images
   const focalStyle = { objectPosition: ((asset?.focalX ?? value.focalX ?? .5) * 100) + '% ' + ((asset?.focalY ?? value.focalY ?? .5) * 100) + '%' }
   return <>
-    <div className={styles.mediaSample}>{image ? <img src={image} alt="" style={focalStyle}/> : <ImageIcon aria-hidden="true" size={28}/>}</div>
+    {image && <div className={styles.mediaSample}><img src={image} alt="" style={focalStyle}/></div>}
     <Field label="Media library image" note="A library asset supplies its own description and focal point.">
       <select data-editor-field="image" value={selectedAsset ?? ''} onChange={event => onChange({asset:imageOptions.find(item => String(item.id) === event.target.value) ?? null})}>
         <option value="">No library image</option>
