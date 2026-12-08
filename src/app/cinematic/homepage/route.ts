@@ -9,8 +9,7 @@ import { readCinematicTemplate, renderCinematicPage } from '@/cms/studio-cinemat
 import { studioBody, studioHeaders, studioRenderData } from '@/cms/studio-cinematic-req'
 import { escapeHTML } from '../../../../cinematic-homepage/scripts/gallery.mjs'
 import { ContentError } from '@/cms/validate'
-import { defaultTheme } from '@/cms/types'
-import { pages } from '@/content/pages'
+import { isVisualPreview, visualPreviewSite } from '@/cms/visual-preview'
 
 export const dynamic = 'force-dynamic'
 const htmlHeaders = { 'Content-Type':'text/html; charset=utf-8' }
@@ -20,13 +19,9 @@ export async function GET(request:Request) {
   const preview = url.searchParams.get('preview') === '1'
   const studio = preview && url.searchParams.get('studio') === '1'
   let document = await readCinematicTemplate()
-  if (process.env.VERCEL_ENV === 'preview' && process.env.AASHRAYALAYA_VISUAL_PREVIEW === '1') {
+  if (isVisualPreview()) {
     if (preview) notFound()
-    document = renderCinematicPage(document,{
-      pages, theme:{ ...defaultTheme, motion:'standard' },
-      cinematicStudio:{ version:1, chapters:{participate:{scrollScreens:1.65}},
-        photos:{village:{caption:'A hillside village in the Himalayan foothills.'}} },
-    })
+    document = renderCinematicPage(document,visualPreviewSite)
     return new Response(document,{headers:{...htmlHeaders,...studioHeaders}})
   }
   if (preview) {
@@ -50,7 +45,7 @@ export async function GET(request:Request) {
 
 export async function POST(request:Request) {
   const url = new URL(request.url)
-  if (url.searchParams.get('preview') !== '1' || url.searchParams.get('studio') !== '1') notFound()
+  if (isVisualPreview() || url.searchParams.get('preview') !== '1' || url.searchParams.get('studio') !== '1') notFound()
   const payload = await getPayload({config})
   const { user } = await payload.auth({headers:request.headers})
   if (!user || !hasRole(user,'admin','publisher','editor')) notFound()

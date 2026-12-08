@@ -71,7 +71,7 @@ async function checkReelSelection(page) {
 
 async function staffPage() {
   const page = await browser.newPage({ viewport:{width:1440,height:900}, colorScheme:'dark' })
-  await page.goto(new URL('/admin/login', origin).href, {waitUntil:'networkidle'})
+  await page.goto(new URL('/admin/login?manual=1', origin).href, {waitUntil:'networkidle'})
   const toggle = page.getByRole('combobox',{name:'Admin theme'})
   await toggle.selectOption('dark')
   await page.locator('html[data-theme="dark"]').waitFor()
@@ -303,6 +303,27 @@ async function checkClosingLinks(page, width) {
 }
 
 try {
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } })
+    await root(page)
+    await page.locator('html.enhanced').waitFor()
+    await page.locator('.tile img').first().evaluate(img => img.decode())
+    const earlyImages = await page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname)
+      .filter(path => path.startsWith('/cinematic/assets/')))
+    assert.ok(earlyImages.includes('/cinematic/assets/hills.webp'))
+    assert.ok(!earlyImages.some(path => /\/(hands|room|village)\.webp$/.test(path)), 'Later chapter photos should load as the visitor approaches')
+    await page.close()
+  }
+  const fallback = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await fallback.route('**/cinematic/motion.js', route => route.abort())
+  await root(fallback, '/#roots')
+  const still = fallback.locator('#roots .fallback-background')
+  await still.scrollIntoViewIfNeeded()
+  await still.evaluate(img => img.decode())
+  assert.ok(await still.isVisible())
+  await fallback.close()
+
   for (const [width, height] of [[1440, 900], [1024, 600], [768, 1024], [390, 844], [360, 640]]) {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []

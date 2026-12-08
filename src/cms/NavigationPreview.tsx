@@ -5,6 +5,7 @@ import type { FormState } from 'payload'
 import { brandAssets, logoOptions } from '@/content/assets'
 import { isHexColor } from './color'
 import { defaultFooter, defaultFooterGroups, defaultHeaderAction, defaultTheme } from './types'
+import { SearchResultPreview } from './SearchResultPreview'
 import styles from './settings-preview.module.css'
 
 type SiteLink = { label: string; href: string }
@@ -95,12 +96,5 @@ export function SearchPreview() {
     description:readText(fields,'description') || readText(fields,'intro'),
   }))
   const {path,title,description} = JSON.parse(raw)
-  return <section className={styles.panel} aria-label="Search preview">
-    <header><h3>Search preview</h3><p>Example of how a search result could display this page.</p></header>
-    <div className={styles.searchSample}>
-      <small>{path || 'Set the page address'}</small>
-      <strong>{title || 'Add a page heading'}</strong>
-      <p>{description || 'Add a search description.'}</p>
-    </div>
-  </section>
+  return <SearchResultPreview path={path} title={title} description={description}/>
 }

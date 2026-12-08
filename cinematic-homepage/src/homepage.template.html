@@ -7,12 +7,19 @@
 <meta name="description" content="%%DESCRIPTION%%">
 <title>%%TITLE%%</title>
 <link rel="preload" href="%%IMAGE_hills%%" as="image" fetchpriority="high">
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce), (max-height: 520px), (max-width: 359px)').matches &&
+      document.documentElement.dataset.motion !== 'off') {
+    document.documentElement.classList.add('motion-loading');
+    window.addEventListener('load', () => document.documentElement.classList.remove('motion-loading'), { once: true });
+  }
+</script>
 <link rel="stylesheet" href="/cinematic/styles.css">
 </head>
 <body>
 <a class="skip" href="#mission">Skip to our purpose</a>
 <header class="header" id="header">
-  <a class="brand" href="#home">%%BRAND%%</a>
+  <a class="brand" href="#home" aria-label="%%BRAND_NAME%%">%%BRAND%%</a>
   <details class="explore">
     <summary>Explore</summary>
     <nav class="explore-panel" aria-label="Explore the site">
@@ -28,12 +35,12 @@
 <div class="stage" id="stage">
   <div class="photographs" id="photos"></div><div class="reel-guides" aria-hidden="true"><div class="ticks"></div></div><div class="scrim" aria-hidden="true"></div>
   <section class="scene hero-copy" id="home" tabindex="-1" style="--fallback:%%BG_hills%%"><div class="copy"><p class="eyebrow" data-studio-field="home.eyebrow">%%CH0_EYEBROW%%</p><h1 data-studio-field="home.heading">%%CH0_HEADING%%</h1><p data-studio-field="home.body">%%CH0_BODY%%</p><a class="story-link" data-action="purpose" href="#mission">Discover our purpose <span aria-hidden="true">↓</span></a></div></section>
-  <section class="scene story-copy" id="mission" tabindex="-1" style="--fallback:%%BG_portrait%%"><div class="copy"><p class="eyebrow" data-studio-field="mission.eyebrow">%%CH1_EYEBROW%%</p><h2 data-studio-field="mission.heading">%%CH1_HEADING%%</h2><p data-studio-field="mission.body">%%CH1_BODY%%</p></div></section>
+  <section class="scene story-copy" id="mission" tabindex="-1"><img class="fallback-background" src="%%IMAGE_portrait%%" alt="" loading="lazy" decoding="async"><div class="copy"><p class="eyebrow" data-studio-field="mission.eyebrow">%%CH1_EYEBROW%%</p><h2 data-studio-field="mission.heading">%%CH1_HEADING%%</h2><p data-studio-field="mission.body">%%CH1_BODY%%</p></div></section>
   <section class="scene light cards-copy" id="memories" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="memories.eyebrow">%%CH2_EYEBROW%%</p><h2 data-studio-field="memories.heading">%%CH2_HEADING%%</h2><p data-studio-field="memories.body">%%CH2_BODY%%</p></div><div class="fallback-cards" data-gallery="cards"><!--gallery:start-->%%STATIC_GALLERY%%<!--gallery:end--></div></section>
   <section class="scene reel-copy" id="reel" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="reel.eyebrow">%%CH3_EYEBROW%%</p><h2 data-studio-field="reel.heading">%%CH3_HEADING%%</h2><p data-studio-field="reel.body">%%CH3_BODY%%</p></div><div class="fallback-cards" data-gallery="reel"><!--gallery:start-->%%STATIC_GALLERY%%<!--gallery:end--></div><p class="reel-bottom">A glimpse of the life we hope to create &nbsp; / &nbsp; Illustrative photographs</p></section>
-  <section class="scene home-copy" id="home-life" tabindex="-1" style="--fallback:%%BG_room%%"><div class="copy"><p class="eyebrow" data-studio-field="home-life.eyebrow">%%CH4_EYEBROW%%</p><h2 data-studio-field="home-life.heading">%%CH4_HEADING%%</h2><p data-studio-field="home-life.body">%%CH4_BODY%%</p></div></section>
+  <section class="scene home-copy" id="home-life" tabindex="-1"><img class="fallback-background" src="%%IMAGE_room%%" alt="" loading="lazy" decoding="async"><div class="copy"><p class="eyebrow" data-studio-field="home-life.eyebrow">%%CH4_EYEBROW%%</p><h2 data-studio-field="home-life.heading">%%CH4_HEADING%%</h2><p data-studio-field="home-life.body">%%CH4_BODY%%</p></div></section>
   <section class="scene light values-copy" id="values" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="values.eyebrow">%%CH5_EYEBROW%%</p><h2 class="value-lines" data-studio-field="values.heading">%%CH5_HEADING%%</h2><p data-studio-field="values.body">%%CH5_BODY%%</p></div><img class="fallback-photo" data-photo="hands" loading="lazy" src="%%IMAGE_hands%%" alt="Illustrative photograph of a caring gesture"></section>
-  <section class="scene roots-copy" id="roots" tabindex="-1" style="--fallback:%%BG_village%%"><div class="copy"><p class="eyebrow" data-studio-field="roots.eyebrow">%%CH6_EYEBROW%%</p><h2 data-studio-field="roots.heading">%%CH6_HEADING%%</h2><p data-studio-field="roots.body">%%CH6_BODY%%</p></div></section>
+  <section class="scene roots-copy" id="roots" tabindex="-1"><img class="fallback-background" src="%%IMAGE_village%%" alt="" loading="lazy" decoding="async"><div class="copy"><p class="eyebrow" data-studio-field="roots.eyebrow">%%CH6_EYEBROW%%</p><h2 data-studio-field="roots.heading">%%CH6_HEADING%%</h2><p data-studio-field="roots.body">%%CH6_BODY%%</p></div></section>
   <section class="scene light final-copy" id="participate" tabindex="-1"><div class="copy"><p class="eyebrow" data-studio-field="participate.eyebrow">%%CH7_EYEBROW%%</p><h2 data-studio-field="participate.heading">%%CH7_HEADING%%</h2><p data-studio-field="participate.body">%%CH7_BODY%%</p><div class="actions">%%ACTIONS%%</div><p class="micro" data-studio-field="footer.featureNote">%%FEATURE_NOTE%%</p></div><a class="fallback-photo fallback-postcard" data-postcard href="%%IMAGE_village%%" aria-label="Open A sense of belonging"><img loading="lazy" src="%%IMAGE_village%%" alt=""></a></section>
 </div>
 <div class="track" aria-hidden="true"><div class="marker" id="anchor-home" style="--span:%%SPAN_0%%"></div><div class="marker" id="anchor-mission" style="--span:%%SPAN_1%%"></div><div class="marker" id="anchor-memories" style="--span:%%SPAN_2%%"></div><div class="marker" id="anchor-reel" style="--span:%%SPAN_3%%"></div><div class="marker" id="anchor-home-life" style="--span:%%SPAN_4%%"></div><div class="marker" id="anchor-values" style="--span:%%SPAN_5%%"></div><div class="marker" id="anchor-roots" style="--span:%%SPAN_6%%"></div><div class="marker" id="anchor-participate" style="--span:%%SPAN_7%%"></div></div>

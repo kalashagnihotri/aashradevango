@@ -116,3 +116,11 @@ The staff dashboard puts website editing, the saved homepage preview and publica
 The seeded loopback demo supports an opt-in administrator session. A manual sign-in route lets staff rehearse other demo roles. Vercel keeps its standard sign-in.
 
 Chromium verified the dashboard at desktop and phone sizes, keyboard controls, direct entry to the local editor and guest API protection. The Studio browser checks exercised the real animation preview, chapter timing, media changes, autosave, publication and rollback against the local demo database.
+
+## Full-site visual preview and loading · 9 December 2026
+
+The Vercel visual preview uses the same bundled site data for the homepage, interior pages and sitemap. The preview deployment explains its purpose at `/admin`. CMS endpoints and private drafts require a CMS-enabled environment. The public information pages give visitors a useful next step when admissions, visits, volunteering, partnerships, enquiries or giving are closed. Missing pages link to the site directory.
+
+Page Studio previews the search title, path and description as editors type. Its inspector becomes interactive when the browser is ready to process edits. The render, release validation and Media Library use the same visible card selection. When a hidden card precedes a limit, the published placements now include the same photos as the reel.
+
+In three fresh 390 × 844 Chromium contexts, the median transfer through load fell from 1,084 KiB to 440 KiB. The desktop median also reached 440 KiB. The first two camera photos still load at startup. The gallery and later chapter photos start when the visitor approaches them. The browser keeps image fallbacks for reduced motion, no JavaScript and a failed motion script. The transfer measurement is a local lab result.

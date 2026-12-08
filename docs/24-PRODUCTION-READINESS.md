@@ -104,3 +104,10 @@ Work through these tasks on `development`. Review an actual preview after each b
 | 8 | Review the next set of improvements | After the checklist passes, rerun the route and Studio audits. Add concrete regressions and usability gaps to the backlog, ordered by visitor or staff impact. |
 
 Content approvals P0-01 to P0-03, live submissions and payments, and named staff feedback remain separate inputs. Development can complete the rendering, empty states and synthetic rehearsals while those inputs are pending.
+
+### Evidence from the development preview
+
+- The workspace, chapter disclosures, search-result sample and shared visible-card selection are implemented. The settings-by-settings preview inventory is in [Studio specification audit](23-STUDIO-SPEC-AUDIT.md).
+- The homepage now comes in below the 650 KiB first-viewport budget in the cold local Chromium check. Repeat the measurement on the official host and representative phones once those environments are available.
+- Automated browser accessibility scans checked every public route and the missing-page state at desktop and phone widths. Physical-device and assistive-technology testing remain in P0-12.
+- Prioritize a first-time staff session, approved factual copy and contacts, and a rehearsal that uses isolated hosted CMS storage. Those checks still need real participants or separate environment inputs.

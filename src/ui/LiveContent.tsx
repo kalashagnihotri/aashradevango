@@ -44,6 +44,10 @@ export default function LiveContent({page,pages,theme,children}:{page:PageData,p
     const post = (payload:object) => editor.postMessage({...payload, studio:channel, path:page.path}, location.origin)
     function receive(event:MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== editor) return
+      if (channel && event.data?.type === 'studio-page-ready-check' && event.data.channel === channel) {
+        post({type:'payload-live-preview',ready:true})
+        return
+      }
       if (event.data?.type === 'payload-document-event') {
         if (!channel) router.refresh()
         return

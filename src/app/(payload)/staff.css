@@ -375,3 +375,10 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
 }
 .staff-directory a:hover { background: var(--staff-sage); text-decoration: underline; }
 .staff-directory a svg { flex: none; color: var(--staff-pine); }
+
+.staff-visual-preview {
+  max-width: 42rem;
+  margin: 12vh auto 0;
+  padding: 20px;
+  font-family: system-ui, sans-serif;
+}

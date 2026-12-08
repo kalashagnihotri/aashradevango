@@ -87,6 +87,7 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
   const [conflict,setConflict] = useState<Conflict>()
   const [previewState,setPreviewState] = useState<PreviewState>('loading')
   const [frameReady,setFrameReady] = useState(0)
+  const [interactive,setInteractive] = useState(false)
   const [frameKey,setFrameKey] = useState(0)
   const [space,setSpace] = useState(0)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -229,6 +230,8 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
       setPane('inspector')
     }
     window.addEventListener('message',receive)
+    setInteractive(true)
+    frame.current?.contentWindow?.postMessage({type:'studio-page-ready-check',channel},location.origin)
     return () => window.removeEventListener('message',receive)
   },[channel,doc.data.path,mode])
 
@@ -448,7 +451,7 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
         </div>
       </section>
 
-      <aside className={styles.inspector} ref={inspector} aria-labelledby="studio-inspector-title">
+      <aside className={styles.inspector} ref={inspector} aria-labelledby="studio-inspector-title" inert={!interactive}>
         <div className={styles.paneHeader}><h2 id="studio-inspector-title">Inspector</h2></div>
         <div className={styles.inspectorTitle}><span>{section ? sectionLibrary[section.kind][0] : 'Page header'}</span><strong>{section?.title || draft.title}</strong></div>
         <div className={styles.tabs} role="group" aria-label="Inspector settings">

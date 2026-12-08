@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { visibleGalleryCards } from './cinematic-gallery'
 import { join } from 'node:path'
 import { applyGallery, escapeHTML, galleryJSON } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { siteMapSections, type SiteMapPage } from '@/content/site-map'
@@ -79,7 +80,7 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
   }
   const gallery = site.cinematicGallery
   if (gallery || studio?.cardSettings || studio?.photos) {
-    const cards = gallery?.cards.length ? gallery.cards.filter(card => card.enabled !== false).map(card => {
+    const cards = gallery?.cards.length ? visibleGalleryCards(gallery.cards, gallery.count).map(card => {
       const extra = studio?.cardSettings?.[card.id ?? '']
       const placement = { ...framing(extra),placement:extra?.placement }
       if (card.image) {
@@ -90,8 +91,8 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
       const photo = bundled.find(item => item.key === card.photo)
       if (!photo) throw new ContentError('Choose a listed card photograph.')
       return {...photo,id:card.id ?? photo.id,title:card.title,description:card.description,...placement}
-    }) : camera.slice(1).map(photo => ({...photo,...framing(studio?.cardSettings?.[photo.id]),placement:studio?.cardSettings?.[photo.id]?.placement}))
-    document = applyGallery(document,cards.slice(0,gallery?.count ?? cards.length))
+    }) : camera.slice(1, gallery?.count == null ? undefined : 1 + gallery.count).map(photo => ({...photo,...framing(studio?.cardSettings?.[photo.id]),placement:studio?.cardSettings?.[photo.id]?.placement}))
+    document = applyGallery(document,cards)
   }
 
   if (studio?.chapters || studio?.footer) {

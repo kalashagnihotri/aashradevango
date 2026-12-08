@@ -1,13 +1,25 @@
 import { randomUUID } from 'node:crypto'
+import type { ReactNode } from 'react'
 import { database } from './http'
 import { choices, closedIntakeMessage, dayInIndia, FORM_VERSION, intakeTitle, isOpen, NOTICE, noticeText, profiles, profilesHelp, titles, type Kind } from './model'
 import { localDemo, policy } from './storage'
 import { IntakeWizard } from './IntakeWizard'
 import styles from './forms.module.css'
 
+const closedPublicIntake = {
+  admission: {message:'Online admission requests are currently closed.', href:'/admissions', label:'Read the admissions guide'},
+  visit: {message:'Online visit requests are currently closed.', href:'/visit', label:'Read the visit information'},
+  volunteer: {message:'Online volunteer applications are currently closed.', href:'/get-involved', label:'Explore ways to get involved'},
+  partnership: {message:'Online partnership enquiries are currently closed.', href:'/get-involved', label:'Explore ways to get involved'},
+  enquiry: {message:'The online enquiry form is currently closed.', href:'/faq', label:'Read the frequently asked questions'},
+} satisfies Record<Kind, {message: string; href: string; label: string}>
+
 export default async function IntakeForm({ kind }: { kind: Kind }) {
-  const closed = (message: string) => <section className={styles.form}><h2>{titles[kind]}</h2><p>{message}</p></section>
-  if (!localDemo()) return closed('This form is currently information only.')
+  const closed = (message: ReactNode) => <section className={styles.form}><h2>{titles[kind]}</h2><p>{message}</p></section>
+  if (!localDemo()) {
+    const {message, href, label} = closedPublicIntake[kind]
+    return closed(<>{message} <a href={href}>{label}</a>.</>)
+  }
   let settings
   try { settings = await policy(await database(), kind) } catch { return closed('The local example queue is temporarily unavailable. Please try again later.') }
   if (!isOpen(kind, settings.mode)) return closed(closedIntakeMessage)

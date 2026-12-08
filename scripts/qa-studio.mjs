@@ -130,6 +130,17 @@ try {
     await expect.poll(async ()=>(await api('')).draft.gallery.cards.at(-1)?.asset,{timeout:15000}).toBeGreaterThan(0)
     const asset = (await api('')).draft.gallery.cards.at(-1).asset
     await expect.poll(()=>frame.locator('#cinematic-gallery').evaluate(script=>JSON.parse(script.textContent).at(-1)?.alt)).toBe('Studio browser fixture photograph')
+    const chooser = page.getByRole('combobox',{name:'Select photo card'})
+    await chooser.selectOption({index:1})
+    await page.getByLabel('Show this card',{exact:true}).uncheck()
+    await page.getByLabel('Number of cards to show',{exact:true}).selectOption('4')
+    await expect.poll(async ()=>(await api('')).draft.gallery.count).toBe(4)
+    const mediaUsage = () => page.evaluate(async id=>{
+      const response = await fetch(`/api/media/${id}/usage`)
+      if (!response.ok) throw Error('Media usage returned '+response.status)
+      return response.json()
+    },asset)
+    await expect.poll(async ()=>(await mediaUsage()).draft.some(placement=>!placement.hidden && placement.placement.includes('Studio test reel photograph'))).toBe(true)
     const timeline = page.getByRole('region',{name:'Animation timeline'})
     await timeline.getByLabel('Scene',{exact:true}).selectOption('reel')
     await timeline.getByRole('button',{name:'Preview next chapter'}).click()
@@ -158,6 +169,7 @@ try {
     await page.getByRole('button',{name:'Publish reviewed site…'}).click()
     await confirmation.getByRole('button',{name:'Publish website'}).click()
     await expect.poll(async()=>cinematicTitle(await (await guest.request.get(location('/'))).text())).toBe(editTest)
+    await expect.poll(async ()=>(await mediaUsage()).published.some(placement=>placement.placement.includes('Studio test reel photograph'))).toBe(true)
     await page.getByText('Release history',{exact:true}).click()
     await page.getByLabel('Earlier release',{exact:true}).selectOption(String(original.release))
     await page.getByRole('button',{name:'Review rollback'}).click()
@@ -216,11 +228,16 @@ async function checkPages(page,guest) {
     await expect(frame.getByRole('navigation',{name:'On this page'})).toBeVisible()
     await page.getByRole('button',{name:'Advanced',exact:true}).click()
     await page.getByLabel('Short navigation label',{exact:true}).fill('Studio breadcrumb')
+    const searchPreview = page.getByRole('region',{name:'Search preview'})
+    await expect(searchPreview).toContainText('/about')
+    await expect(searchPreview).toContainText(heading)
+    await page.getByLabel('Search description',{exact:true}).fill('Private website search example.')
+    await expect(searchPreview).toContainText('Private website search example.')
     await expect(frame.getByRole('navigation',{name:'Breadcrumb'})).toContainText('Studio breadcrumb')
     await expect.poll(async()=>{
-      const {interiorLayout,contentsNavigation,breadcrumbLabel} = await load()
-      return {interiorLayout,contentsNavigation,breadcrumbLabel}
-    }).toEqual({interiorLayout:'document',contentsNavigation:'show',breadcrumbLabel:'Studio breadcrumb'})
+      const {interiorLayout,contentsNavigation,breadcrumbLabel,description} = await load()
+      return {interiorLayout,contentsNavigation,breadcrumbLabel,description}
+    }).toEqual({interiorLayout:'document',contentsNavigation:'show',breadcrumbLabel:'Studio breadcrumb',description:'Private website search example.'})
     await page.getByRole('button',{name:'Content',exact:true}).click()
     await page.getByRole('button',{name:'Add section',exact:true}).click()
     await page.getByRole('dialog').getByRole('button',{name:/^Notice /}).click()
@@ -233,7 +250,7 @@ async function checkPages(page,guest) {
     await expect.poll(async()=>(await load()).sections.some(row=>row.title==='Studio page section' && row.visible!==false)).toBe(true)
     const publicHtml = await (await guest.request.get(location('/about'))).text()
     assert.equal(cinematicTitle(publicHtml),publicHeading)
-    assert.doesNotMatch(publicHtml,/Studio breadcrumb|data-interior-layout="document"/)
+    assert.doesNotMatch(publicHtml,/Studio breadcrumb|Private website search example|data-interior-layout="document"/)
     await snapshot(page,'studio-interior-editor')
   } finally {
     const saved = await load()
@@ -241,7 +258,7 @@ async function checkPages(page,guest) {
       const response = await page.request.patch(location(`/api/pages/${id}`),{headers:{Origin:origin.origin},data:{
         title:original.title,sections:original.sections,revision:saved.revision,
         interiorLayout:original.interiorLayout??null,contentsNavigation:original.contentsNavigation??null,
-        breadcrumbLabel:original.breadcrumbLabel??null,
+        breadcrumbLabel:original.breadcrumbLabel??null,description:original.description??null,
       }})
       assert.ok(response.ok(),`Page fixture restore returned ${response.status()}`)
     }

@@ -1,4 +1,5 @@
 import cinematicPhotos from '../../cinematic-homepage/config/photos.json'
+import { visibleGalleryCards } from './cinematic-gallery'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrationByUrl, logoOptions } from '@/content/assets'
 import { contrastRatio, isHexColor } from './color'
@@ -240,7 +241,7 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
 export function referencedFiles(site: SiteData) {
   const pageMedia = site.pages.flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])
   const gallery = site.cinematicGallery
-  const cardMedia = gallery?.cards.filter(card => card.enabled !== false).slice(0, gallery.count ?? gallery.cards.length).map(card => card.image) ?? []
+  const cardMedia = visibleGalleryCards(gallery?.cards ?? [], gallery?.count).map(card => card.image)
   const sceneMedia = Object.values(site.cinematicStudio?.photos ?? {}).map(photo => photo?.image)
   return new Set([...pageMedia, ...cardMedia, ...sceneMedia].filter((src): src is string => !!src?.startsWith(uploadPrefix)).map(src => src.slice(uploadPrefix.length)))
 }

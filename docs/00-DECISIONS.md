@@ -150,3 +150,7 @@ Use `aashradevango/development` for the cinematic changes. Keep the approved cha
 ### 9 December 2026 — Staff workspace
 
 Keep frequent website work visible and place operational queues and the complete directory behind native disclosure controls. Reuse the disclosure component in both Studio editors. The optional demo sign-in creates an ordinary Payload session for the seeded administrator on loopback development only. Use manual sign-in to review other roles.
+
+### 9 December 2026 — Full-site visual preview
+
+Use one bundled site fixture across routes for the explicitly enabled Vercel Preview environment. Staff editing and publication rehearsals use the isolated local database. The opening landscape and portrait load first on the cinematic route. Request later photos as the visitor approaches each scene and retain static image fallbacks.

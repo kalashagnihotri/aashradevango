@@ -2,8 +2,18 @@ import {randomUUID} from 'node:crypto'
 import {currentGift,cancelMandate,simulatePayment} from './actions'
 import {policy} from './service'
 import GiftForm from './GiftForm'
-export async function Giving(){const p=await policy();return p.oneTime?<GiftForm requestKey={randomUUID()} recurring={p.recurring}/>:<p className="paper-form">Test giving is currently closed. <a href="/support">Explore other ways to support the mission.</a></p>}
+import {localDemo} from '@/operations/storage'
+export async function Giving() {
+  const settings = await policy()
+  if (settings.oneTime) return <GiftForm requestKey={randomUUID()} recurring={settings.recurring}/>
+  const message = localDemo() ? 'Test giving is currently closed.' : 'Online giving is currently closed.'
+  return <p className="paper-form">{message} <a href="/support">Explore other ways to support the mission.</a></p>
+}
 export async function Result(){
+ if (!localDemo()) return <section className="paper-form">
+   <h2>Giving details unavailable</h2>
+   <p>Online giving is currently closed. <a href="/donate">Check giving availability</a> or <a href="/support">explore other ways to help</a>.</p>
+ </section>
  const g=await currentGift()
  if(!g)return <p className="paper-form">Your private test session is unavailable. <a href="/donate">Start a test gift</a>.</p>
  const captured=g.state==='captured', pending=g.state==='pending'

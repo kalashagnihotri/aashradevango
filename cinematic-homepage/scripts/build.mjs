@@ -56,6 +56,7 @@ export async function render(site,photos,{assetDir=join(root,'public'),informati
   const v={TITLE:escape(seo.title),DESCRIPTION:escape(seo.description),THEME_COLOR:theme.forest,LOCATION:escape(o.location),FOOTER_NOTE:escape(h.footerNote),COPYRIGHT:escape(h.copyright),FEATURE_NOTE:escape(h.featureNote),CHAPTER_NAMES:JSON.stringify(h.chapters.map(c=>c.name)),DEEP_RGB:JSON.stringify(rgb(theme.deep)),PAPER_RGB:JSON.stringify(rgb(theme.paper))};
   const brandName=`<span class="wordmark">${escape(o.wordmark)} <small>${escape(o.subtitle)}</small></span>`;
   if(o.logo && !await fileExists(join(assetDir,o.logo)))throw Error(`Configured logo file missing: ${o.logo}`);
+  v.BRAND_NAME = escape([o.wordmark, o.subtitle].filter(Boolean).join(" "));
   v.BRAND=(o.logo?`<span class="brand-logo"><img src="${localAsset(o.logo)}" width="336" height="309" alt=""></span>`:'<span class="brand-mark" aria-hidden="true">A</span>')+brandName;
   for(const [key,value] of Object.entries(theme))v[`COLOR_${key}`]=value;
   h.chapters.forEach((c,i)=>{v[`CH${i}_EYEBROW`]=escape(c.eyebrow);v[`CH${i}_HEADING`]=heading(c.heading);v[`CH${i}_BODY`]=escape(c.body);v[`SPAN_${i}`]=String(c.scrollScreens);});

@@ -147,20 +147,15 @@ function load(i, priority = 'auto') {
 
 let W = 0, H = 0, mobile = false, positions = [], layouts, raf = 0;
 let chapter = 0, last = -1, enhanced = false, footerVisible = false, focusChapter = null;
-let photoPreloadScheduled = false;
 
-function preloadPhotos() {
-  if (photoPreloadScheduled) return;
-  photoPreloadScheduled = true;
-  load(0, 'high');
-  load(1);
-  tiles[0].img.decode().catch(() => {}).then(() => {
-    if (enhanced) {
-      for (let i = 2; i < tiles.length; i++) load(i, 'low');
-    } else {
-      photoPreloadScheduled = false;
-    }
-  });
+function prepareChapterPhotos(chapter) {
+  if (chapter === 1 || chapter === 2) {
+    // Begin the gallery while the preceding portrait is still on screen.
+    for (const slot of gallerySlots) load(slot, 'low');
+    if (!gallerySlots.length) load(3, 'low');
+  }
+  if (chapter === 3 || chapter === 4) load(2, 'low');
+  if (chapter === 5) load(4, 'low');
 }
 const dots = scenes.map((scene, i) => {
   const link = document.createElement('a');
@@ -426,11 +421,12 @@ function paint() {
   scrim.style.opacity = frame.shade.toFixed(3);
   guides.style.opacity = frame.film.toFixed(3);
 
-  if (chapter !== 0) photos.forEach((_, i) => load(i));
+  if (chapter !== last) prepareChapterPhotos(chapter);
   const stageOffset = Math.min(0, stop - y);
   tiles.forEach((tile, i) => {
     const position = handoff?.photo === i && chapter <= 5 ? handoff.position : photoPosition(photos[i]);
     setPhotoPosition(tile, position);
+    if (frame.a[i].o > 0) load(i);
     renderTile(tile, frame.a[i], stageOffset);
   });
 
@@ -538,7 +534,8 @@ function configure() {
   enhanced = enabled;
   root.classList.toggle('enhanced', enhanced);
   if (enhanced) {
-    preloadPhotos();
+    load(0, 'high');
+    load(1, 'low');
     measure();
   } else {
     stopStudioPlayback();
@@ -795,6 +792,7 @@ window.addEventListener('resize', () => {
 mq.addEventListener('change', configure);
 shortViewport.addEventListener('change', configure);
 root.classList.add('js');
+root.classList.remove('motion-loading');
 applyDeviceOptions();
 configure();
 if (location.hash) navigate(location.hash);

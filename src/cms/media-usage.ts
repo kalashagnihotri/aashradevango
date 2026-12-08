@@ -1,4 +1,5 @@
 import { APIError, type Endpoint } from 'payload'
+import { visibleGalleryCards } from './cinematic-gallery'
 import photos from '../../cinematic-homepage/config/photos.json'
 import { canRelease, hasRole } from './access'
 import type { SiteData } from './types'
@@ -43,12 +44,11 @@ function draftReferences(pages: DraftPage[], website: DraftWebsite | undefined, 
   }
   const gallery = website?.cinematicGallery
   const homepage = { href: adminPath + '/studio/cinematic', page: 'Cinematic homepage' }
-  let enabledCount = 0
+  const visible = new Set(visibleGalleryCards(gallery?.cards ?? [], gallery?.count))
   for (const [index, card] of (gallery?.cards ?? []).entries()) {
-    if (card.enabled !== false) enabledCount += 1
     if (card.asset === id) references.push({
       ...homepage, placement: `Collage and reel · Card ${index + 1} · ${card.title}`,
-      hidden: card.enabled === false || gallery?.count != null && enabledCount > gallery.count,
+      hidden: !visible.has(card),
     })
   }
   for (const photo of photos) {
@@ -77,7 +77,7 @@ function publishedReferences(site: SiteData | undefined, filename: string) {
   }
   const homepage = { href: '/', page: 'Cinematic homepage' }
   const gallery = site?.cinematicGallery
-  for (const [index, card] of (gallery?.cards ?? []).slice(0, gallery?.count ?? gallery?.cards.length).entries()) {
+  for (const [index, card] of visibleGalleryCards(gallery?.cards ?? [], gallery?.count).entries()) {
     if (card.image === source) references.push({ ...homepage, placement: `Collage and reel · Card ${index + 1} · ${card.title}` })
   }
   for (const [key, photo] of Object.entries(site?.cinematicStudio?.photos ?? {})) {

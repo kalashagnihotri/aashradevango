@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { visibleGalleryCards } from './cinematic-gallery'
 import { APIError, createLocalReq, ValidationError, type Payload, type PayloadRequest, type TypedUser } from 'payload'
 import { canRelease } from './access'
 import { releaseChanges, type ReleaseIssue, type ReleaseRecord, type ReleaseReview } from './release-review'
@@ -65,7 +66,7 @@ async function checkAssets(payload: Payload, site: SiteData, req: PayloadRequest
   const warnings: ReleaseIssue[] = []
   const gallery = site.cinematicGallery
   const homepageImages = new Set([
-    ...(gallery?.cards.filter(card => card.enabled !== false).slice(0, gallery.count ?? gallery.cards.length).map(card => card.image) ?? []),
+    ...visibleGalleryCards(gallery?.cards ?? [], gallery?.count).map(card => card.image),
     ...Object.values(site.cinematicStudio?.photos ?? {}).map(photo => photo?.image),
   ])
   for (let offset = 0; offset < filenames.length; offset += 200) {

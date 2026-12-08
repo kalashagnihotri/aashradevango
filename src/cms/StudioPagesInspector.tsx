@@ -8,6 +8,7 @@ import {
   linkProblem, newRowID, sectionLibrary, studioImageUrl,
   type StudioAction, type StudioDraft, type StudioImage, type StudioMedia, type StudioSection, type StudioSummary,
 } from './StudioPagesData'
+import { SearchResultPreview } from './SearchResultPreview'
 import { StaffDisclosure } from './StaffDisclosure'
 import styles from './StudioPages.module.css'
 
@@ -230,6 +231,7 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
       <TextField label="Short navigation label" value={draft.breadcrumbLabel} maxLength={70}
         onChange={breadcrumbLabel => patchPage({breadcrumbLabel},'breadcrumbLabel')}/>
       <TextField label="Search description" value={draft.description} multiline maxLength={400} onChange={description => patchPage({description},'description')}/>
+      <SearchResultPreview path={draft.path} title={draft.title} description={draft.description?.trim() || draft.intro}/>
       <p className={styles.hint}>Use the CMS record to change the page address and review incoming links.</p>
     </> : <>
       <Field label="Section type"><input readOnly value={sectionLibrary[section.kind][0]}/></Field>
