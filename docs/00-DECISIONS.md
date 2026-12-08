@@ -146,3 +146,7 @@ The owner approved the homepage and moved development to the interior pages. The
 ### 8 December 2026 — Cinematic Studio controls and review
 
 Use `aashradevango/development` for the cinematic changes. Keep the approved chapter order and native animation, reuse the Studio inspector and media picker, and let each slot control its source, description, caption and framing. Preserve explicit gallery overrides. The owner chose a visual Vercel preview while retaining the existing production deployment.
+
+### 9 December 2026 — Staff workspace
+
+Keep frequent website work visible and place operational queues and the complete directory behind native disclosure controls. Reuse the disclosure component in both Studio editors. The optional demo sign-in creates an ordinary Payload session for the seeded administrator on loopback development only. Use manual sign-in to review other roles.

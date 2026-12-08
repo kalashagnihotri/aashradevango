@@ -1,10 +1,11 @@
 'use client'
 
 import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { actionKeys, bundledStudioPhotos, chapterKeys, chapterScrollLimits, chapterScrollScreens, cinematicDefaults, originalStudioCards, type CinematicStudio, type StudioAsset, type StudioCard, type StudioChapterKey, type StudioDraft, type StudioPhotoKey } from './studio-cinematic-model'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { StudioFramingFields, StudioMediaPicker, StudioPhotoTextFields } from './StudioCinematicMedia'
+import { StaffDisclosure } from './StaffDisclosure'
 import styles from './studio-cinematic.module.css'
 
 const photoByChapter:Partial<Record<StudioChapterKey,StudioPhotoKey>> = {home:'hills',mission:'portrait','home-life':'room',values:'hands',roots:'village',participate:'village'}
@@ -33,6 +34,7 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
   draft:StudioDraft;change:Change;scene:EditableScene;cardID:string|null;selectCard:(id:string|null)=>void
   assets:StudioAsset[];pages:{path:string;title:string}[];previewScreen:(value:string)=>void
 }) {
+  const galleryDisclosure = useRef<HTMLDetailsElement>(null)
   const [typeScreen,setTypeScreen] = useState<'base'|'tablet'|'phone'>('base')
   const [selectedAssets,setSelectedAssets] = useState<Record<number,StudioAsset>>({})
   function remember(asset?:StudioAsset) {
@@ -101,14 +103,20 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
   const updateCardSettings = (value:NonNullable<CinematicStudio['cardSettings']>[string]) => {
     if (chosen) change(old => ({...old,studio:{...old.studio,cardSettings:{...old.studio.cardSettings,[chosen.id]:value}}}),chosen.id+'-framing')
   }
+  useEffect(() => {
+    if (cardID && galleryDisclosure.current) galleryDisclosure.current.open = true
+  }, [cardID, scene])
+
   const actions = scene === 'home' ? ['purpose'] as const : scene === 'participate' ? actionKeys.slice(1) : []
   return <aside className={styles.inspector} aria-label="Homepage inspector">
     <div className={styles.inspectorTitle}><span>Editing</span><h2>{chapter?.name ?? original?.name ?? 'Footer'}</h2></div>
-    {original && <div className={styles.fields}>
+    {original && <StaffDisclosure key={scene + "-text"} label="Chapter text" className={styles.disclosure} open><div>
       <label>Label above the headline<input id={`studio-${scene}.eyebrow`} maxLength={140}
         value={chapter?.eyebrow ?? original.eyebrow} onChange={e => updateChapter({eyebrow:e.target.value},'eyebrow')}/></label>
       <label>Headline<textarea id={`studio-${scene}.heading`} rows={3}
         value={chapter?.heading?.join('\n') ?? headingLines(original)} onChange={e => updateChapter({heading:e.target.value.split('\n')},'heading')}/></label>
+      <label>Chapter name<input maxLength={80} value={chapter?.name ?? original.name}
+        onChange={e=>updateChapter({name:e.target.value},'name')}/></label>
       <label>Description<textarea id={`studio-${scene}.body`} rows={4} maxLength={2000}
         value={chapter?.body ?? original.body} onChange={e => updateChapter({body:e.target.value},'body')}/></label>
       {chapter && <button className={styles.button} type="button" onClick={() => {
@@ -119,7 +127,7 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
           return {...old,studio:{...old.studio,chapters:remaining}}
         })
       }}><RotateCcw size={15} aria-hidden="true"/> Restore original chapter text</button>}
-    </div>}
+    </div></StaffDisclosure>}
     {scene === 'footer' && <div className={styles.fields}>
       {([{key:'heading',label:'Footer heading',fallback:'Let kindness find a home.'},{key:'note',label:'Footer description',fallback:cinematicDefaults.footerNote},{key:'featureNote',label:'Availability note',fallback:cinematicDefaults.featureNote}] as const)
         .map(({key,label,fallback}) => <label key={key}>{label}
@@ -127,8 +135,8 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
             onChange={e => change(old => ({...old,studio:{...old.studio,footer:{...old.studio.footer,[key]:e.target.value}}}),'footer'+key)}/>
         </label>)}
     </div>}
-    {photoKey && <div key={photoKey} className={styles.fields}>
-      <h3>Chapter photograph</h3>
+    {photoKey && <StaffDisclosure key={scene + "-photo"} className={styles.disclosure} label="Chapter photograph">
+      <div>
       {scene === 'home-life' && <p>Used when a reel card does not carry into this chapter.</p>}
       <StudioMediaPicker value={{asset:photo?.asset,photo:photo?.bundled}} defaultPhoto={photoKey} initialAssets={assets}
         onChange={({asset,photo:bundled},details) => {
@@ -138,7 +146,8 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
       <StudioPhotoTextFields value={photo ?? {}} onChange={updatePhoto}/>
       <StudioFramingFields value={photo ?? {}} defaults={inheritedPhotoCrop(photo?.asset,photo?.bundled ?? photoKey)} title="Crop and screen overrides"
         onScreenChange={previewScreen} onChange={value => updatePhoto(value,'framing')}/>
-    </div>}
+      </div>
+    </StaffDisclosure>}
     {actions.map(key => {
       const action = draft.studio.actions?.[key]
       const href = action?.href ?? actionDefaults[key].href
@@ -146,8 +155,8 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
         ...old,studio:{...old.studio,actions:{...old.studio.actions,[key]:{...old.studio.actions?.[key],...update}}},
       }),group && key+group)
       const targets = [...chapterKeys.map(id=>({path:'#'+id,title:cinematicDefaults.chapters.find(ch=>ch.id===id)?.name ?? id})),...pages]
-      return <details className={styles.disclosure} key={key}>
-        <summary>{actionNames[key]}</summary><div className={styles.fields}>
+      return <StaffDisclosure className={styles.disclosure} key={key} label={actionNames[key]}>
+        <div>
           <label className={styles.check}><input type="checkbox" checked={action?.hidden !== true} onChange={e => set({hidden:!e.target.checked})}/> Show link</label>
           <label>Link label<input id={`studio-action-${key}`} maxLength={80} value={action?.label ?? actionDefaults[key].label} onChange={e => set({label:e.target.value},'label')}/></label>
           <label>Destination<select value={targets.some(t=>t.path===href) ? href : 'external'} onChange={e => set({href:e.target.value==='external' ? '' : e.target.value})}>
@@ -156,10 +165,10 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
           </select></label>
           {!targets.some(t=>t.path===href) && <label>Link address<input type="text" value={href} onChange={e => set({href:e.target.value},'href')}/></label>}
         </div>
-      </details>
+      </StaffDisclosure>
     })}
-    {isGallery && <div className={styles.fields}>
-      <div className={styles.row}><h3>Photo cards</h3><span>{Math.min(shown,draft.gallery.count ?? shown)} shown</span></div>
+    {isGallery && <StaffDisclosure className={styles.disclosure} label={`Photo cards (${Math.min(shown,draft.gallery.count ?? shown)} shown)`} ref={galleryDisclosure} open>
+      <div>
       <label>Number of cards to show<select aria-label="Number of cards to show" value={draft.gallery.count ?? ''} onChange={event => {
         const count = event.target.value === '' ? undefined : Number(event.target.value)
         change(old=>({...old,gallery:{...old.gallery,count}}))
@@ -188,18 +197,19 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
           onChange={({asset,photo},details)=>{remember(details);updateCard({asset,photo})}}/>
         <StudioFramingFields key={chosen.id} value={cardSettings} defaults={inheritedPhotoCrop(chosen.asset ?? undefined,chosen.photo ?? undefined)}
           title="Crop and screen overrides" onScreenChange={previewScreen} onChange={value=>updateCardSettings({...cardSettings,...value})}/>
-        {scene==='memories' && <details className={styles.disclosure}><summary>Card placement</summary><div>
+        {scene==='memories' && <StaffDisclosure className={styles.disclosure} label="Card placement"><div>
           {(['x','y'] as const).map(axis => <label key={axis}>{axis === 'x' ? 'Horizontal' : 'Vertical'} offset (%)
             <input type="number" min="-10" max="10" value={Math.round((cardSettings.placement?.[axis] ?? 0)*100)}
               onChange={e=>updateCardSettings({...cardSettings,placement:{...cardSettings.placement,[axis]:Number(e.target.value)/100}})}/>
           </label>)}
           <label>Rotation offset (degrees)<input type="number" min="-10" max="10" value={cardSettings.placement?.rotation ?? 0}
             onChange={e=>updateCardSettings({...cardSettings,placement:{...cardSettings.placement,rotation:Number(e.target.value)}})}/></label>
-        </div></details>}
+        </div></StaffDisclosure>}
       </div>}
-    </div>}
-    {original && <details className={styles.disclosure}>
-      <summary>Headline size by screen</summary><div className={styles.fields}>
+      </div>
+    </StaffDisclosure>}
+    {original && <StaffDisclosure className={styles.disclosure} label="Headline size by screen">
+      <div>
         <label>Apply headline size to<select aria-label="Apply headline size to" value={typeScreen} onChange={event => {
           const device = event.target.value as typeof typeScreen
           setTypeScreen(device)
@@ -212,10 +222,9 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
           onClick={()=>updateChapter({headingScale:{...chapter?.headingScale,[typeScreen]:undefined}},'heading-scale-reset')}>Use inherited headline size</button>
         <p>{chapter?.headingScale?.[typeScreen] !== undefined ? 'Custom size for this selection.' : 'Uses the current inherited size.'}</p>
       </div>
-    </details>}
-    {original && <details className={styles.disclosure}>
-      <summary>{isGallery ? 'Layout and motion' : 'Chapter timing'}</summary><div className={styles.fields}>
-        <label>Chapter name<input maxLength={80} value={chapter?.name ?? original.name} onChange={e=>updateChapter({name:e.target.value},'name')}/></label>
+    </StaffDisclosure>}
+    {original && <StaffDisclosure key={scene + "-timing"} className={styles.disclosure} label={isGallery ? 'Layout and motion' : 'Chapter timing'}>
+      <div>
         {scene !== 'footer' && timing && <>
           <label>Scroll length (screens)<input key={scene+':'+timing.screens} type="number" min={timing.min} max={timing.max} step=".05"
             defaultValue={timing.screens}
@@ -254,6 +263,6 @@ export function StudioCinematicInspector({draft,change,scene,cardID,selectCard,a
             <option value="inherit">Use website motion setting</option><option value="static">Show static photos</option></select></label>
         </>}
       </div>
-    </details>}
+    </StaffDisclosure>}
   </aside>
 }

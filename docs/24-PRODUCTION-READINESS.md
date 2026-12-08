@@ -87,3 +87,20 @@ For the applicable privacy obligations and senior citizen home requirements, hav
 2. Verify media and production gates for domain, indexing rules, staff access, backups, CI, and browser quality (P0-05 and P0-07 to P0-12).
 3. Review public pages against the approved CMS revision, test alerts and take the final launch decision (P0-13).
 4. Open operations one feature at a time. Keep the general transition editor, additional device overrides, bulk media tools, detailed analytics and other [deferred Studio improvements](23-STUDIO-SPEC-AUDIT.md) in their existing backlog.
+
+## Implementation backlog · 9 December 2026
+
+Work through these tasks on `development`. Review an actual preview after each batch. Reopen a task if regression checks expose a gap, then continue with the next eligible task.
+
+| Order | Task | Acceptance |
+|---|---|---|
+| 1 | Make the staff dashboard easier to scan | Show the daily editing and publication actions first. Keep the role-scoped intake and full record directory discoverable without opening both by default. Verify navigation, keyboard, small screens and role visibility. |
+| 2 | Simplify Homepage Studio and Interior Pages | Group edit controls by purpose, preserve the current selection and keep the real preview visible. Provide an obvious path to copy, media, layout, motion and less common settings. Test one complete draft edit on desktop and phone, including undo and save feedback. |
+| 3 | Audit and close preview gaps | Inventory editor fields by their owning screen. For each visual or behavioral config, test the unsaved value in the real preview or a representative interaction preview. Include typography, theme, CTA configuration, device crops, chapter and reel timing, section order, forms, and inherited defaults. Keep preview mutations isolated from published state. |
+| 4 | Improve media and release checks | Correct disabled-card usage counts, surface broken links and missing photo descriptions, and make publish blockers link to their exact editor. Verify approval, publication and rollback with synthetic media. Evaluate bulk media and responsive variants against actual editor use. |
+| 5 | Measure and improve loading | Record cold desktop and phone request breakdowns for the homepage and every major layout. Prioritize the first image, eliminate unnecessary eager bytes, and defer below-the-fold media or motion. Compare repeatable measurements against the 650 KiB mobile first-viewport budget and preserve motion and fallback behavior. |
+| 6 | Finish and verify the public routes | Check each route in the page-by-page scope above at phone, tablet and desktop sizes. Verify headings and page actions, navigation, empty and error states, closed forms, keyboard focus, reduced motion, and media fallbacks. Keep official facts and policy copy under owner review where evidence is still required. |
+| 7 | Verify the release candidate | Run the build, lint, type checks, unit tests, accessibility checks and browser workflows. Push each reviewed batch and verify a Vercel preview. Keep the live deployment and real operations separate from preview tests. |
+| 8 | Review the next set of improvements | After the checklist passes, rerun the route and Studio audits. Add concrete regressions and usability gaps to the backlog, ordered by visitor or staff impact. |
+
+Content approvals P0-01 to P0-03, live submissions and payments, and named staff feedback remain separate inputs. Development can complete the rendering, empty states and synthetic rehearsals while those inputs are pending.

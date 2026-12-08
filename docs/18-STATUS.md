@@ -108,3 +108,11 @@ Each of the five photo slots can use any bundled photograph or a Media Library i
 The Vercel `development` preview is visual-only by request. Its branch-scoped Preview configuration keeps it disconnected from the live database, and the homepage uses bundled content and sample closing settings. Payload editing, approval and release verification use the isolated local database.
 
 Local verification passed the production build, lint, application tests, cinematic unit tests, Studio browser checks and the cinematic browser suite. The preview saved and rendered edited scene timing and photo metadata, exercised all eight chapters in both directions, and preserved the prior release through draft changes and rollback. The cinematic suite checked five animated viewport sizes, mobile Explore navigation, reduced motion, keyboard focus, 320-pixel and no-JavaScript fallbacks, and gallery layouts with up to eight cards.
+
+## Staff workspace and chapter inspector · 9 December 2026
+
+The staff dashboard puts website editing, the saved homepage preview and publication first. Staff can expand Foundation management and All admin tools when they need them. Access still follows the signed-in role. The cinematic inspector keeps chapter text open initially and groups photos, links, headline size and timing under expandable headings. Selecting text or a link in the canvas opens its group and focuses its field. Selecting a gallery card opens its settings.
+
+The seeded loopback demo supports an opt-in administrator session. A manual sign-in route lets staff rehearse other demo roles. Vercel keeps its standard sign-in.
+
+Chromium verified the dashboard at desktop and phone sizes, keyboard controls, direct entry to the local editor and guest API protection. The Studio browser checks exercised the real animation preview, chapter timing, media changes, autosave, publication and rollback against the local demo database.

@@ -73,6 +73,15 @@ export function StudioCinematic({initial,allowPublish}:{
   },[])
 
   useEffect(() => {
+    function focusInspectorField(id: string) {
+      requestAnimationFrame(() => {
+        const field = document.getElementById(id)
+        const group = field?.closest('details')
+        if (group) group.open = true
+        field?.focus()
+      })
+    }
+
     function receive(event:MessageEvent) {
       if (event.origin !== location.origin || event.source !== preview.current?.contentWindow) return
       const packet = event.data
@@ -99,14 +108,9 @@ export function StudioCinematic({initial,allowPublish}:{
           selected.current = 'footer'
           setInspect(true)
         }
-        requestAnimationFrame(()=>document.getElementById('studio-'+packet.field)?.focus())
+        focusInspectorField('studio-' + packet.field)
       }
-      if (typeof packet.action === 'string') requestAnimationFrame(()=> {
-        const field = document.getElementById('studio-action-'+packet.action)
-        const panel = field?.closest('details')
-        if (panel) panel.open = true
-        field?.focus()
-      })
+      if (typeof packet.action === 'string') focusInspectorField('studio-action-' + packet.action)
     }
     window.addEventListener('message',receive)
     return () => window.removeEventListener('message',receive)

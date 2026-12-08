@@ -8,6 +8,7 @@ import {
   linkProblem, newRowID, sectionLibrary, studioImageUrl,
   type StudioAction, type StudioDraft, type StudioImage, type StudioMedia, type StudioSection, type StudioSummary,
 } from './StudioPagesData'
+import { StaffDisclosure } from './StaffDisclosure'
 import styles from './StudioPages.module.css'
 
 export const studioTabs = ['Content','Layout','Appearance','Media','Motion','Advanced'] as const
@@ -85,11 +86,10 @@ function Destination({ label, value, onChange, pages, name }: {
 function ActionFields({ value, label, onChange, pages, name }: {
   value?:StudioAction|null; label:string; onChange:(value:StudioAction) => void; pages:StudioSummary[]; name:string
 }) {
-  return <details className={styles.group} data-editor-group={name}>
-    <summary>{label}</summary>
+  return <StaffDisclosure className={styles.group} data-editor-group={name} label={label}>
     <TextField label="Button label" name={name} value={value?.label} maxLength={100} onChange={label => onChange({...value,label})}/>
     <Destination label="Button destination" value={value?.href} onChange={href => onChange({...value,href})} pages={pages}/>
-  </details>
+  </StaffDisclosure>
 }
 
 const bundledOptions = bundledImages.map(url => [
@@ -183,11 +183,10 @@ export function StudioInspector({draft,section,tab,pages,media,patchPage,patchSe
       <TextField label={pathway ? 'Accessible section label' : 'Section heading'} name="title" value={section.title} required maxLength={220} onChange={title => patchSection({title},'title')}/>
       {!pathway && <>
         <TextField label="Section text" name="body" value={section.body} multiline maxLength={8000} onChange={body => patchSection({body},'body')}/>
-        <details data-editor-group="label" className={styles.group}>
-          <summary>Section link</summary>
+        <StaffDisclosure data-editor-group="label" className={styles.group} label="Section link">
           <TextField label="Link label" name="label" value={section.label} maxLength={100} onChange={label => patchSection({label},'label')}/>
           <Destination label="Link destination" value={section.href} pages={pages} onChange={href => patchSection({href},'href')}/>
-        </details>
+        </StaffDisclosure>
       </>}
       {canUseEntries && <EntryFields section={section} pages={pages} media={media} patch={patchSection}/>}
     </>)}

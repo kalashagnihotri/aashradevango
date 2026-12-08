@@ -28,6 +28,8 @@ Keep that terminal open. In a second terminal from this folder:
 
 Sign in with `DEV_ADMIN_EMAIL` and the generated `DEV_ADMIN_PASSWORD` from your local `.env`. Open the file in your editor to copy the password. Setup creates it with restricted file permissions. The initial administrator and example staff are seeded from the terminal. Demo accounts for editing, publication, operations, finance and observation use the corresponding role name at `example.test` and the same generated demo password. Preserve your `.env` with its matching local database.
 
+For the loopback development demo, set `AASHRAYALAYA_LOCAL_ADMIN_AUTO_LOGIN=1` in `.env` to open the workspace with the seeded administrator account. Use `/admin/login?manual=1` to choose a demo role. Vercel deployments use standard sign-in.
+
 The staff dashboard has links to content, publication, intake availability and finance. Use an operations account for individual cases, assignment and results. An administrator or publisher can release and restore website revisions. The giving policy controls only the local simulator. The donor flow accepts a predefined fictional identity and never prompts for payment credentials.
 
 ## Work on the homepage

@@ -260,7 +260,6 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
   border-block-end: 1px solid var(--staff-gold);
 }
 .staff-heading h1 { margin: 4px 0 0; font-size: clamp(26px, 4vw, 32px); font-weight: 650; line-height: 1.2; }
-.staff-heading p { margin: 0; font-weight: 600; color: var(--staff-muted); }
 .staff-secondary {
   min-height: 44px;
   padding: 6px 12px;
@@ -280,7 +279,7 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
   background: var(--staff-sage);
 }
 .staff-website-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.staff-website-header h2, .staff-foundation h2 { margin: 0; font-size: 22px; }
+.staff-website-header h2 { margin: 0; font-size: 22px; }
 .staff-publish-section h3 { margin: 0; font-size: 18px; }
 .staff-release-label {
   display: inline-flex;
@@ -334,6 +333,32 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
   border-radius: 8px;
   background: var(--staff-surface);
 }
+.staff-disclosure {
+  margin-block-end: 12px;
+  border: 1px solid var(--staff-border);
+  border-radius: 10px;
+  background: var(--staff-surface);
+}
+.staff-disclosure > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px clamp(14px, 2vw, 22px);
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--staff-pine);
+  cursor: pointer;
+  list-style: none;
+}
+.staff-disclosure > summary::-webkit-details-marker { display: none; }
+.staff-disclosure > summary:hover { background: var(--staff-sage); }
+.staff-disclosure > summary svg { flex: none; }
+.staff-disclosure[open] > summary svg { transform: rotate(180deg); }
+.staff-disclosure-content { padding: 6px clamp(14px, 2vw, 22px) 16px; }
+.staff-disclosure-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff-disclosure .staff-directory { margin-block-start: 0; }
 .staff-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 16px 22px; margin-block-start: 22px; }
 .staff-directory section { min-width: 0; }
 .staff-directory h2 { margin: 0 0 8px; font-size: 16px; }

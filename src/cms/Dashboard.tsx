@@ -1,12 +1,14 @@
 import { Link } from '@payloadcms/ui'
 import type { NavGroupType } from '@payloadcms/ui/shared'
-import { ArrowRight, ArrowUpRight, Clapperboard, Files, Images, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Clapperboard, Files, Images, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { Payload, SanitizedPermissions, TypedUser, Where } from 'payload'
 import { dayInIndia, queues } from '@/operations/model'
 import { canRelease, hasRole } from './access'
 import HomepagePreview from './HomepagePreview'
 import ReleaseControls from './ReleaseControls'
 import { intakeDestination, staffEntityLabel, staffGroupLabel, studioDestinations } from './StudioCommand'
+import { StaffDisclosure } from './StaffDisclosure'
 import { latestRelease } from './store'
 
 type DashboardProps = {
@@ -25,6 +27,34 @@ const reviewQueues = [
 
 const releaseDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })
 
+type WorkspaceTask = {
+  href: string
+  label: string
+  description: string
+  icon?: LucideIcon
+  detail?: number | string
+}
+
+function WorkspaceTasks({ tasks, className }: { tasks: WorkspaceTask[]; className: string }) {
+  return <ul className={className}>{tasks.map(({ href, label, description, icon: Icon, detail }) =>
+    <li key={href}>
+      <Link href={href} prefetch={false}>
+        {Icon && <Icon aria-hidden="true" size={19}/>}
+        <span><strong>{label}</strong><small>{description}</small></span>
+        {detail !== undefined && <span className="staff-queue-count">{detail}</span>}
+        <ArrowRight aria-hidden="true" size={16}/>
+      </Link>
+    </li>,
+  )}</ul>
+}
+
+function WorkspaceDisclosure({ title, open = false, children }: { title: string; open?: boolean; children: ReactNode }) {
+  const label = <><span>{title}</span><ChevronDown aria-hidden="true" size={18}/></>
+  return <StaffDisclosure className="staff-disclosure" open={open} label={label}>
+    <div className="staff-disclosure-content">{children}</div>
+  </StaffDisclosure>
+}
+
 export default async function Dashboard({ payload, user, permissions, navGroups = [] }: DashboardProps) {
   if (!user || !payload || !permissions) return null
   const admin = payload.config.routes.admin
@@ -33,6 +63,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
   const inbox = intakeDestination(user,permissions,admin)
   const canEditWebsite = !!permissions.globals?.website?.update
   const publisher = canRelease(user)
+  const finance = hasRole(user, 'admin', 'finance')
   const canSeeWebsite = canEditWebsite || allowed.has('site-releases')
   const [head, counts] = await Promise.all([
     canSeeWebsite ? latestRelease(payload) : undefined,
@@ -74,7 +105,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
 
   return <main className="staff-main" id="staff-workspace">
     <header className="staff-heading">
-      <div><p>Aashrayalaya Seva Foundation</p><h1>Staff workspace</h1></div>
+      <h1>Staff workspace</h1>
       <Link className="staff-secondary" href="/" prefetch={false}>View live website <ArrowUpRight aria-hidden="true" size={16}/></Link>
     </header>
 
@@ -91,15 +122,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
         </div>
         {canEditWebsite && <HomepagePreview />}
       </header>
-      {shortcuts.length > 0 && <ul className="staff-editor-links">{shortcuts.map(({ href, label, description, icon: Icon }) =>
-        <li key={href}>
-          <Link href={href} prefetch={false}>
-            <Icon aria-hidden="true" size={19}/>
-            <span><strong>{label}</strong><small>{description}</small></span>
-            <ArrowRight aria-hidden="true" size={16}/>
-          </Link>
-        </li>,
-      )}</ul>}
+      {shortcuts.length > 0 && <WorkspaceTasks tasks={shortcuts} className="staff-editor-links"/>}
       {publisher && <div id="staff-publication" className="staff-publish-section">
         <h3>Publication</h3>
         <ReleaseControls revision={Number(head?.revision ?? 0)} history={history.map(row => ({
@@ -112,31 +135,26 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
       </div>}
     </section>}
 
-    {(counts.length > 0 || inbox) && <section className="staff-workspace staff-foundation" aria-labelledby="foundations-workspace-title">
-      <h2 id="foundations-workspace-title">Foundation Management</h2>
-      {inbox && <Link className="staff-secondary" href={inbox.href} prefetch={false}>Open intake inbox <ArrowRight aria-hidden="true" size={16}/></Link>}
-      <ul className="staff-queue-list">{counts.map(({ slug, label, description, count, url }) =>
-        <li key={slug}>
-          <Link href={url} prefetch={false}>
-            <span><strong>{label}</strong><small>{description}</small></span>
-            <span className="staff-queue-count">{count ?? 'Unavailable'}</span>
-            <ArrowRight aria-hidden="true" size={16}/>
-          </Link>
-        </li>,
-      )}</ul>
-    </section>}
-    {hasRole(user, 'admin', 'finance') && <p>
-      <Link className="staff-secondary" href="/finance-office" prefetch={false}>Open finance desk <ArrowRight aria-hidden="true" size={16}/></Link>
-    </p>}
-    {directory.length > 0 && <div className="staff-directory">{directory.map(group =>
-      <section key={group.label}>
-        <h2>{group.label === 'Website' ? 'Website records' : staffGroupLabel(group.label)}</h2>
-        <ul>{group.entities.map(entity => <li key={entity.slug}>
-          <Link href={`${admin}/${entity.type}/${entity.slug}`} prefetch={false}>
-            {staffEntityLabel(entity)} <ArrowRight aria-hidden="true" size={14}/>
-          </Link>
-        </li>)}</ul>
-      </section>,
-    )}</div>}
+    {(counts.length > 0 || inbox || finance) && <WorkspaceDisclosure title="Foundation management" open={!canSeeWebsite}>
+      <div className="staff-disclosure-actions">
+        {inbox && <Link className="staff-secondary" href={inbox.href} prefetch={false}>Open intake inbox <ArrowRight aria-hidden="true" size={16}/></Link>}
+        {finance && <Link className="staff-secondary" href="/finance-office" prefetch={false}>Open finance desk <ArrowRight aria-hidden="true" size={16}/></Link>}
+      </div>
+      {counts.length > 0 && <WorkspaceTasks className="staff-queue-list" tasks={counts.map(({ label, description, count, url }) => ({
+        href: url, label, description, detail: count ?? 'Unavailable',
+      }))}/>}
+    </WorkspaceDisclosure>}
+    {directory.length > 0 && <WorkspaceDisclosure title="All admin tools" open={!canSeeWebsite && !inbox && !finance}>
+      <div className="staff-directory">{directory.map(group =>
+        <section key={group.label}>
+          <h2>{group.label === 'Website' ? 'Website records' : staffGroupLabel(group.label)}</h2>
+          <ul>{group.entities.map(entity => <li key={entity.slug}>
+            <Link href={`${admin}/${entity.type}/${entity.slug}`} prefetch={false}>
+              {staffEntityLabel(entity)} <ArrowRight aria-hidden="true" size={14}/>
+            </Link>
+          </li>)}</ul>
+        </section>,
+      )}</div>
+    </WorkspaceDisclosure>}
   </main>
 }
