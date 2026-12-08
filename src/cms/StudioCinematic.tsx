@@ -23,7 +23,7 @@ export function StudioCinematic({initial,allowPublish}:{
   const [editing,setEditing] = useState(false)
   const [inspect,setInspect] = useState(true)
   const [pane,setPane] = useState<'chapters'|'preview'|'inspector'>('preview')
-  const [timeline,setTimeline] = useState(true)
+  const [timeline,setTimeline] = useState(false)
   const [frameStatus,setFrameStatus] = useState('Loading the homepage…')
   const [reload,setReload] = useState(0)
   const [area,setArea] = useState({width:0,height:0})

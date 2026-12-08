@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium, expect } from '@playwright/test'
+import axe from 'axe-core'
 
 const origin = new URL(process.env.APP_ORIGIN || 'http://127.0.0.1:3001')
 assert.ok(['127.0.0.1','localhost','[::1]'].includes(origin.hostname))
@@ -27,7 +28,7 @@ try {
     await page.setViewportSize({width,height:900})
     for (const [layout,paths] of Object.entries(layouts)) {
       for (const path of paths) {
-        const response = await page.goto(new URL(path,origin).href)
+        const response = await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded'})
         assert.equal(response.status(),200,`${path} at ${width}px`)
         await expect(page.locator('main h1'),`${path} at ${width}px`).toHaveCount(1)
         await expect(page.locator('main > .interior')).toHaveAttribute('data-interior-layout',layout)
@@ -37,12 +38,20 @@ try {
         const size = await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:innerWidth}))
         assert.ok(size.actual <= size.viewport,`${path} overflows at ${width}px (${size.actual}px)`)
 
-        if (captures && representative.includes(path) && width !== 768) {
-          await page.locator('main img').evaluateAll(images=>{
-            for (const image of images) image.loading = 'eager'
+        if (representative.includes(path) && width !== 768) {
+          await page.addScriptTag({content:axe.source})
+          const violations = await page.evaluate(async () => {
+            const result = await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})
+            return result.violations.map(issue=>issue.id)
           })
-          await expect.poll(()=>page.locator('main img').evaluateAll(images=>images.every(image=>image.complete && image.naturalWidth>0))).toBe(true)
-          await page.screenshot({path:`${captures}/${path.slice(1)}-${width}.png`,fullPage:true})
+          assert.deepEqual(violations,[],`${path} at ${width}px has accessibility violations`)
+          if (captures) {
+            await page.locator('main img').evaluateAll(images=>{
+              for (const image of images) image.loading = 'eager'
+            })
+            await expect.poll(()=>page.locator('main img').evaluateAll(images=>images.every(image=>image.complete && image.naturalWidth>0))).toBe(true)
+            await page.screenshot({path:`${captures}/${path.slice(1)}-${width}.png`,fullPage:true})
+          }
         }
       }
     }
@@ -68,6 +77,11 @@ try {
   await section.click()
   assert.equal(new URL(page.url()).hash,anchor)
   await expect(page.locator(anchor)).toBeVisible()
+  const unavailable = await page.goto(new URL('/qa-missing-public-page',origin).href)
+  assert.equal(unavailable.status(),404)
+  await expect(page.getByRole('heading',{name:'Page unavailable',exact:true})).toBeVisible()
+  await page.getByRole('link',{name:'Browse all pages'}).click()
+  await expect(page).toHaveURL(new URL('/sitemap',origin).href)
   console.log('Interior browser checks passed across 27 routes at desktop, tablet and phone widths, including mobile keyboard navigation, breadcrumbs, section links and photograph loading.')
 } finally {
   await browser.close()
