@@ -116,10 +116,13 @@ export function StudioCommandPalette({ destinations, staffID }: { destinations: 
   }
 
   return <>
-    <button className="staff-command-trigger" type="button" aria-label="Search admin" aria-haspopup="dialog"
-      aria-keyshortcuts="Control+K Meta+K" title="Search admin (Ctrl or Command + K)" onClick={openSearch}>
-      <Search size={17} aria-hidden="true" /><span>Search</span><kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
-    </button>
+    <span className="staff-command-entry">
+      <button className="staff-command-trigger" type="button" aria-label="Search admin" aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K" title="Search admin (Ctrl or Command + K)" onClick={openSearch}>
+        <Search size={17} aria-hidden="true" /><span>Search</span>
+      </button>
+      <kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
+    </span>
     <dialog ref={dialog} className="staff-command" aria-labelledby={title} onKeyDown={handleNavigation}>
       <header>
         <h2 id={title}>Search admin</h2>

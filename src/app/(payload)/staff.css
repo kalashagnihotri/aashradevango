@@ -123,7 +123,14 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
   outline: var(--accessibility-outline);
   outline-offset: 2px;
 }
-.staff-command-trigger kbd {
+.staff-command-entry { position: relative; display: inline-flex; }
+.staff-command-entry .staff-command-trigger { padding-inline-end: 5.25rem; }
+.staff-command-entry kbd {
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
   padding-inline: 5px;
   border-radius: 4px;
   background: var(--staff-sage);
@@ -142,8 +149,8 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
 }
 .login__form + .staff-theme-control { margin-block-start: 12px; }
 @media (max-width: 520px) {
-  .staff-command-trigger { justify-content: center; }
-  .staff-command-trigger span, .staff-command-trigger kbd { display: none; }
+  .staff-command-entry .staff-command-trigger { justify-content: center; padding-inline-end: 10px; }
+  .staff-command-trigger span, .staff-command-entry kbd { display: none; }
   .app-header__step-nav-wrapper { flex: 1; min-width: 0; width: auto; overflow-x: auto; }
   .app-header__actions-wrapper { flex: none; margin-right: 8px; }
   .nav__header { max-width: calc(100vw - var(--gutter-h)); }
