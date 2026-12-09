@@ -6,6 +6,7 @@ export const SiteTraffic: CollectionConfig = {
   slug: 'site-traffic',
   admin: { hidden: true },
   access: { read: deny, create: deny, update: deny, delete: deny },
+  lockDocuments: false,
   timestamps: false,
   indexes: [{ fields: ['day', 'path', 'source'], unique: true }],
   fields: [
