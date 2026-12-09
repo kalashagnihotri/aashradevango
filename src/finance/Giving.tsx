@@ -1,27 +1,80 @@
-import {randomUUID} from 'node:crypto'
-import {currentGift,cancelMandate,simulatePayment} from './actions'
-import {policy} from './service'
+import { randomUUID } from 'node:crypto'
+import { headers } from 'next/headers'
+import { CheckCircle2, Download } from 'lucide-react'
+import { testEnvironment } from '@/operations/storage'
+import { FormCard, FormProgress, FormSummary } from '@/ui/TaskForm'
+import styles from '@/ui/task-form.module.css'
+import { cancelMandate, currentGift, resetGift, simulatePayment } from './actions'
 import GiftForm from './GiftForm'
-import {localDemo} from '@/operations/storage'
-export async function Giving({ availablePaths }: { availablePaths: ReadonlySet<string> }) {
-  const settings = await policy()
-  if (settings.oneTime && availablePaths.has('/donate/result') && availablePaths.has('/donation-policy')) {
-    return <GiftForm requestKey={randomUUID()} recurring={settings.recurring}/>
-  }
-  const message = localDemo() ? 'Test giving is currently closed.' : 'Online giving is currently closed.'
-  return <p className="paper-form">{message}{availablePaths.has('/support') && <> <a href="/support">Explore other ways to support the mission.</a></>}</p>
+import { policy } from './service'
+
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
+const stages = ['Amount', 'Simulate', 'Receipt'] as const
+
+type Gift = {
+  donor: string; amount: number; state: string; frequency: string; receipt: string | null;
+  mandate: string; refunded: number; created_at: Date | string;
 }
+
+export async function Giving({ availablePaths, previewOnly = false }: { availablePaths: ReadonlySet<string>; previewOnly?: boolean }) {
+  const scope = previewOnly ? undefined : testEnvironment(await headers())
+  if (scope === 'hosted') {
+    const gift = await currentGift()
+    if (gift) return <GiftResult gift={gift} hosted />
+  }
+  const available = scope === 'hosted' || (scope === 'local' && availablePaths.has('/donate/result') && availablePaths.has('/donation-policy'))
+  const settings = available ? await policy(scope) : { oneTime: false, recurring: false }
+  if (previewOnly || settings.oneTime) return <FormCard title="Try a donation" description="Choose an amount and use the simulator to try the payment flow.">
+    <GiftForm requestKey={randomUUID()} recurring={settings.recurring} showFrequency={scope === 'local'}
+      showTerms={availablePaths.has('/donation-policy')} preview={previewOnly}/>
+  </FormCard>
+  return <FormCard title="Giving availability" test={false}>
+    <p>{scope === 'local' ? 'Test giving is currently closed.' : 'Online giving is currently closed.'}
+      {availablePaths.has('/support') && <> <a href="/support">Explore other ways to support the mission.</a></>}</p>
+  </FormCard>
+}
+
 export async function Result({ availablePaths }: { availablePaths: ReadonlySet<string> }) {
- const givingAvailable = availablePaths.has('/donate')
- if (!localDemo()) return <section className="paper-form">
-   <h2>Giving details unavailable</h2>
-   <p>Online giving is currently closed.{givingAvailable && <> <a href="/donate">Check giving availability.</a></>}
-     {availablePaths.has('/support') && <> <a href="/support">Explore other ways to help.</a></>}</p>
- </section>
- const g=await currentGift()
- if(!g)return <p className="paper-form">Your private test session is unavailable.{givingAvailable && <> <a href="/donate">Start a test gift.</a></>}</p>
- const captured=g.state==='captured', pending=g.state==='pending'
- return <article className="paper-form receipt"><p className="kicker">Local payment simulator</p><h2>{pending?'Review your test gift':captured?'Test gift acknowledgement':'Payment declined'}</h2>
- <p>{g.donor} · {g.frequency==='monthly'?'Monthly giving':'One-time gift'}</p><strong className="amount">{new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(g.amount/100)}</strong><p>General fund · Domestic test funds</p>
- {pending?<form action={simulatePayment} className="button-row"><button className="primary" name="outcome" value="captured">Simulate success</button><button className="secondary" name="outcome" value="failed">Simulate decline</button></form>:captured?<><p>Receipt ASF-TEST-{g.receipt} · {new Date(g.created_at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</p><p>Issued by Aashrayalaya Seva Foundation for a simulated transaction. This acknowledgement has no monetary or tax value.</p>{g.refunded>0&&<p>Refunded ₹{g.refunded/100}</p>}{g.frequency==='monthly'&&<p>Mandate status: {g.mandate}</p>}{g.mandate==='active'&&<form action={cancelMandate}><input type="hidden" name="key" value={randomUUID()}/><button className="secondary">Cancel test mandate</button></form>}<a href="/api/sandbox/receipt">Download acknowledgement</a></>:<p>No receipt was issued.{givingAvailable && <> <a href="/donate">Try another test gift.</a></>}</p>}</article>
+  const scope = testEnvironment(await headers())
+  const gift = scope ? await currentGift() : null
+  if (gift) return <GiftResult gift={gift} hosted={scope === 'hosted'}/>
+  return <FormCard title="Giving details unavailable" test={Boolean(scope)}>
+    <p>{scope ? 'Your test gift session has expired.' : 'Online giving is currently closed.'}
+      {availablePaths.has('/donate') && <> <a href="/donate">Return to the giving page.</a></>}</p>
+  </FormCard>
+}
+
+function GiftResult({ gift, hosted }: { gift: Gift; hosted: boolean }) {
+  const captured = gift.state === 'captured'
+  const pending = gift.state === 'pending'
+  const title = pending ? 'Review your test gift' : captured ? 'Test gift acknowledgement' : 'Payment declined'
+  const details = [
+    { label: 'Amount', value: money.format(gift.amount / 100) },
+    { label: 'Sample supporter', value: gift.donor },
+    { label: 'Frequency', value: gift.frequency === 'monthly' ? 'Monthly' : 'One time' },
+    { label: 'Status', value: pending ? 'Ready to simulate' : captured ? 'Simulated payment complete' : 'Simulated decline' },
+  ]
+  return <FormCard title={title} description={pending ? 'Choose a simulated outcome. This checkout uses fictional funds.' : undefined}>
+    <div className={styles.flow}>
+      <FormProgress steps={stages} current={pending ? 1 : 2}/>
+      <FormSummary rows={details}/>
+      {pending && <form className={styles.buttons} action={simulatePayment}>
+        <button className={styles.primary} name="outcome" value="captured">Simulate success</button>
+        <button className={styles.secondary} name="outcome" value="failed">Simulate decline</button>
+      </form>}
+      {captured && <section className={styles.receipt} aria-label="Test receipt">
+        <CheckCircle2 size={25} aria-hidden="true"/>
+        <p>Reference <strong className={styles.reference}>ASF-TEST-{gift.receipt}</strong></p>
+        <p>This acknowledgement records a simulation and has no monetary or tax value.</p>
+        {gift.refunded > 0 && <p>Simulated refund {money.format(gift.refunded / 100)}</p>}
+        {gift.frequency === 'monthly' && <p>Mandate status {gift.mandate}</p>}
+        <div className={styles.buttons}><a className={styles.secondary} href="/api/sandbox/receipt"><Download size={17} aria-hidden="true"/> Download acknowledgement</a></div>
+      </section>}
+      {!hosted && captured && gift.frequency === 'monthly' && gift.mandate === 'active' && <form action={cancelMandate}>
+        <input type="hidden" name="key" value={randomUUID()}/>
+        <button className={styles.secondary}>Cancel test mandate</button>
+      </form>}
+      {!pending && <form action={resetGift}><button className={styles.secondary}>Start another test gift</button></form>}
+    </div>
+  </FormCard>
 }

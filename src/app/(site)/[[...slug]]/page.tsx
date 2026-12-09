@@ -38,9 +38,13 @@ export default async function Page(props:Props){
  const kind=kindByPath[path as keyof typeof kindByPath]
  const suggestedAdmission = path==='/' && !preview ? await admissionAction() : undefined
  const admission = suggestedAdmission && availablePaths.has(suggestedAdmission.href) ? suggestedAdmission : undefined
- const controlled = kind || path==='/donate' || path==='/donate/result'
  const publishedPage = path === '/sitemap' && !preview ? {...page, sections:siteMapSections(site.pages)} : page
- const workflow = preview ? controlled && <p className="wrap draft-form">Forms and checkout are paused in this private preview.</p> : <>{kind&&<div className="wrap workflow"><IntakeForm kind={kind} availablePaths={availablePaths}/></div>}{path==='/donate'&&<div className="wrap workflow"><Giving availablePaths={availablePaths}/></div>}{path==='/donate/result'&&<div className="wrap workflow"><Result availablePaths={availablePaths}/></div>}</>
+ const previewOnly = preview || isVisualPreview()
+ const workflow = path === '/donate' ? <Giving availablePaths={availablePaths} previewOnly={previewOnly}/>
+   : path === '/donate/result' ? (preview ? <p className="wrap draft-form">Checkout is paused in this private preview.</p> : <div className="wrap workflow"><Result availablePaths={availablePaths}/></div>)
+   : kind === 'admission' || kind === 'visit' ? <IntakeForm kind={kind} availablePaths={availablePaths} previewOnly={previewOnly}/>
+   : kind ? (preview ? <p className="wrap draft-form">Forms are paused in this private preview.</p> : <div className="wrap workflow"><IntakeForm kind={kind} availablePaths={availablePaths}/></div>)
+   : undefined
  const content = <>
    <a className="skip" href="#content">Skip to content</a>{preview&&<Preview/>}<Header site={visible} path={path}/>
    <main id="content" tabIndex={-1}>{preview

@@ -339,3 +339,28 @@
   .interior[data-interior-layout] .inner-intro { background: transparent; }
   .interior[data-interior-layout='guide'] .inner-intro :is(h1,.kicker,.lead,.text-link,figcaption) { color: var(--ink); }
 }
+
+.task-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: clamp(1.2rem, 3.25vw, 3.5rem);
+  max-inline-size: 78rem;
+  padding-block: clamp(1rem, 3vw, 2.8rem) clamp(1.6rem, 4vw, 3.6rem);
+}
+.interior[data-interior-layout] .task-layout .inner-intro {
+  padding: clamp(1.25rem, 3.8vw, 3.3rem);
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--gold);
+  border-radius: .8rem;
+  background: linear-gradient(155deg, var(--page-paper) 45%, var(--page-sage));
+  color: var(--ink);
+}
+.interior .task-layout .inner-intro .intro-grid { inline-size: 100%; grid-template-columns: 1fr; gap: 1.1rem; padding: 0; }
+.interior[data-interior-layout] .task-layout .inner-intro h1 { color: var(--pine); font-size: calc(clamp(2.45rem, 4.75vw, 4.7rem) * var(--scale)); line-height: 1.02; }
+.interior[data-interior-layout] .task-layout .inner-intro :is(.lead,.text-link,figcaption) { color: var(--muted); }
+.interior[data-interior-layout] .task-layout .inner-intro .kicker { color: var(--action); }
+.task-content { min-inline-size: 0; }
+@media (max-width: 850px) {
+  .task-layout { grid-template-columns: 1fr; max-inline-size: 46rem; }
+}

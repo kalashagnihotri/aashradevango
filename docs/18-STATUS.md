@@ -150,3 +150,7 @@ Interior photo borders now follow the same box that crops the image. Header, edi
 ### Landing-site navigation
 
 Explore shows the ordered **Header links** from **Website settings → Navigation & footer**. The landing-site lineup is Home, Donate, Admission form and Request an appointment. Other pages can be kept hidden and edited in Studio. Page visibility and menu changes use the ordinary publication workflow. Giving and intake availability are controlled separately.
+
+### Hosted test forms
+
+The admission and appointment pages guide visitors through sample details, review and confirmation. **Test submissions** in the existing admin lists received examples and opens each reference to show its answers. The hosted donation page uses the payment simulator and provides a test acknowledgement with a downloadable receipt. Studio and visual deployment previews show the same forms without saving submissions.

@@ -13,7 +13,7 @@ const layouts = {
   directory:['/gallery','/stories','/events','/faq','/sitemap'],
   document:['/privacy','/terms','/donation-policy','/accessibility','/safeguarding'],
 }
-const representative = ['/about','/admissions','/gallery','/privacy']
+const representative = ['/about','/admissions','/admissions/apply','/visit/request','/donate','/gallery','/privacy']
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/google-chrome'})
 const captures = process.env.INTERIOR_CAPTURE_DIR
 if (captures) await mkdir(captures,{recursive:true})
@@ -83,7 +83,7 @@ try {
               for (const image of images) image.loading = 'eager'
             })
             await expect.poll(()=>page.locator('main img').evaluateAll(images=>images.every(image=>image.complete && image.naturalWidth>0))).toBe(true)
-            await page.screenshot({path:`${captures}/${path.slice(1)}-${width}.png`,fullPage:true})
+            await page.screenshot({path:`${captures}/${path.slice(1).replaceAll('/','-')}-${width}.png`,fullPage:true})
           }
         }
       }

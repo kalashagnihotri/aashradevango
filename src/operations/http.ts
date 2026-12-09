@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { IntakeError, isObject } from './model'
+import { hostedTestStudioRequest } from '@/cms/hosted-test-studio'
 
 export const database = () => getPayload({ config })
 export const reply = (data: unknown, status = 200, additional: Record<string, string> = {}) =>
@@ -8,14 +9,15 @@ export const reply = (data: unknown, status = 200, additional: Record<string, st
 
 export function failure(error: unknown) {
   if (error instanceof IntakeError) return reply({ ok: false, message: error.message, field: error.field }, error.status, error.status === 429 ? { 'Retry-After': '60' } : {})
-  return reply({ ok: false, message: 'The local queue is temporarily unavailable. Your example can be retried.' }, 503)
+  return reply({ ok: false, message: 'The test queue is temporarily unavailable. Try sending your example again.' }, 503)
 }
 export async function readBody(req: Request, allowForm = false) {
   const origin = req.headers.get('origin')
-  const expectedOrigin = new URL(process.env.APP_ORIGIN || req.url).origin
+  const hostedOrigin = hostedTestStudioRequest(req.headers)?.origin
+  const expectedOrigin = hostedOrigin ?? new URL(process.env.APP_ORIGIN || req.url).origin
   const type = req.headers.get('content-type')?.split(';')[0].trim()
   const form = allowForm && type === 'application/x-www-form-urlencoded'
-  if ((origin && origin !== expectedOrigin) || req.headers.get('sec-fetch-site') === 'cross-site' || (form && !origin)) throw new IntakeError(403, 'Open the form on this site to continue.')
+  if ((origin && origin !== expectedOrigin) || req.headers.get('sec-fetch-site') === 'cross-site' || ((form || hostedOrigin) && !origin)) throw new IntakeError(403, 'Open the form on this site to continue.')
   if (!form && type !== 'application/json') throw new IntakeError(415, 'This endpoint accepts the sample form format.')
   const max = 4096
   if (Number(req.headers.get('content-length')) > max) throw new IntakeError(413, 'The example is too large.')

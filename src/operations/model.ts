@@ -27,7 +27,7 @@ export const intakeTitle = (kind: Kind, mode: string) => mode === 'interest_open
 export const closedIntakeMessage = 'This example form is currently closed.'
 export const FORM_VERSION = 'demo-intake-1'
 export const NOTICE = 'sample-privacy-1'
-export const noticeText = 'I agree to save this fictional example in the local staff queue for review.'
+export const noticeText = 'I agree to save this fictional example in the test inbox for review.'
 export const profiles = ['Example Cedar', 'Example Maple', 'Example Willow']
 export const profilesHelp = 'These invented profiles have a simulated reply channel. Choose one to try the form.'
 

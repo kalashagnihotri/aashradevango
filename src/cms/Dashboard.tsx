@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
 import type { Payload, SanitizedPermissions, TypedUser, Where } from 'payload'
 import { dayInIndia, queues } from '@/operations/model'
+import { mayReadHostedIntake } from '@/operations/storage'
 import { readTraffic, trafficOrigin } from '@/traffic/server'
 import { canPublishWebsite, hasRole } from './access'
 import { isHostedTestEditor } from './hosted-test-studio'
@@ -104,25 +105,32 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
   const admin = payload.config.routes.admin
   const allowed = new Set(navGroups.flatMap(group => group.entities.map(entity => entity.slug)))
   const studio = studioDestinations(permissions, admin)
-  const inbox = intakeDestination(user,permissions,admin)
+  const inbox = intakeDestination(permissions,admin)
   const canEditWebsite = !!permissions.globals?.website?.update
   const publisher = canPublishWebsite(user)
   const period = searchParams?.traffic === '30' ? 30 : 7
-  const analyticsEnabled = publisher && trafficOrigin(await headers())
+  const requestHeaders = await headers()
+  const hostedIntake = mayReadHostedIntake(user, requestHeaders)
+  const analyticsEnabled = publisher && trafficOrigin(requestHeaders)
   const finance = hasRole(user, 'admin', 'finance')
   const canSeeWebsite = canEditWebsite || allowed.has('site-releases')
   const pendingMediaURL = admin + '/collections/media?' + new URLSearchParams({'where[status][equals]':'pending'})
   const [head, queuesToReview, draft, pendingMedia, audit, traffic] = await Promise.all([
     canSeeWebsite ? latestRelease(payload) : undefined,
     Promise.all(reviewQueues.filter(queue => allowed.has(queue.slug)).map(async queue => {
-      const visit = queue.slug === queues.visit
+      const visit = queue.slug === queues.visit && !hostedIntake
       const today = dayInIndia()
       const params = new URLSearchParams({ 'where[status][equals]': visit ? 'confirmed' : 'new' })
       if (visit) params.set('where[confirmedDate][greater_than_equal]', today)
       const where: Where = visit
         ? { status: { equals: 'confirmed' }, confirmedDate: { greater_than_equal: today } }
         : { status: { equals: 'new' } }
-      const result = await payload.count({ collection: queue.slug, where, user, overrideAccess: false }).catch(() => null)
+      const result = await payload.count({ collection: queue.slug, where, user, req: { headers: requestHeaders }, overrideAccess: false }).catch(() => null)
+      if (hostedIntake && inbox) {
+        const admission = queue.slug === queues.admission
+        return { ...queue, label: admission ? 'New test admissions' : 'New test appointments', description: 'Test requests marked New',
+          count: result?.totalDocs, href: `${inbox.href}?queue=${admission ? 'admission' : 'visit'}&status=new` }
+      }
       return { ...queue, count: result?.totalDocs, href: `${admin}/collections/${queue.slug}?${params}` }
     })),
     canEditWebsite ? draftSite(payload,user).then(site=>({site})).catch((error: unknown)=>({
@@ -170,6 +178,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
   const landscape = photo?.image ?? bundledStudioPhotos.find(item=>item.key === (photo?.bundled ?? 'hills'))?.src
   const position = photo?.focus ? `${photo.focus.x * 100}% ${photo.focus.y * 100}%` : 'center'
   const shortcuts = [
+    ...(hostedIntake && inbox ? [{ href: inbox.href, label: 'Test submissions', description: 'View sample admissions and appointments.', icon: ClipboardList }] : []),
     ...studio.filter(destination=>destination!==homepage).map(destination=>({
       ...destination, description: 'Edit page content and sections.', icon: Files,
     })),

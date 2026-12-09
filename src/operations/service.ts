@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { Payload, PayloadRequest } from 'payload'
 import { checkSubmission, choices, FORM_VERSION, IntakeError, isObject, isOpen, kinds, nextStatuses, notes, NOTICE, queues, reasons, validVisitDate, type Kind } from './model'
-import { assertDemo, mayOperate, mayReport, policy, transaction } from './storage'
+import { isHostedIntakeKind, mayOperate, mayReport, policy, testEnvironment, transaction } from './storage'
 
 type Req = Partial<PayloadRequest>
 type Actor = { id: number | string; role?: string }
@@ -25,13 +25,16 @@ async function queue(payload: Payload, req: Req, reference: string, dedupKey: st
     ...(schedule && { confirmedDate: schedule.date, confirmedWindow: schedule.window }) } })
 }
 
-export async function submitExample(payload: Payload, kind: Kind, input: unknown) {
-  assertDemo()
+export async function submitExample(payload: Payload, kind: Kind, input: unknown, headers?: Headers) {
+  const scope = testEnvironment(headers)
+  if (!scope || (scope === 'hosted' && !isHostedIntakeKind(kind))) throw new IntakeError(403, 'This example form is closed.')
+  const hosted = scope === 'hosted'
   const result = await transaction(payload, kind, async (req) => {
-    const { mode, blackouts } = await policy(payload, kind, req)
+    const { mode, blackouts } = await policy(payload, kind, req, scope)
     if (!isOpen(kind, mode)) throw new IntakeError(403, 'This example form is closed. You can still read the information on this page.')
     const data = isObject(input) ? input : {}
-    const key = typeof data.idempotencyKey === 'string' && data.idempotencyKey.length === 36 ? hash(kind + ':' + data.idempotencyKey) : ''
+    const key = typeof data.idempotencyKey === 'string' && data.idempotencyKey.length === 36
+      ? hash((hosted ? 'hosted:' : '') + kind + ':' + data.idempotencyKey) : ''
     // Canonical key order allows a replay from another JSON encoder.
     const canonical = Object.keys(data).filter((k) => k !== 'idempotencyKey').sort().map((k) => [k, data[k]])
     const requestHash = hash(JSON.stringify(canonical))
@@ -55,10 +58,11 @@ export async function submitExample(payload: Payload, kind: Kind, input: unknown
       collection: queues[kind], req, data: {
         ...checked.fields, reference, formVersion: FORM_VERSION, noticeVersion: NOTICE, consentedAt: new Date().toISOString(),
         status: 'new', modeAtSubmit: mode, revision: 1, idempotencyHash: key, requestHash,
+        ...(hosted && { hostedExample: true }),
       },
     })
     await event(payload, req, reference, reference + ':1', 'Received', 'Sample form', { toStatus: 'new' })
-    await queue(payload, req, reference, reference + ':received', 'Sample request received')
+    if (!hosted) await queue(payload, req, reference, reference + ':received', 'Sample request received')
     return { reference, duplicate: false }
   })
   if (result instanceof IntakeError) throw result

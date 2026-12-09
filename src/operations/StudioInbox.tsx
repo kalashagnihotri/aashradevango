@@ -1,43 +1,63 @@
-import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Link } from '@payloadcms/ui'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
+import { StudioAdminShell } from '@/cms/StudioAdminShell'
 import { label, queues } from './model'
-import { inboxQueueLabels, inboxReferencePattern, inboxStatuses, inboxUrl, parseInboxSearch, readInbox, studioInboxPath } from './studio-inbox-data'
+import { inboxQueueLabels, inboxReferencePattern, inboxStatuses, inboxUrl, parseInboxSearch, readHostedSubmission, readInbox, studioInboxPath } from './studio-inbox-data'
+import { mayReadHostedIntake } from './storage'
 import style from './studio-inbox.module.css'
 
 const indiaTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 
-export default async function StudioInbox({ initPageResult, params, searchParams, user, viewActions, viewType }: AdminViewServerProps) {
-  const { req, permissions, locale, visibleEntities } = initPageResult
+export default async function StudioInbox(view: AdminViewServerProps) {
+  const { initPageResult: { req, permissions }, searchParams } = view
+  const admin = req.payload.config.routes.admin
+  const path = admin + studioInboxPath
+  const hosted = mayReadHostedIntake(req.user, req.headers)
+  if (hosted && searchParams?.submission) {
+    const submission = await readHostedSubmission(req, searchParams)
+    if (!submission) notFound()
+    return <StudioAdminShell view={view}>
+      <main className="staff-main">
+        <Link className="staff-secondary" href={path} prefetch={false}><ArrowLeft size={16} aria-hidden="true" /> Test submissions</Link>
+        <header className="staff-heading"><div><h1>{submission.kind === 'admission' ? 'Admission request' : 'Appointment request'}</h1>
+          <p>{submission.reference}</p></div><span className={style.badge} data-new={submission.status === 'new'}>{label(submission.status)}</span></header>
+        <section className="staff-dashboard-card" aria-labelledby="test-detail-title">
+          <h2 id="test-detail-title">Submitted details</h2>
+          <dl className={style.submissionFields}>
+            {submission.fields.map(({ label: fieldLabel, value }) => <div key={fieldLabel}><dt>{fieldLabel}</dt><dd>{value}</dd></div>)}
+            <div><dt>Received (IST)</dt><dd><time dateTime={submission.received}>{indiaTime.format(new Date(submission.received))}</time></dd></div>
+          </dl>
+        </section>
+      </main>
+    </StudioAdminShell>
+  }
   const search = parseInboxSearch(searchParams)
   const result = await readInbox(req, permissions, search)
   if (!result) notFound()
 
   const { filters, referenceError, datesError } = search
   const { counts, rows, total, start, page, pages, viewer } = result
-  const admin = req.payload.config.routes.admin
-  const path = admin + studioInboxPath
   const invalid = !!(referenceError || datesError)
   const hasFilters = !!(filters.reference || filters.status || filters.assignee || filters.from || filters.to)
   const statusOptions = inboxStatuses(filters.queue ? [filters.queue] : counts.map(queue => queue.kind))
   if (filters.status && !statusOptions.includes(filters.status)) statusOptions.push(filters.status)
 
-  return <DefaultTemplate i18n={req.i18n} locale={locale} params={params} payload={req.payload} permissions={permissions} req={req}
-    searchParams={searchParams} user={user} viewActions={viewActions} viewType={viewType} visibleEntities={{ ...visibleEntities }}>
+  const queueName = (kind: keyof typeof queues) => hosted && kind === 'visit' ? 'Appointments' : inboxQueueLabels[kind]
+  return <StudioAdminShell view={view}>
     <main className="staff-main" id="staff-workspace">
       <header className="staff-heading">
-        <div><p>Foundation Management</p><h1>Intake inbox</h1></div>
+        <div><h1>{hosted ? 'Test submissions' : 'Intake inbox'}</h1></div>
       </header>
-      <p className={style.intro}>Fictional intake requests. Open a reference to assign the case, update its status or review its history.</p>
+      <p className={style.intro}>{hosted ? 'Open a reference to view the sample details sent from the website.' : 'Fictional intake requests. Open a reference to assign the case, update its status or review its history.'}</p>
 
       <nav className={style.queues} aria-label="Intake queues">
         <Link href={inboxUrl(path, filters, { queue: '', page: 1 })} aria-current={!filters.queue ? 'page' : undefined} prefetch={false}>
           All queues {!invalid && <span>{counts.reduce((sum, queue) => sum + queue.total, 0)}</span>}
         </Link>
         {counts.map(({ kind, total }) => <Link key={kind} href={inboxUrl(path, filters, { queue: kind, page: 1 })} aria-current={filters.queue === kind ? 'page' : undefined} prefetch={false}>
-          {inboxQueueLabels[kind]} {!invalid && <span>{total}</span>}
+          {queueName(kind)} {!invalid && <span>{total}</span>}
         </Link>)}
       </nav>
 
@@ -55,13 +75,13 @@ export default async function StudioInbox({ initPageResult, params, searchParams
               {statusOptions.map(status => <option key={status} value={status}>{label(status)}</option>)}
             </select>
           </label>
-          <label>Assignee
+          {!hosted && <label>Assignee
             <select name="assignee" defaultValue={filters.assignee}>
               <option value="">Any assignee</option>
               <option value="mine">Assigned to me</option>
               <option value="unassigned">Unassigned</option>
             </select>
-          </label>
+          </label>}
           <label>Received from (IST)
             <input type="date" name="from" defaultValue={filters.from} max="9999-12-31" aria-invalid={datesError ? true : undefined} aria-describedby={datesError ? 'inbox-dates-error' : undefined} />
           </label>
@@ -83,35 +103,36 @@ export default async function StudioInbox({ initPageResult, params, searchParams
         </form>
 
         {!invalid && (rows.length ? <>
-          <table className={style.table} role="table" aria-label="Intake requests">
+          <table className={style.table} data-hosted={hosted} role="table" aria-label="Intake requests">
             <thead role="rowgroup"><tr role="row">
               <th scope="col" role="columnheader">Reference</th>
               <th scope="col" role="columnheader">Queue</th>
               <th scope="col" role="columnheader">Status</th>
-              <th scope="col" role="columnheader">Assignee</th>
+              {!hosted && <th scope="col" role="columnheader">Assignee</th>}
               <th scope="col" role="columnheader" aria-sort={filters.sort === 'oldest' ? 'ascending' : 'descending'}>Received (IST)</th>
-              <th scope="col" role="columnheader">Case updated (IST)</th>
+              {!hosted && <th scope="col" role="columnheader">Case updated (IST)</th>}
             </tr></thead>
             <tbody role="rowgroup">{rows.map(row => <tr key={`${row.kind}-${row.id}`} role="row">
               <th scope="row" role="rowheader" className={style.reference}>
-                <Link href={`${admin}/collections/${queues[row.kind]}/${encodeURIComponent(row.id)}`} prefetch={false}>
+                <Link href={hosted ? `${path}?queue=${row.kind}&submission=${encodeURIComponent(row.id)}`
+                  : `${admin}/collections/${queues[row.kind]}/${encodeURIComponent(row.id)}`} prefetch={false}>
                   {row.reference}<ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </th>
-              <td className={style.queue} role="cell">{inboxQueueLabels[row.kind]}</td>
+              <td className={style.queue} role="cell">{queueName(row.kind)}</td>
               <td className={style.status} role="cell"><span className={style.badge} data-new={row.status === 'new'}>{label(row.status)}</span></td>
-              <td className={style.assignee} role="cell">
+              {!hosted && <td className={style.assignee} role="cell">
                 <span className={style.compactLabel} aria-hidden="true">Assignee</span>
                 {row.assignee == null ? 'Unassigned' : String(row.assignee) === String(viewer) ? 'You' : `Staff ${row.assignee}`}
-              </td>
+              </td>}
               <td className={style.received} role="cell">
                 <span className={style.compactLabel} aria-hidden="true">Received (IST)</span>
                 <time dateTime={row.createdAt}>{indiaTime.format(new Date(row.createdAt))}</time>
               </td>
-              <td className={style.updated} role="cell">
+              {!hosted && <td className={style.updated} role="cell">
                 <span className={style.compactLabel} aria-hidden="true">Case updated (IST)</span>
                 <time dateTime={row.updatedAt}>{indiaTime.format(new Date(row.updatedAt))}</time>
-              </td>
+              </td>}
             </tr>)}</tbody>
           </table>
           <footer className={style.results}>
@@ -125,5 +146,5 @@ export default async function StudioInbox({ initPageResult, params, searchParams
         </> : <p className={style.empty}>{hasFilters ? 'No requests match these filters.' : filters.queue ? 'There are no requests in this queue yet.' : 'There are no intake requests yet.'}</p>)}
       </div>
     </main>
-  </DefaultTemplate>
+  </StudioAdminShell>
 }

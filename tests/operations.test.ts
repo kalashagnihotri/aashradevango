@@ -7,7 +7,8 @@ import pg from 'pg'
 import { workflowCollections, workflowGlobals } from '../src/operations/config'
 import { checkSubmission, choices, dayInIndia, FORM_VERSION, IntakeError, kinds, modes, NOTICE, profiles, queues, validVisitDate, type Kind } from '../src/operations/model'
 import { actOnCase, reports, simulateDelivery, submitExample } from '../src/operations/service'
-import { parseInboxSearch, readInbox } from '../src/operations/studio-inbox-data'
+import { parseInboxSearch, readHostedSubmission, readInbox } from '../src/operations/studio-inbox-data'
+import { testEnvironment } from '../src/operations/storage'
 
 function sample(kind: Kind): Record<string, unknown> {
   return { mode: modes[kind][0], formVersion: FORM_VERSION, noticeVersion: NOTICE, profile: profiles[0], consent: true, idempotencyKey: randomUUID(),
@@ -185,5 +186,41 @@ test('Postgres workflows preserve case, audit, outbox, policy and role boundarie
     assert.ok(receivedThatDay.rows.every((row, index) => index === 0 || receivedThatDay.rows[index - 1].createdAt <= row.createdAt))
     assert.equal((await search({ assignee: 'unassigned' }))?.total, first.total - 1)
     assert.equal((await search({ queue: 'admission', status: 'confirmed' }))?.total, 0)
+  })
+  await t.test('the hosted test inbox accepts and lists only sample admissions and visits', async (hosted) => {
+    const origin = 'https://sample-site.vercel.app'
+    const flags = { LOCAL_DEMO: 'false', VERCEL_ENV: 'production', AASHRAYALAYA_TEST_STUDIO_ORIGIN: origin, AASHRAYALAYA_TEST_WORKFLOWS: '1' }
+    const previous = Object.keys(flags).map(key => [key, process.env[key]] as const)
+    hosted.after(() => {
+      for (const [key, value] of previous) {
+        if (value === undefined) delete process.env[key]
+        else process.env[key] = value
+      }
+    })
+    const existing = await payload.find({ collection: queues.admission, limit: 1 })
+    const outbox = (await payload.count({ collection: 'workflow-outbox' })).totalDocs
+    const editor = await payload.create({ collection: 'users', data: { email: 'website-visitor@example.test', password: randomUUID(), role: 'editor' } })
+    Object.assign(process.env, flags)
+    const headers = new Headers({ host: new URL(origin).host, origin })
+    const otherHost = new Headers({ host: 'other.vercel.app', origin })
+    assert.equal(testEnvironment(headers), 'hosted')
+    assert.equal(testEnvironment(otherHost), undefined)
+    await assert.rejects(submitExample(payload, 'visit', sample('visit'), otherHost), status(403))
+    await assert.rejects(submitExample(payload, 'volunteer', sample('volunteer'), headers), status(403))
+    const admission = await submitExample(payload, 'admission', sample('admission'), headers)
+    const visit = await submitExample(payload, 'visit', sample('visit'), headers)
+    assert.equal((await payload.count({ collection: 'workflow-outbox' })).totalDocs, outbox)
+
+    const req = await createLocalReq({ req: { headers }, user: { ...editor, collection: 'users' } }, payload)
+    const permissions = await getAccessResults({ req })
+    const inbox = await readInbox(req, permissions, parseInboxSearch())
+    assert.deepEqual(inbox?.counts, [{ kind: 'admission', total: 1 }, { kind: 'visit', total: 1 }])
+    assert.deepEqual(new Set(inbox?.rows.map(row => row.reference)), new Set([admission.reference, visit.reference]))
+    const receivedVisit = inbox?.rows.find(row => row.kind === 'visit')
+    const details = await readHostedSubmission(req, { queue: 'visit', submission: String(receivedVisit?.id) })
+    assert.equal(details?.reference, visit.reference)
+    assert.ok(details?.fields.some(field => field.value === profiles[0]))
+    assert.equal(await readHostedSubmission(req, { queue: 'admission', submission: String(existing.docs[0].id) }), null)
+    await assert.rejects(payload.find({ collection: queues.admission, overrideAccess: false, req: { headers }, user: null }))
   })
 })

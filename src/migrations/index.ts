@@ -6,6 +6,7 @@ import * as migration_20261205_153600_cinematic_studio from './20261205_153600_c
 import * as migration_20261205_181500_interior_page_settings from './20261205_181500_interior_page_settings';
 import * as migration_20261209_120000_site_traffic from './20261209_120000_site_traffic';
 import * as migration_20261209_164500_page_visibility from './20261209_164500_page_visibility';
+import * as migration_20261209_221500_hosted_test_workflows from './20261209_221500_hosted_test_workflows';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261209_164500_page_visibility.up,
     down: migration_20261209_164500_page_visibility.down,
     name: '20261209_164500_page_visibility',
+  },
+  {
+    up: migration_20261209_221500_hosted_test_workflows.up,
+    down: migration_20261209_221500_hosted_test_workflows.down,
+    name: '20261209_221500_hosted_test_workflows',
   },
 ];

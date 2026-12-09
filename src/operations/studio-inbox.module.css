@@ -202,6 +202,11 @@
   color: var(--staff-muted);
 }
 
+.submissionFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 14px 24px; margin: 0; }
+.submissionFields div { border-top: 1px solid var(--staff-border); padding-top: 10px; }
+.submissionFields dt { color: var(--staff-muted); }
+.submissionFields dd { margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+
 @container (max-width: 52rem) {
   .table,
   .table tbody {
@@ -224,6 +229,8 @@
     padding: 8px 14px 14px;
     border-block-end: 1px solid var(--staff-border);
   }
+
+  .table[data-hosted='true'] tbody tr { grid-template-areas: 'reference status' 'queue received'; }
 
   .table tbody th,
   .table tbody td {

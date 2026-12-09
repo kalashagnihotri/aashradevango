@@ -1,5 +1,6 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest } from 'payload'
+import { hostedTestStudioOrigin, hostedTestStudioRequest, isHostedTestEditor } from '@/cms/hosted-test-studio'
 import { IntakeError, isObject, kinds, modes, type Kind } from './model'
 
 const loopback = new Set(['localhost','127.0.0.1','[::1]'])
@@ -14,6 +15,22 @@ export function roleOf(user: unknown) {
 export const mayOperate = (user: unknown) => localDemo() && roleOf(user) === 'operations'
 export const mayReport = (user: unknown) => localDemo() && ['admin', 'operations', 'observer'].includes(roleOf(user))
 export const mayConfigure = (user: unknown) => localDemo() && roleOf(user) === 'admin'
+
+export type TestEnvironment = 'local' | 'hosted'
+export const hostedIntakeKinds = ['admission', 'visit'] as const
+export const isHostedIntakeKind = (kind: Kind) => hostedIntakeKinds.some(value => value === kind)
+export const hostedTestEnabled = () => process.env.AASHRAYALAYA_TEST_WORKFLOWS === '1' && Boolean(hostedTestStudioOrigin())
+
+export function testEnvironment(headers?: Headers): TestEnvironment | undefined {
+  if (localDemo()) return 'local'
+  if (headers && hostedTestEnabled() && hostedTestStudioRequest(headers)) return 'hosted'
+}
+
+export function mayReadHostedIntake(user: unknown, headers: Headers) {
+  return roleOf(user) === 'editor' && isHostedTestEditor(user) && testEnvironment(headers) === 'hosted'
+}
+
+export const hostedIntakeMode = (kind: Kind) => kind === 'admission' ? 'application_open' : kind === 'visit' ? 'request_open' : 'information_only'
 
 // Use the same Postgres connection as Payload's nested local API operations.
 // The lock covers the gate read, deduplication, rate bucket and atomic case write.
@@ -38,7 +55,8 @@ export async function transaction<T>(payload: Payload, key: string, run: (req: P
     throw error
   }
 }
-export async function policy(payload: Payload, kind: Kind, req?: Partial<PayloadRequest>) {
+export async function policy(payload: Payload, kind: Kind, req?: Partial<PayloadRequest>, scope = testEnvironment()) {
+  if (scope === 'hosted') return { mode: hostedIntakeMode(kind), blackouts: [] as string[] }
   if (!localDemo()) return { mode: 'information_only', blackouts: [] as string[] }
   const settings = await payload.findGlobal({ slug: 'workflow-policy', depth: 0, req, overrideAccess: true })
   const mode: unknown = settings[kind]

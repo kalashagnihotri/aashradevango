@@ -1,6 +1,6 @@
 'use client'
 
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useAuth, useDocumentInfo } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { choices, dayInIndia, kinds, label, nextStatuses, notes, queues, reasons, titles, type Kind } from './model'
 import style from './staff.module.css'
@@ -33,9 +33,10 @@ type CaseView = {
   preferredDate?: string; window?: string; events: { event: string; detail?: string; fromStatus?: string; toStatus?: string; createdAt: string }[]
 }
 export function CasePanel() {
+  const { user } = useAuth()
   const { id, collectionSlug } = useDocumentInfo()
   const kind = kinds.find((k) => queues[k] === collectionSlug)
-  if (!kind || !id) return null
+  if (!kind || !id || user?.role !== 'operations') return null
   return <CaseControls kind={kind} id={id} />
 }
 function CaseControls({ kind, id }: { kind: Kind; id: string | number }) {

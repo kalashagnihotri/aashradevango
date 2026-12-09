@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Access, CollectionConfig, Field, GlobalConfig } from 'payload'
 import { choices, kinds, label, modes, queues, titles, transitions, type Kind } from './model'
-import { localDemo, lockPolicy, mayConfigure, mayOperate, mayReport } from './storage'
+import { isHostedIntakeKind, localDemo, lockPolicy, mayConfigure, mayOperate, mayReadHostedIntake, mayReport } from './storage'
 
 const deny: Access = () => false
 const operations: Access = ({ req }) => mayOperate(req.user)
@@ -22,7 +22,11 @@ function caseCollection(kind: Kind): CollectionConfig {
     admin: { group, useAsTitle: 'reference', defaultColumns: ['reference', 'status', 'assignedTo', 'createdAt'],
       listSearchableFields: ['reference'], pagination: { defaultLimit: 25, limits: [10, 25, 50, 100] },
       description: 'Fictional requests only. Open a reference to review its history and take action.' },
-    access: restricted,
+    access: { ...restricted, read: ({ req }) => {
+      if (mayOperate(req.user)) return true
+      if (isHostedIntakeKind(kind) && mayReadHostedIntake(req.user, req.headers)) return { hostedExample: { equals: true } }
+      return false
+    } },
     fields: [
       column('reference', { required: true, unique: true }), enumField('status', Object.keys(transitions[kind]), true),
       { name: 'assignedTo', type: 'relationship', relationTo: 'users', index: true },
@@ -34,6 +38,7 @@ function caseCollection(kind: Kind): CollectionConfig {
       column('formVersion', { required: true }), column('noticeVersion', { required: true }),
       { name: 'consentedAt', type: 'date', required: true },
       column('idempotencyHash', { required: true, unique: true, hidden: true }), column('requestHash', { required: true, hidden: true }),
+      ...(isHostedIntakeKind(kind) ? [{ name: 'hostedExample', type: 'checkbox', defaultValue: false, hidden: true } as const] : []),
       panel('CasePanel'),
     ],
   }

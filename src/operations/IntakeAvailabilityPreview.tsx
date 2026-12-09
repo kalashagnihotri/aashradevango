@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { IntakeWizard } from './IntakeWizard'
 import { closedIntakeMessage, dayInIndia, intakeTitle, isKind, isOpen, kinds, label, titles, type Kind } from './model'
-import forms from './forms.module.css'
+import { FormCard } from '@/ui/TaskForm'
 import styles from './intake-availability-preview.module.css'
 
 export default function IntakeAvailabilityPreview() {
@@ -39,11 +39,10 @@ export default function IntakeAvailabilityPreview() {
     {session && createPortal(<dialog className={styles.dialog} ref={dialog} aria-labelledby={title} onClose={()=>setSession(undefined)}>
       <header><div><h2 id={title}>Preview · {intakeTitle(selected,mode)}</h2><p>Try the fictional form without creating an intake request.</p></div>
         <button type="button" onClick={()=>dialog.current?.close()}>Close preview</button></header>
-      <section className={forms.form} aria-label={intakeTitle(selected,mode)}>
-        <h2>{intakeTitle(selected,mode)}</h2>
+      <FormCard title={intakeTitle(selected,mode)}>
         {open ? <IntakeWizard key={session.key} preview kind={selected} mode={mode} initialKey={session.key} minDate={session.start} maxDate={session.end} blackouts={dates}/>
           : <p>{closedIntakeMessage}</p>}
-      </section>
+      </FormCard>
     </dialog>,document.body)}
   </section>
 }

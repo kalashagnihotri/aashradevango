@@ -5,7 +5,7 @@ import { localAdminCredentials } from './cms/local-admin'
 export const config = { matcher: ['/admin/:path*'] }
 
 const localWorkspace = /^\/admin(?:\/(?:login|studio|operations|collections|globals|account)(?:\/|$)|$)/
-const testWorkspace = /^\/admin(?:\/(?:studio|collections\/(?:pages|media|site-releases)|globals\/website)(?:\/|$)|$)/
+const testWorkspace = /^\/admin(?:\/(?:studio|operations\/inbox|collections\/(?:pages|media|site-releases|admission-requests|visit-requests)|globals\/website)(?:\/|$)|$)/
 const accountPages = /^\/admin\/(?:login|logout|account|forgot|reset|verify|create-first-user|collections\/users)(?:\/|$)/
 
 export function proxy(request: NextRequest) {

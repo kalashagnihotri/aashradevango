@@ -1,7 +1,6 @@
 import { getNavGroups, type NavGroupType } from '@payloadcms/ui/shared'
 import type { Payload, PayloadRequest, SanitizedPermissions, TypedUser, VisibleEntities } from 'payload'
 import { kinds, queues } from '@/operations/model'
-import { mayOperate } from '@/operations/storage'
 import { studioInboxPath } from '@/operations/studio-inbox-data'
 import { canPublishWebsite, hasRole } from './access'
 import { hostedTestStudioRequest, isHostedTestEditor } from './hosted-test-studio'
@@ -35,8 +34,8 @@ export function studioDestinations(permissions: SanitizedPermissions, adminRoute
   ]
 }
 
-export function intakeDestination(user: TypedUser, permissions: SanitizedPermissions, adminRoute: string): StudioDestination | undefined {
-  if (!mayOperate(user) || !kinds.some(kind => permissions.collections?.[queues[kind]]?.read)) return
+export function intakeDestination(permissions: SanitizedPermissions, adminRoute: string): StudioDestination | undefined {
+  if (!kinds.some(kind => permissions.collections?.[queues[kind]]?.read)) return
   return { label:'Intake inbox',href:adminRoute + studioInboxPath,group:'Foundation Management',keywords:'requests cases follow up admission enquiries visits volunteers' }
 }
 
@@ -58,7 +57,7 @@ export function StudioCommand({ payload, permissions, i18n, visibleEntities, req
   const admin = payload.config.routes.admin
   const testWorkspace = isHostedTestEditor(staff) || !!(req && hostedTestStudioRequest(req.headers))
   const groups = getNavGroups(permissions, visibleEntities, payload.config, i18n)
-  const inbox = intakeDestination(staff,permissions,admin)
+  const inbox = intakeDestination(permissions, admin)
   const destinations: StudioDestination[] = [
     { label: 'Dashboard', href: admin, group: 'Overview', keywords: 'staff workspace' },
     ...studioDestinations(permissions, admin),
@@ -90,7 +89,7 @@ export function StudioCommand({ payload, permissions, i18n, visibleEntities, req
 export function StudioNavigation({ payload, permissions, user }: StudioAdminProps) {
   if (!user || !permissions) return null
   const destinations = studioDestinations(permissions, payload.config.routes.admin)
-  const inbox = intakeDestination(user,permissions,payload.config.routes.admin)
+  const inbox = intakeDestination(permissions, payload.config.routes.admin)
   if (inbox) destinations.push(inbox)
   return destinations.length > 0 ? <StudioSidebar destinations={destinations} /> : null
 }

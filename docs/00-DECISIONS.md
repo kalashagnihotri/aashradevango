@@ -174,3 +174,7 @@ Save visibility with the page draft and carry it into the immutable release. Omi
 ### Landing site
 
 Use the shared Website header links for the homepage Explore menu and interior navigation. Keep Explore as a flat list. Use page visibility and existing homepage action controls for the landing-only release so the rest of the site can be restored in Studio.
+
+### Hosted test submissions and giving
+
+Enable the workflows only when `AASHRAYALAYA_TEST_WORKFLOWS=1` on the configured Vercel test host. Accept allowlisted fictional admission and appointment details. Mark hosted cases at creation so the test editor can read only these two queues' hosted examples. Keep the notification outbox local. Use the existing donation simulator and display the test acknowledgement on the Donate page.

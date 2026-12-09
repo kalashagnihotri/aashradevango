@@ -1,6 +1,6 @@
 import type { PayloadRequest, SanitizedPermissions, Where } from 'payload'
-import { isKind, kinds, queues, transitions, type Kind } from './model'
-import { mayOperate } from './storage'
+import { choices, isKind, kinds, queues, transitions, type Kind } from './model'
+import { isHostedIntakeKind, mayOperate, mayReadHostedIntake } from './storage'
 
 export const studioInboxPath = '/operations/inbox'
 const pageSize = 20
@@ -100,7 +100,7 @@ type InboxRow = {
 
 export async function readInbox(req: PayloadRequest, permissions: SanitizedPermissions, search: ReturnType<typeof parseInboxSearch>) {
   const { payload, user } = req
-  if (!user || !mayOperate(user)) return null
+  if (!user || (!mayOperate(user) && !mayReadHostedIntake(user, req.headers))) return null
   const { filters, referenceError, datesError } = search
   const allowed = kinds.filter(kind => permissions.collections?.[queues[kind]]?.read)
   if (!allowed.length || (filters.queue && !allowed.includes(filters.queue))) return null
@@ -146,4 +146,19 @@ export async function readInbox(req: PayloadRequest, permissions: SanitizedPermi
   }).slice(start, start + pageSize)
 
   return { rows, total, counts, start, page, pages, viewer: user.id }
+}
+
+export async function readHostedSubmission(req: PayloadRequest, search: Record<string, unknown> = {}) {
+  const { user, payload } = req
+  const { submission, queue } = search
+  if (!user || !mayReadHostedIntake(user, req.headers) || typeof queue !== 'string' || !isKind(queue) || !isHostedIntakeKind(queue)
+      || typeof submission !== 'string' || !/^[1-9]\d{0,14}$/.test(submission)) return null
+  const record = await payload.findByID({ collection: queues[queue], id: submission, depth: 0, overrideAccess: false, disableErrors: true, req, user })
+  if (!record) return null
+  const fields = [{ key: 'profile', label: 'Sample profile' }, ...choices[queue],
+    ...(queue === 'visit' ? [{ key: 'preferredDate', label: 'Preferred date in India' }] : [])]
+  return {
+    kind: queue, reference: String(record.reference), received: record.createdAt, status: String(record.status),
+    fields: fields.map(({ key, label }) => ({ label, value: typeof record[key] === 'string' ? record[key] : '—' })),
+  }
 }

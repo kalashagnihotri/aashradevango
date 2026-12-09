@@ -364,7 +364,7 @@ async function giving(page) {
     assert.equal(await localStatus(anonymous.request, '/api/sandbox/receipt'), 404)
     const other = await anonymous.newPage()
     await visit(other, '/donate/result')
-    assert.ok(await other.getByText(/private test session is unavailable/i).isVisible())
+    assert.ok(await other.getByRole('heading', { name: 'Giving details unavailable' }).isVisible())
   } finally { await anonymous.close() }
 }
 

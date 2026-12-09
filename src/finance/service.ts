@@ -1,4 +1,4 @@
-import {localDemo} from '@/operations/storage'
+import { hostedTestEnabled, localDemo, type TestEnvironment } from '@/operations/storage'
 import {createHash,createHmac,randomUUID,timingSafeEqual} from 'node:crypto'
 import {getPayload} from 'payload'
 import config from '@payload-config'
@@ -12,25 +12,33 @@ const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 const secret=()=>{if(!process.env.DEMO_WEBHOOK_SECRET)throw Error('Missing simulator secret');return process.env.DEMO_WEBHOOK_SECRET}
 export const sign=(data:string)=>createHmac('sha256',secret()).update(data).digest('hex')
 export const validSignature=(body:string,signature:string)=>/^[0-9a-f]{64}$/.test(signature)&&timingSafeEqual(Buffer.from(sign(body),'hex'),Buffer.from(signature,'hex'))
-export async function policy(){
+export async function policy(scope: TestEnvironment = 'local'){
+ if(scope==='hosted')return {oneTime:hostedTestEnabled(),recurring:false}
  if(!localDemo())return {oneTime:false,recurring:false}
  const payload=await getPayload({config})
  const p=await payload.find({collection:'giving-policy',limit:1,depth:0,overrideAccess:true})
  return {oneTime:p.docs[0]?.oneTime===true,recurring:p.docs[0]?.recurring===true}
 }
-export async function order(input:unknown){
- const v=giftInput.parse(input), gates=await policy()
+export async function order(input:unknown, scope: TestEnvironment = 'local'){
+ const v=giftInput.parse(input), gates=await policy(scope)
  if(!gates.oneTime || (v.frequency==='monthly'&&!gates.recurring))throw Error('Sandbox giving is closed')
- const token=sign('donor:'+v.requestKey)
+ const token=scope==='hosted'
+  ? createHmac('sha256',(await config).secret).update('hosted-test-gift:'+v.requestKey).digest('hex')
+  : sign('donor:'+v.requestKey)
  return transaction(async c=>{
   await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',[v.requestKey])
   const existing=(await c.query('SELECT * FROM sandbox.gifts WHERE request_key=$1',[v.requestKey])).rows[0]
   if(existing){if(existing.amount!==v.amount||existing.frequency!==v.frequency||existing.donor!==v.donor)throw Error('Order details changed');return {id:existing.id,token}}
+  if(scope==='hosted') {
+   await c.query("SELECT pg_advisory_xact_lock(hashtext('hosted-test-gift-rate'))")
+   const recent=await c.query("SELECT count(*)::int AS total FROM sandbox.gifts WHERE created_at>=now()-interval '1 minute'")
+   if(recent.rows[0].total>=24) throw Error('The test simulator is busy. Try again in one minute.')
+  }
   const id=randomUUID()
   await c.query('INSERT INTO sandbox.gifts(id,request_key,access_hash,amount,frequency,donor) VALUES ($1,$2,$3,$4,$5,$6)',[id,v.requestKey,hash(token),v.amount,v.frequency,v.donor])
   await c.query('INSERT INTO sandbox.provider(gift,amount) VALUES ($1,$2)',[id,v.amount])
   return {id,token}
- })
+ },scope)
 }
 export async function owned(c:PoolClient,id:string,token:string){
  const g=(await c.query("SELECT * FROM sandbox.gifts WHERE id=$1 AND access_hash=$2 AND created_at >= now() - interval '1 hour' FOR UPDATE",[z.uuid().parse(id),hash(token)])).rows[0]
@@ -53,14 +61,13 @@ export async function webhook(raw:string,signature:string){
  const e=eventInput.parse(JSON.parse(raw))
  await transaction(c=>applyEvent(c,e))
 }
-export async function checkout(id:string,token:string,kind:'captured'|'failed'){
- const raw=await transaction(async c=>{
+export async function checkout(id:string,token:string,kind:'captured'|'failed',scope: TestEnvironment = 'local'){
+ await transaction(async c=>{
   const gift=await owned(c,id,token)
-  if(gift.state!=='pending')return null
+  if(gift.state!=='pending')return
   const provider=(await c.query("UPDATE sandbox.provider SET state=CASE WHEN state='pending' THEN $2 ELSE state END WHERE gift=$1 RETURNING state",[id,kind])).rows[0]
-  return JSON.stringify({id:randomUUID(),gift:id,kind:provider.state,amount:gift.amount,currency:'INR'})
- })
- if(raw)await webhook(raw,sign(raw))
+  await applyEvent(c,{id:randomUUID(),gift:id,kind:provider.state,amount:gift.amount,currency:'INR'})
+ },scope)
 }
 export async function financeAction(id:string,action:'refund'|'reconcile'|'renew'|'cancel',amount:number,actor:string,key:string){
  const gates=action==='renew'?await policy():undefined
