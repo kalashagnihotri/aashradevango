@@ -1,5 +1,6 @@
 import { APIError, type Endpoint } from 'payload'
-import { canRelease } from './access'
+import { canPublishWebsite } from './access'
+import { hostedTestStudioRequest, isHostedTestEditor } from './hosted-test-studio'
 import { commitRelease, reviewRelease } from './store'
 import type { ReleaseIssue } from './release-review'
 
@@ -18,9 +19,11 @@ export const releaseEndpoint: Endpoint = {
 }
 
 async function handleRelease(req: Parameters<Endpoint['handler']>[0]) {
-  if (!req.user || !canRelease(req.user)) throw new APIError('Publisher permission is required.', 403)
-  const origin = process.env.APP_ORIGIN || 'http://localhost:3000'
-  if (req.headers.get('origin') !== new URL(origin).origin) throw new APIError('A same-origin request is required.', 403)
+  if (!req.user || !canPublishWebsite(req.user)) throw new APIError('Publisher permission is required.', 403)
+  const origin = isHostedTestEditor(req.user)
+    ? hostedTestStudioRequest(req.headers)?.origin
+    : new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin
+  if (!origin || req.headers.get('origin') !== origin) throw new APIError('A same-origin request is required.', 403)
   if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') throw new APIError('JSON is required.', 415)
   const body = await req.json?.().catch(() => undefined)
   if (!body || !Number.isSafeInteger(body.revision)) throw new APIError('Check the release selection.', 400)

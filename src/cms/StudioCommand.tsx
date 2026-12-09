@@ -3,7 +3,8 @@ import type { Payload, PayloadRequest, SanitizedPermissions, TypedUser, VisibleE
 import { kinds, queues } from '@/operations/model'
 import { mayOperate } from '@/operations/storage'
 import { studioInboxPath } from '@/operations/studio-inbox-data'
-import { canRelease, hasRole } from './access'
+import { canPublishWebsite, hasRole } from './access'
+import { hostedTestStudioRequest, isHostedTestEditor } from './hosted-test-studio'
 import { StudioCommandPalette, StudioSidebar, type StudioDestination } from './StudioCommandPalette'
 
 type StudioAdminProps = {
@@ -55,6 +56,7 @@ export function StudioCommand({ payload, permissions, i18n, visibleEntities, req
   if (!staff || !permissions || !visibleEntities) return null
 
   const admin = payload.config.routes.admin
+  const testWorkspace = isHostedTestEditor(staff) || !!(req && hostedTestStudioRequest(req.headers))
   const groups = getNavGroups(permissions, visibleEntities, payload.config, i18n)
   const inbox = intakeDestination(staff,permissions,admin)
   const destinations: StudioDestination[] = [
@@ -68,18 +70,21 @@ export function StudioCommand({ payload, permissions, i18n, visibleEntities, req
       group: staffGroupLabel(group.label),
       keywords: entity.slug.replaceAll('-', ' '),
     }))),
-    { label: 'My account', href: admin + payload.config.admin.routes.account, group: 'Preferences', keywords: 'profile settings password admin theme' },
+    ...(!testWorkspace ? [{ label: 'My account', href: admin + payload.config.admin.routes.account, group: 'Preferences', keywords: 'profile settings password admin theme' }] : []),
   ]
   if (permissions.collections?.media?.create && visibleEntities.collections.includes('media')) {
     destinations.push({ label: 'Upload media', href: admin + '/collections/media/create', group: studioGroup, keywords: 'new image photo' })
   }
-  if (canRelease(staff)) {
+  if (canPublishWebsite(staff)) {
     destinations.push({ label: 'Review publication', href: admin + '#staff-publication', group: studioGroup, keywords: 'saved draft publish release rollback' })
   }
   if (hasRole(staff, 'admin', 'finance')) {
     destinations.push({ label: 'Finance desk', href: '/finance-office', group: 'Finance', keywords: 'giving donation sandbox' })
   }
-  return <StudioCommandPalette destinations={destinations} staffID={String(staff.id)} />
+  return <>
+    {testWorkspace && <span data-hosted-test-studio hidden />}
+    <StudioCommandPalette destinations={destinations} staffID={String(staff.id)} />
+  </>
 }
 
 export function StudioNavigation({ payload, permissions, user }: StudioAdminProps) {

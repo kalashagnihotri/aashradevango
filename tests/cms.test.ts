@@ -7,7 +7,8 @@ import {execFileSync} from 'node:child_process'
 import test from 'node:test'
 import pg from 'pg'
 import {cleanPage,validateTheme} from '@/cms/validate'
-import {hostedTestStudioOrigin,hostedTestStudioRequest} from '@/cms/hosted-test-studio'
+import {canPublishWebsite,canRelease} from '@/cms/access'
+import {hostedTestEditorEmail,hostedTestStudioOrigin,hostedTestStudioRequest} from '@/cms/hosted-test-studio'
 import {defaultTheme} from '@/cms/types'
 import {siteMapSections} from '@/content/site-map'
 import {pages} from '@/content/pages'
@@ -20,6 +21,30 @@ test('the hosted test Studio only issues a session on its configured Vercel test
   assert.equal(hostedTestStudioOrigin({...env,VERCEL_ENV:'preview'}),undefined)
   assert.equal(hostedTestStudioOrigin({...env,LOCAL_DEMO:'true'}),undefined)
   assert.equal(hostedTestStudioOrigin({...env,AASHRAYALAYA_TEST_STUDIO_ORIGIN:'https://example.com'}),undefined)
+})
+
+test('test visitors can publish website releases only while the hosted workspace is enabled',()=>{
+  const keys = ['VERCEL_ENV','LOCAL_DEMO','AASHRAYALAYA_TEST_STUDIO_ORIGIN'] as const
+  const previous = keys.map(key=>process.env[key])
+  try {
+    process.env.VERCEL_ENV = 'production'
+    process.env.LOCAL_DEMO = 'false'
+    process.env.AASHRAYALAYA_TEST_STUDIO_ORIGIN = 'https://studio-test.vercel.app'
+    const testVisitor = {email:hostedTestEditorEmail,role:'editor'}
+    assert.equal(canPublishWebsite(testVisitor),true)
+    assert.equal(canRelease(testVisitor),false)
+    assert.equal(canPublishWebsite({email:'regular-editor@example.test',role:'editor'}),false)
+    assert.equal(canPublishWebsite({...testVisitor,role:'admin'}),false)
+    delete process.env.AASHRAYALAYA_TEST_STUDIO_ORIGIN
+    assert.equal(canPublishWebsite(testVisitor),false)
+    assert.equal(canPublishWebsite({role:'admin'}),true)
+  } finally {
+    keys.forEach((key,index)=>{
+      const value = previous[index]
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    })
+  }
 })
 
 test('the site directory lists every available page once and ignores stale links',()=>{

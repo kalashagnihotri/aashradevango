@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Clapperboard, Files, Images, Sli
 import type { ReactNode } from 'react'
 import type { Payload, SanitizedPermissions, TypedUser, Where } from 'payload'
 import { dayInIndia, queues } from '@/operations/model'
-import { canRelease, hasRole } from './access'
+import { canPublishWebsite, hasRole } from './access'
 import { isHostedTestEditor } from './hosted-test-studio'
 import HomepagePreview from './HomepagePreview'
 import ReleaseControls from './ReleaseControls'
@@ -63,7 +63,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
   const studio = studioDestinations(permissions, admin)
   const inbox = intakeDestination(user,permissions,admin)
   const canEditWebsite = !!permissions.globals?.website?.update
-  const publisher = canRelease(user)
+  const publisher = canPublishWebsite(user)
   const finance = hasRole(user, 'admin', 'finance')
   const canSeeWebsite = canEditWebsite || allowed.has('site-releases')
   const [head, counts] = await Promise.all([
@@ -109,7 +109,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
       <h1>Staff workspace</h1>
       <Link className="staff-secondary" href="/" prefetch={false}>View live website <ArrowUpRight aria-hidden="true" size={16}/></Link>
     </header>
-    {isHostedTestEditor(user) && <p>You’re editing shared test drafts. Anyone with access to this test site can see those changes.</p>}
+    {isHostedTestEditor(user) && <p>Save a draft to preview your edits. Publish to show them on the test site.</p>}
 
     {canSeeWebsite && <section className="staff-workspace" aria-labelledby="website-workspace-title">
       <header className="staff-website-header">

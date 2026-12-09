@@ -157,4 +157,4 @@ Use one bundled site fixture across routes for the explicitly enabled Vercel Pre
 
 ### Hosted test Studio
 
-The explicitly configured Vercel test hostname can issue a scoped editor session. The same Studio and Payload draft validation run for test visitors. Use the existing staff sign-in for publisher and administrator roles. Disable the test origin and redeploy before a public launch.
+The explicitly configured Vercel test hostname can issue a scoped editor session. The same Studio and Payload draft and release validation run for test visitors. Their release permission applies only to configured test-mode website publishing over the test domain. Disable the test origin and redeploy to restore staff sign-in before a public launch.

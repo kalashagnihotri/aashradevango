@@ -382,3 +382,7 @@ html[data-theme='dark'] .staff-icon { background: #fbfaf6; border-radius: 5px; p
   padding: 20px;
   font-family: system-ui, sans-serif;
 }
+
+body:has([data-hosted-test-studio]) :is(.app-header__account, .nav__log-out) {
+  display: none;
+}

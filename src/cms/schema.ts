@@ -2,7 +2,7 @@ import cinematicPhotos from '../../cinematic-homepage/config/photos.json'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrations, logoOptions } from '@/content/assets'
 import { APIError, type CollectionConfig, type Field, type GlobalConfig, type PayloadRequest } from 'payload'
-import { adminOnly, canEdit, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
+import { adminOnly, canEdit, canPublishWebsite, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
 import { hostedTestEditorEmail, isHostedTestEditor } from './hosted-test-studio'
 import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants } from './types'
 import { readHeaderAction, safeLink, safePath, validateTheme } from './validate'
@@ -31,7 +31,7 @@ export const Users: CollectionConfig = {
     tokenExpiration: 3600, maxLoginAttempts: 6, lockTime: 15 * 60 * 1000,
     cookies: { sameSite: 'Lax', secure: process.env.APP_ORIGIN?.startsWith('https://') || false },
   },
-  admin: { group: 'Settings', useAsTitle: 'email', defaultColumns: ['email','role'] },
+  admin: { group: 'Settings', useAsTitle: 'email', defaultColumns: ['email','role'], hidden: ({user}) => isHostedTestEditor(user) },
   access: {
     admin: ({ req }) => hasRole(req.user, ...roles),
     read: ({ req }) => hasRole(req.user, 'admin') || (req.user ? { id: { equals: req.user.id } } : false),
@@ -60,7 +60,7 @@ export const Audit: CollectionConfig = {
 }
 export const Releases: CollectionConfig = {
   slug: 'site-releases', admin: { group: 'Website', useAsTitle: 'revision', defaultColumns: ['revision','action','actor','createdAt'] },
-  access: { read: canReview, create: deny, update: deny, delete: deny },
+  access: { read: ({req}) => canPublishWebsite(req.user) || canReview({req}), create: deny, update: deny, delete: deny },
   fields: [
     {name:'revision',type:'number',required:true,unique:true}, {name:'schemaVersion',type:'number',required:true},
     {name:'action',type:'select',options:['publish','rollback'],required:true}, text('actor',80,true),text('checksum',64,true),

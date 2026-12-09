@@ -1,7 +1,7 @@
 import { APIError, type Endpoint } from 'payload'
 import { visibleGalleryCards } from './cinematic-gallery'
 import photos from '../../cinematic-homepage/config/photos.json'
-import { canRelease, hasRole } from './access'
+import { canPublishWebsite, hasRole } from './access'
 import type { SiteData } from './types'
 import { safePath } from './validate'
 
@@ -109,7 +109,7 @@ export const mediaUsageEndpoint: Endpoint = {
         select: { title: true, path: true, asset: true, sections: { title: true, visible: true, asset: true, videoAsset: true, items: { title: true, asset: true } } },
       }),
       page === 1 ? req.payload.findGlobal({ slug: 'website', select: { cinematicGallery: true, cinematicStudio: true }, ...access }) : undefined,
-      page === 1 && canRelease(req.user) ? req.payload.find({
+      page === 1 && canPublishWebsite(req.user) ? req.payload.find({
         collection: 'site-releases', limit: 1, sort: '-revision', select: { snapshot: true }, ...access,
       }) : undefined,
     ])

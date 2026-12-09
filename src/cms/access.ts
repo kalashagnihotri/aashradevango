@@ -10,6 +10,7 @@ export function hasRole(user: unknown, ...allowed: Role[]): boolean {
 }
 export const canEdit: Access = ({ req }) => hasRole(req.user, 'admin', 'publisher', 'editor')
 export const canRelease = (user: unknown) => hasRole(user, 'admin', 'publisher')
+export const canPublishWebsite = (user: unknown) => canRelease(user) || (isHostedTestEditor(user) && hasRole(user, 'editor'))
 export const canReview: Access = ({ req }) => hasRole(req.user, 'admin','publisher','observer')
 export const adminOnly: Access = ({ req }) => hasRole(req.user, 'admin')
 export const deny: Access = () => false

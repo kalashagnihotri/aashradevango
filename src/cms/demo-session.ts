@@ -35,6 +35,9 @@ export async function demoSession(request: Request, credentials: Credentials, ro
     // The regular sign-in remains available if the demo account is unavailable.
   }
 
+  if (!cookie && role === 'editor') {
+    return new Response('Test Studio is temporarily unavailable. Reload to try again.', { status: 503, headers: sessionHeaders })
+  }
   return new Response(null, {
     status: 303,
     headers: {

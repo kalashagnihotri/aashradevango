@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { visibleGalleryCards } from './cinematic-gallery'
 import { APIError, createLocalReq, ValidationError, type Payload, type PayloadRequest, type TypedUser } from 'payload'
-import { canRelease } from './access'
+import { canPublishWebsite } from './access'
 import { releaseChanges, type ReleaseIssue, type ReleaseRecord, type ReleaseReview } from './release-review'
 import { resolveStudioConfig, StudioInputError } from './studio-cinematic-data'
 import { cleanPage, cleanSite, ContentError, referencedFiles } from './validate'
@@ -94,7 +94,7 @@ async function checkAssets(payload: Payload, site: SiteData, req: PayloadRequest
 }
 
 async function withReleaseTransaction<T>(payload: Payload, user: TypedUser, expected: number, action: (req: PayloadRequest, head: Awaited<ReturnType<typeof latestRelease>>) => Promise<T>): Promise<T> {
-  if (!canRelease(user)) throw new APIError('Publisher permission is required.', 403)
+  if (!canPublishWebsite(user)) throw new APIError('Publisher permission is required.', 403)
   if (!Number.isSafeInteger(expected) || expected < 0) throw new APIError('Check the release revision.', 400)
   const transactionID = await payload.db.beginTransaction({ isolationLevel: 'repeatable read' })
   if (transactionID == null) throw new Error('PostgreSQL transactions are required.')

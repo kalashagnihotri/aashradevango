@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
-import { canRelease, hasRole } from './access'
+import { canPublishWebsite, hasRole } from './access'
 import { latestRelease } from './store'
 import { cleanPage } from './validate'
 import type { SiteData } from './types'
@@ -45,7 +45,7 @@ export async function StudioPagesServer(view: AdminViewServerProps) {
     const asset = studioMedia(item)
     return asset ? [asset] : []
   }))
-  return <StudioAdminShell view={view}><StudioPagesEditor key={doc.id} doc={doc} pages={pages} media={media} channel={randomUUID()} publisher={canRelease(user)} /></StudioAdminShell>
+  return <StudioAdminShell view={view}><StudioPagesEditor key={doc.id} doc={doc} pages={pages} media={media} channel={randomUUID()} publisher={canPublishWebsite(user)} /></StudioAdminShell>
 }
 
 export default StudioPagesServer
