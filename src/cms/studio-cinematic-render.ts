@@ -5,6 +5,7 @@ import { applyGallery, escapeHTML, galleryJSON } from '../../cinematic-homepage/
 import { siteMapSections, type SiteMapPage } from '@/content/site-map'
 import { bundledStudioPhotos, chapterKeys, chapterScrollScreens, cinematicDefaults, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
 import type { SiteData } from './types'
+import { isPublicPage, sitePagePath } from './page-visibility'
 import { ContentError } from './validate'
 
 const bundled = bundledStudioPhotos.map(photo => ({
@@ -33,13 +34,14 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
   if (site.theme.motion === 'off' || site.theme.motion === 'low') {
     document = document.replace('data-motion="standard"',`data-motion="${site.theme.motion}"`)
   }
-  const publishedPaths = new Set(site.pages.map(page => page.path))
+  const publishedPaths = new Set(site.pages.filter(isPublicPage).map(page => page.path))
   document = document.replace(/<a([^>]*\bdata-action="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g, (original,attrs:string,key:string,oldLabel:string) => {
     const action = studio?.actions?.[key as keyof NonNullable<typeof studio.actions>]
     if (action?.hidden) return ''
     const defaultHref = attrs.match(/href="([^"]+)"/)?.[1]
     const href = action?.href ?? defaultHref
-    if (href?.startsWith('/') && !publishedPaths.has(href)) return ''
+    const target = sitePagePath(href)
+    if (target && !publishedPaths.has(target)) return ''
     if (!href && !action?.label) return original
     const attributes = action?.href ? attrs.replace(/href="[^"]*"/,`href="${escapeHTML(action.href)}"`) : attrs
     const label = action?.label ? escapeHTML(action.label) + ' ' + (oldLabel.match(/<span[^>]*>[\s\S]*?<\/span>/)?.[0] ?? '') : oldLabel

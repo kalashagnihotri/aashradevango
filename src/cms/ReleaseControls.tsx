@@ -56,7 +56,7 @@ function ReviewSummary({ review }: { review: Reviewed }) {
             <span className={styles.changeStatus}>{change.status}</span>
             {change.details?.length ? <span>{change.details.join(', ')}</span> : null}
             {change.publicPath && <div className={styles.links}>
-              {change.status !== 'Added' && <a href={change.publicPath} target="_blank" rel="noreferrer">Live page</a>}
+              {change.live && <a href={change.publicPath} target="_blank" rel="noreferrer">Live page</a>}
               {!rollback && change.status !== 'Removed' && <a href={change.publicPath === '/' ? '/cinematic/homepage?preview=1' : `${change.publicPath}?preview=1`}
                 target="_blank" rel="noreferrer">Saved draft</a>}
             </div>}

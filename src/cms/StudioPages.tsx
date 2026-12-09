@@ -6,8 +6,9 @@ import {
   Maximize, Minimize, Monitor, Plus, Redo2, Search, Smartphone, Tablet, Trash2, Undo2,
 } from 'lucide-react'
 import { editorDevices } from './editor-devices'
+import { pageVisibilityHelp, pageVisibilityLabel } from './page-visibility'
 import {
-  changes, compareChanges, newRowID, readStudioDocument, reapplyChanges, sectionLibrary, studioImageUrl,
+  changes, compareChanges, newRowID, pageVisibilityStatus, readStudioDocument, reapplyChanges, sectionLibrary, studioImageUrl,
   sectionChanges, validateStudioDraft, writeChanges, type StudioDocument, type StudioDraft, type StudioMedia, type StudioSection, type StudioSummary,
 } from './StudioPagesData'
 import { availableTabs, StudioInspector, type StudioTab } from './StudioPagesInspector'
@@ -57,6 +58,7 @@ type Selection = {id:string; field?:string; focus:number; tab:StudioTab}
 type Conflict = {base:StudioDraft;latest:StudioDocument}
 
 function summarize(value:unknown) {
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   if (!value) return 'Empty'
   if (Array.isArray(value)) return value.map((section:StudioSection) => section.title).join(', ') || 'No sections'
   if (typeof value === 'object') {
@@ -96,6 +98,7 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
   const inspector = useRef<HTMLElement>(null)
   const library = useRef<HTMLDialogElement>(null)
   const libraryTitle = useId()
+  const visibilityHelpId = useId()
   const seq = useRef(0)
   const latestAck = useRef(0)
   const activeSave = useRef(false)
@@ -109,7 +112,10 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
   const nativeEditor = '/admin/collections/pages/' + encodeURIComponent(doc.id)
   const dirty = changes(base.data,draft).length > 0
   const validation = dirty ? validateStudioDraft(draft,pages) : ''
-  const publication = selectedPage?.live && (dirty || base.revision !== doc.revision) ? 'Draft changes' : selectedPage?.status
+  const visibility = pageVisibilityStatus(draft.hidden, !!selectedPage?.live, !!selectedPage?.released)
+  const publication = visibility ?? (selectedPage?.live
+    ? (dirty || base.revision !== doc.revision || selectedPage.status === 'Draft changes' ? 'Draft changes' : 'Published')
+    : 'Unpublished')
   const screen = editorDevices.find(preset => preset.name === device) ?? editorDevices[2]
   const scale = fit && space ? Math.min(1, space / screen.width) : 1
 
@@ -362,6 +368,11 @@ export function StudioPagesEditor({doc,pages,media,channel,publisher}:{
         {publisher && <a className={styles.primary} href="/admin" target="_blank" rel="noreferrer">Review publication <ArrowUpRight size={16}/></a>}
       </div>
     </header>
+    <div className={styles.pageVisibility}>
+      <label><input type="checkbox" aria-describedby={visibilityHelpId} checked={draft.hidden === true} disabled={!interactive}
+        onChange={event => patchPage({ hidden: event.target.checked })} /> {pageVisibilityLabel}</label>
+      <p id={visibilityHelpId}>{pageVisibilityHelp}</p>
+    </div>
     {(validation || error) && <p className={styles.alert} role="alert">{validation || error}</p>}
     {conflict && <div role="alert" className={styles.conflict}>
       <strong>Another editor saved revision {conflict.latest.revision}.</strong>

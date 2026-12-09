@@ -131,6 +131,7 @@ export default function LiveContent({page,pages,theme,children}:{page:PageData,p
 
   const effectiveTheme = appearance ?? theme
   const content = <>
+    {shown.hidden && <p role="status" className="draft">Hidden in this draft. Visitors will see Page unavailable after publishing.</p>}
     {message && <p role="status" className="draft">{message}</p>}
     {shown.path === '/' ? <>
       <Hero page={shown} home studio={!!selection}/>

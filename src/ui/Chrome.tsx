@@ -25,11 +25,13 @@ export function Header({site,path}:{site:SiteData,path:string}){
  </div></header>
 }
 export function Footer({site}:{site:SiteData}){
- const footer = site.footerGroups ?? defaultFooterGroups
  const available = new Set(site.pages.map(page => page.path))
+ const footer = (site.footerGroups ?? defaultFooterGroups).map(group => ({
+   ...group, links: group.links.filter(item => !item.href.startsWith('/') || available.has(item.href)),
+ })).filter(group => group.links.length)
  return <footer className="footer"><div className="wrap">
    <div className="footer-grid"><div><p className="footer-name">Aashrayalaya</p><p>{site.footer}</p></div>
-     {footer.map(group=><div key={group.title}><h2>{group.title}</h2>{group.links.filter(item => !item.href.startsWith('/') || available.has(item.href)).map(({label,href})=><a key={href} href={href}>{label}</a>)}</div>)}
+     {footer.map(group=><div key={group.title}><h2>{group.title}</h2>{group.links.map(({label,href})=><a key={href} href={href}>{label}</a>)}</div>)}
    </div>
    <div className="footer-end">{[['Privacy','/privacy'],['Terms','/terms'],['Giving policy','/donation-policy'],['Accessibility','/accessibility'],['Safeguarding','/safeguarding'],['Site map','/sitemap']].filter(([,href])=>available.has(href)).map(([label,href])=><a href={href} key={href}>{label}</a>)}
    <MotionControl intensity={site.theme.motion}/></div>

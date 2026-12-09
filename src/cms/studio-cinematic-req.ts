@@ -64,7 +64,7 @@ export async function studioRenderData(req:PayloadRequest,draft:StudioDraft,prev
     lookupStudioAssets(req.payload,user,studioAssetIDs(draft),req),
     req.payload.findGlobal({slug:'website',req,user,depth:0,overrideAccess:false,select:{theme:true}}),
     req.payload.find({collection:'pages',limit:501,pagination:false,depth:0,overrideAccess:false,req,user,
-      select:{path:true,title:true,intro:true,breadcrumbLabel:true}}),
+      select:{path:true,title:true,intro:true,breadcrumbLabel:true,hidden:true}}),
     req.payload.find({collection:'pages',limit:1,depth:0,overrideAccess:false,req,user,
       where:{path:{equals:'/sitemap'}},select:{path:true,title:true,intro:true,
         sections:{kind:true,title:true,visible:true,items:{title:true,href:true,body:true}}}}),
@@ -84,9 +84,10 @@ export async function studioRenderData(req:PayloadRequest,draft:StudioDraft,prev
   return {
     cinematicStudio,cinematicGallery:cleanCinematicGallery({...draft.gallery,cards},preview),
     theme:validateTheme(settings.theme),
-    pages:pages.docs.flatMap(({path,title,intro,breadcrumbLabel})=>
+    pages:pages.docs.flatMap(({path,title,intro,breadcrumbLabel,hidden})=>
       typeof path === 'string' && typeof title === 'string' && typeof intro === 'string' ? [{
         path,title,intro,breadcrumbLabel:typeof breadcrumbLabel === 'string' ? breadcrumbLabel : undefined,
+        hidden: hidden === true ? true as const : undefined,
         ...(path === '/sitemap' ? {sections:directorySections} : {}),
       }] : []),
   }

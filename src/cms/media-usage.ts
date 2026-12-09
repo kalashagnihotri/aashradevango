@@ -2,6 +2,7 @@ import { APIError, type Endpoint } from 'payload'
 import { visibleGalleryCards } from './cinematic-gallery'
 import photos from '../../cinematic-homepage/config/photos.json'
 import { canPublishWebsite, hasRole } from './access'
+import { isPublicPage } from './page-visibility'
 import type { SiteData } from './types'
 import { safePath } from './validate'
 
@@ -9,6 +10,7 @@ type DraftPage = {
   id: number | string
   title: string
   path: string
+  hidden?: boolean
   asset?: number
   sections?: {
     title: string
@@ -31,10 +33,10 @@ function draftReferences(pages: DraftPage[], website: DraftWebsite | undefined, 
   const references: MediaReference[] = []
   for (const page of pages) {
     const location = { href: adminPath + '/collections/pages/' + encodeURIComponent(page.id), page: page.title }
-    if (page.asset === id) references.push({ ...location, placement: 'Page header' })
+    if (page.asset === id) references.push({ ...location, placement: 'Page header', hidden: page.hidden === true })
     for (const [sectionIndex, section] of (page.sections ?? []).entries()) {
       const prefix = `Section ${sectionIndex + 1} · ${section.title}`
-      const hidden = section.visible === false
+      const hidden = page.hidden === true || section.visible === false
       if (section.asset === id) references.push({ ...location, placement: `${prefix} · Image`, hidden })
       if (section.videoAsset === id) references.push({ ...location, placement: `${prefix} · Video`, hidden })
       for (const [itemIndex, item] of (section.items ?? []).entries()) {
@@ -63,7 +65,7 @@ function publishedReferences(site: SiteData | undefined, filename: string) {
   const references: MediaReference[] = []
   const source = '/api/media/file/' + filename
   for (const page of site?.pages ?? []) {
-    if (!safePath(page.path) || page.path === '/') continue
+    if (!isPublicPage(page) || !safePath(page.path) || page.path === '/') continue
     const location = { href: page.path, page: page.title }
     if (page.image === source) references.push({ ...location, placement: 'Page header' })
     for (const [sectionIndex, section] of (page.sections ?? []).entries()) {
@@ -106,7 +108,7 @@ export const mediaUsageEndpoint: Endpoint = {
       req.payload.find({
         collection: 'pages', sort: 'path', page, limit: 40, ...access,
         where: { or: pageAssetPaths.map(path => ({ [path]: { equals: id } })) },
-        select: { title: true, path: true, asset: true, sections: { title: true, visible: true, asset: true, videoAsset: true, items: { title: true, asset: true } } },
+        select: { title: true, path: true, hidden: true, asset: true, sections: { title: true, visible: true, asset: true, videoAsset: true, items: { title: true, asset: true } } },
       }),
       page === 1 ? req.payload.findGlobal({ slug: 'website', select: { cinematicGallery: true, cinematicStudio: true }, ...access }) : undefined,
       page === 1 && canPublishWebsite(req.user) ? req.payload.find({

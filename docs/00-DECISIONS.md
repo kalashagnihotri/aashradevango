@@ -166,3 +166,7 @@ Use the existing Payload dashboard route, navigation and website editor rather t
 ### Website traffic
 
 Record first-party counts in the site's Postgres database. Persist only the reporting day, published path, source category and counters. A timestamp in tab session storage distinguishes a visit from another page view. Browser privacy signals suppress collection. Local and hosted test sites are enabled. Enable another CMS environment explicitly with `AASHRAYALAYA_ANALYTICS=1` after the launch privacy review. The reporting timezone is Asia/Kolkata.
+
+### Page visibility
+
+Save visibility with the page draft and carry it into the immutable release. Omit the field for visible pages in snapshots so older releases remain readable and restorable. Public rendering removes hidden pages and their links, and release review labels visibility changes. Keep private previews available, preserve child pages' independent visibility, and reject hiding the homepage.

@@ -1,11 +1,12 @@
 import type { EntryData, PageData, SectionData } from '@/cms/types'
+import { isPublicPage } from '@/cms/page-visibility'
 import { safePath } from '@/cms/validate'
 
-export type SiteMapPage = Pick<PageData,'path'|'title'|'intro'|'breadcrumbLabel'> & Partial<Pick<PageData,'sections'>>
+export type SiteMapPage = Pick<PageData,'path'|'title'|'intro'|'breadcrumbLabel'|'hidden'> & Partial<Pick<PageData,'sections'>>
 
 export function siteMapSections(pages: readonly SiteMapPage[]): SectionData[] {
-  const available = new Set(pages.map(page => page.path).filter(safePath))
-  const siteMap = pages.find(page => page.path === '/sitemap')
+  const available = new Set(pages.filter(isPublicPage).map(page => page.path).filter(safePath))
+  const siteMap = pages.find(page => page.path === '/sitemap' && isPublicPage(page))
   const listed = new Map<string, EntryData[]>()
   const sections = (siteMap?.sections ?? []).flatMap(section => {
     if (section.kind !== 'links') return [section]

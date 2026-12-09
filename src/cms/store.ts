@@ -4,6 +4,7 @@ import { APIError, createLocalReq, ValidationError, type Payload, type PayloadRe
 import { canPublishWebsite } from './access'
 import { releaseChanges, type ReleaseIssue, type ReleaseRecord, type ReleaseReview } from './release-review'
 import { resolveStudioConfig, StudioInputError } from './studio-cinematic-data'
+import { isPublicPage } from './page-visibility'
 import { cleanPage, cleanSite, ContentError, referencedFiles } from './validate'
 import { type SiteData } from './types'
 
@@ -140,7 +141,7 @@ export function reviewRelease(payload: Payload, user: TypedUser, expected: numbe
     const hash = checksum(site)
     const live = head?.schemaVersion === 1 ? head.snapshot as unknown as SiteData : undefined
     return {
-      revision: expected, checksum: hash, matchesLive: hash === head?.checksum, pageCount: site.pages.length, mediaCount,
+      revision: expected, checksum: hash, matchesLive: hash === head?.checksum, pageCount: site.pages.filter(isPublicPage).length, mediaCount,
       changes: releaseChanges(live, site), warnings,
     }
   })

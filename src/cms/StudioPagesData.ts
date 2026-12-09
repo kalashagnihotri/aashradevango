@@ -46,6 +46,7 @@ export type StudioSection = StudioImage & {
 export type StudioAction = { label?: string | null; href?: string | null }
 export type StudioDraft = StudioImage & {
   path: string
+  hidden?: boolean
   title: string
   intro: string
   eyebrow?: string | null
@@ -66,7 +67,13 @@ export type StudioSummary = {
   updatedAt?: string
   image?: string
   live: boolean
-  status: 'Published' | 'Draft changes' | 'Unpublished'
+  released: boolean
+  status: 'Published' | 'Draft changes' | 'Unpublished' | 'Hidden' | 'Hide on publish' | 'Show on publish'
+}
+
+export function pageVisibilityStatus(hidden: boolean | undefined, live: boolean, released: boolean): StudioSummary['status'] | undefined {
+  if (hidden) return live ? 'Hide on publish' : 'Hidden'
+  if (released && !live) return 'Show on publish'
 }
 
 export const sectionLibrary = {
@@ -87,6 +94,7 @@ export const sectionLibrary = {
 
 const draftFields = {
   title: 'Page heading', intro: 'Introduction', eyebrow: 'Text above heading', description: 'Search description',
+  hidden: 'Page visibility',
   breadcrumbLabel:'Short navigation label',interiorLayout:'Page layout',contentsNavigation:'On-this-page links',
   heroVariant: 'Header layout', heroPrimary: 'Main header button', heroSecondary: 'Secondary header button',
   asset: 'Header media', image: 'Header image', imageAlt: 'Header image description', imageCaption: 'Header caption',
@@ -174,13 +182,13 @@ function readImage({asset,image,imageAlt,imageCaption,imageCrop,focalX,focalY}: 
 }
 
 export function readStudioDocument(input: unknown): StudioDocument {
-  const { id, revision, updatedAt, path, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant, heroPrimary, heroSecondary, sections, ...image }
+  const { id, revision, updatedAt, path, hidden, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant, heroPrimary, heroSecondary, sections, ...image }
     = input as StudioDraft & { id: number | string; revision?: number; updatedAt?: string }
   const readAction = (value: StudioAction | null | undefined) => value ? { label:value.label, href:value.href } : null
   return {
     id: String(id), revision: Number(revision ?? 0), updatedAt,
     data: {
-      path, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant,
+      path, hidden: hidden === true, title, intro, eyebrow, description, breadcrumbLabel, interiorLayout, contentsNavigation, heroVariant,
       heroPrimary:readAction(heroPrimary), heroSecondary:readAction(heroSecondary),
       ...readImage(image),
       sections: (sections ?? []).map(({ id, kind, title, body, href, label, visible, items, videoAsset, variant, alignment, surface, density, mobileDensity, motionPreset, motionDuration, schemaVersion, ...sectionImage }, index) => ({

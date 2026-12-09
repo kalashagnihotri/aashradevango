@@ -53,6 +53,7 @@ export interface SectionData extends ImageData {
 
 export interface PageData extends ImageData {
   path: string
+  hidden?: true
   title: string
   intro: string
   eyebrow?: string

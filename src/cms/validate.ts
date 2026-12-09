@@ -3,6 +3,7 @@ import { visibleGalleryCards } from './cinematic-gallery'
 import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrationByUrl, logoOptions } from '@/content/assets'
 import { contrastRatio, isHexColor } from './color'
+import { homepageVisibilityError, isPublicPage } from './page-visibility'
 import {
   bundledImages, contentsNavigationModes, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants,
   type CinematicGallery, type ImageData, type PageData, type SectionData, type SiteData, type Theme,
@@ -166,19 +167,22 @@ function section(input: unknown, preview: boolean, snapshot: boolean): SectionDa
 export function cleanPage(input: unknown, preview = false, snapshot = false): PageData {
   const p = object(input)
   if (!safePath(p.path)) throw new ContentError('Use a lowercase public page path.')
+  if (p.hidden != null && typeof p.hidden !== 'boolean') throw new ContentError('Choose a valid page visibility.')
+  const hidden = p.hidden === true
+  if (hidden && p.path === '/') throw new ContentError(homepageVisibilityError)
   const sections = list(p.sections ?? [], 24, 'page sections').map(raw => {
-    const item = section(raw, preview, snapshot)
+    const item = section(raw, preview || hidden, snapshot)
     return object(raw).visible === false ? null : item
   }).filter((s): s is SectionData => s !== null)
   const ids = sections.map(s => s.id).filter(Boolean)
   if (new Set(ids).size !== ids.length) throw new ContentError('Section identifiers must be unique within a page.')
   return {
-    path: p.path, title: words(p.title, 'page title', 220), intro: words(p.intro, 'introduction', 3000),
+    path: p.path, ...(hidden ? { hidden: true as const } : {}), title: words(p.title, 'page title', 220), intro: words(p.intro, 'introduction', 3000),
     eyebrow: optional(p.eyebrow, 'eyebrow', 140), description: optional(p.description, 'description', 400),
     breadcrumbLabel: optional(p.breadcrumbLabel, 'navigation label', 70),
     interiorLayout: p.interiorLayout ? options(p.interiorLayout,interiorLayouts.map(layout=>layout.value),'page layout') : undefined,
     contentsNavigation: p.contentsNavigation ? options(p.contentsNavigation,contentsNavigationModes,'section index visibility') : undefined,
-    ...imageData(p, preview, snapshot), heroVariant:p.heroVariant ? options(p.heroVariant,['threshold','landscape'] as const,'hero layout') : undefined, heroPrimary:action(p.heroPrimary), heroSecondary:action(p.heroSecondary), sections,
+    ...imageData(p, preview || hidden, snapshot), heroVariant:p.heroVariant ? options(p.heroVariant,['threshold','landscape'] as const,'hero layout') : undefined, heroPrimary:action(p.heroPrimary), heroSecondary:action(p.heroSecondary), sections,
   }
 }
 export function cleanCinematicGallery(input: unknown, preview: boolean, snapshot = false): CinematicGallery | undefined {
@@ -239,7 +243,7 @@ export function cleanSite(pageInputs: unknown[], settings: unknown, preview = fa
     cinematicGallery: cleanCinematicGallery(cfg.cinematicGallery, preview, snapshot), cinematicStudio: cinematicStudio ?? undefined, headerAction }
 }
 export function referencedFiles(site: SiteData) {
-  const pageMedia = site.pages.flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])
+  const pageMedia = site.pages.filter(isPublicPage).flatMap(page => [page.image, ...page.sections.flatMap(section => [section.image, section.video, ...(section.items?.map(item => item.image) ?? [])])])
   const gallery = site.cinematicGallery
   const cardMedia = visibleGalleryCards(gallery?.cards ?? [], gallery?.count).map(card => card.image)
   const sceneMedia = Object.values(site.cinematicStudio?.photos ?? {}).map(photo => photo?.image)

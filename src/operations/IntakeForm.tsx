@@ -14,11 +14,11 @@ const closedPublicIntake = {
   enquiry: {message:'The online enquiry form is currently closed.', href:'/faq', label:'Read the frequently asked questions'},
 } satisfies Record<Kind, {message: string; href: string; label: string}>
 
-export default async function IntakeForm({ kind }: { kind: Kind }) {
+export default async function IntakeForm({ kind, availablePaths }: { kind: Kind; availablePaths: ReadonlySet<string> }) {
   const closed = (message: ReactNode) => <section className={styles.form}><h2>{titles[kind]}</h2><p>{message}</p></section>
   if (!localDemo()) {
     const {message, href, label} = closedPublicIntake[kind]
-    return closed(<>{message} <a href={href}>{label}</a>.</>)
+    return closed(availablePaths.has(href) ? <>{message} <a href={href}>{label}</a>.</> : message)
   }
   let settings
   try { settings = await policy(await database(), kind) } catch { return closed('The local example queue is temporarily unavailable. Please try again later.') }

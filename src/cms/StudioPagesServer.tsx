@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { notFound } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 import { canPublishWebsite, hasRole } from './access'
 import { latestRelease } from './store'
 import { cleanPage } from './validate'
 import type { SiteData } from './types'
-import { readStudioDocument, studioImageUrl, studioMedia, type StudioSummary } from './StudioPagesData'
+import { pageVisibilityStatus, readStudioDocument, studioImageUrl, studioMedia, type StudioSummary } from './StudioPagesData'
 import { StudioPagesCatalog, StudioPagesEditor } from './StudioPages'
 import { StudioAdminShell } from './StudioAdminShell'
 
@@ -18,19 +19,20 @@ export async function StudioPagesServer(view: AdminViewServerProps) {
     payload.find({collection:'pages',depth:1,limit:500,sort:'path',req,user,overrideAccess:false}),
     latestRelease(payload, req),
   ])
-  const live = (release?.snapshot as SiteData | undefined)?.pages ?? []
+  const published = new Map((release?.snapshot as SiteData | undefined)?.pages.map(page => [page.path, page]))
   const documents = result.docs.map(readStudioDocument)
   const pages = documents.map(doc => {
-    const previous = live.find(page => page.path === doc.data.path)
+    const previous = published.get(doc.data.path)
+    const live = !!previous && !previous.hidden
     let status:StudioSummary['status'] = previous ? 'Draft changes' : 'Unpublished'
     try {
-      if (previous && JSON.stringify(previous) === JSON.stringify(cleanPage(doc.data,true))) status = 'Published'
+      if (previous && isDeepStrictEqual(previous, JSON.parse(JSON.stringify(cleanPage(doc.data,true))))) status = 'Published'
     } catch {
       // The document remains available to correct incomplete fields.
     }
     return {
       id:doc.id,path:doc.data.path,title:doc.data.title,updatedAt:doc.updatedAt,
-      image:studioImageUrl(doc.data),live:!!previous,status,
+      image:studioImageUrl(doc.data),live,released:!!previous,status:pageVisibilityStatus(doc.data.hidden,live,!!previous) ?? status,
     }
   })
   const requested = searchParams?.page

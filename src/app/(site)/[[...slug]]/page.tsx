@@ -7,6 +7,7 @@ import {notFound} from 'next/navigation'
 import {headers} from 'next/headers'
 import {readSite} from '@/cms/read'
 import {isVisualPreview} from '@/cms/visual-preview'
+import {publicSite} from '@/cms/page-visibility'
 import {Header,Footer} from '@/ui/Chrome'
 import {Hero,Section} from '@/ui/Content'
 import {InteriorContent} from '@/ui/InteriorContent'
@@ -30,21 +31,24 @@ export async function generateMetadata(props:Props){
 export default async function Page(props:Props){
  const {site,path,page,preview}=await load(props),t=site.theme
  const proof = !preview && !isVisualPreview() ? trafficProof(path, await headers()) : undefined
- const ancestors = site.pages.filter(parent => parent.path !== '/' && path.startsWith(parent.path + '/'))
+ const visible = preview ? publicSite(site) : site
+ const availablePaths = new Set(visible.pages.map(item => item.path))
+ const ancestors = visible.pages.filter(parent => parent.path !== '/' && path.startsWith(parent.path + '/'))
    .map(({path,title,eyebrow,breadcrumbLabel})=>({path,title,eyebrow,breadcrumbLabel}))
  const kind=kindByPath[path as keyof typeof kindByPath]
- const admission = path==='/' && !preview ? await admissionAction() : undefined
+ const suggestedAdmission = path==='/' && !preview ? await admissionAction() : undefined
+ const admission = suggestedAdmission && availablePaths.has(suggestedAdmission.href) ? suggestedAdmission : undefined
  const controlled = kind || path==='/donate' || path==='/donate/result'
  const publishedPage = path === '/sitemap' && !preview ? {...page, sections:siteMapSections(site.pages)} : page
- const workflow = preview ? controlled && <p className="wrap draft-form">Forms and checkout are paused in this private preview.</p> : <>{kind&&<div className="wrap workflow"><IntakeForm kind={kind}/></div>}{path==='/donate'&&<div className="wrap workflow"><Giving/></div>}{path==='/donate/result'&&<div className="wrap workflow"><Result/></div>}</>
+ const workflow = preview ? controlled && <p className="wrap draft-form">Forms and checkout are paused in this private preview.</p> : <>{kind&&<div className="wrap workflow"><IntakeForm kind={kind} availablePaths={availablePaths}/></div>}{path==='/donate'&&<div className="wrap workflow"><Giving availablePaths={availablePaths}/></div>}{path==='/donate/result'&&<div className="wrap workflow"><Result availablePaths={availablePaths}/></div>}</>
  const content = <>
-   <a className="skip" href="#content">Skip to content</a>{preview&&<Preview/>}<Header site={site} path={path}/>
+   <a className="skip" href="#content">Skip to content</a>{preview&&<Preview/>}<Header site={visible} path={path}/>
    <main id="content" tabIndex={-1}>{preview
      ? <LiveContent page={page} pages={ancestors} theme={t}>{workflow}</LiveContent>
      : path === '/' ? <>
        <Hero page={page} home admission={admission}/>{workflow}{page.sections.map((s,i)=><Section s={s} theme={t} admission={admission} key={s.id||i}/>)}
      </> : <InteriorContent page={publishedPage} pages={ancestors} theme={t}>{workflow}</InteriorContent>}
-   </main><Footer site={site}/>
+   </main><Footer site={visible}/>
    {proof && <script src="/site-traffic.js" data-page={path} data-proof={proof} referrerPolicy="no-referrer" async/>}
  </>
  if (preview && (await props.searchParams).appearance === '1') return <FoundationAppearance theme={t}>{content}</FoundationAppearance>

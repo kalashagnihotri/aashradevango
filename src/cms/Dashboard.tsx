@@ -8,6 +8,7 @@ import { dayInIndia, queues } from '@/operations/model'
 import { readTraffic, trafficOrigin } from '@/traffic/server'
 import { canPublishWebsite, hasRole } from './access'
 import { isHostedTestEditor } from './hosted-test-studio'
+import { isPublicPage } from './page-visibility'
 import HomepagePreview from './HomepagePreview'
 import ReleaseControls from './ReleaseControls'
 import { intakeDestination, staffEntityLabel, staffGroupLabel, studioDestinations } from './StudioCommand'
@@ -212,7 +213,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
     </header>
 
     {publisher && <WebsiteTraffic admin={admin} period={period} report={traffic}
-      titles={new Map(published?.pages.map(page => [page.path, page.path === '/' ? 'Home' : page.title]))} />}
+      titles={new Map(published?.pages.filter(isPublicPage).map(page => [page.path, page.path === '/' ? 'Home' : page.title]))} />}
     <DashboardMetrics metrics={metrics} />
 
     {canSeeWebsite && <div className="staff-dashboard-grid">

@@ -4,6 +4,7 @@ import { illustrations, logoOptions } from '@/content/assets'
 import { APIError, type CollectionConfig, type Field, type GlobalConfig, type PayloadRequest } from 'payload'
 import { adminOnly, canEdit, canPublishWebsite, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
 import { hostedTestEditorEmail, isHostedTestEditor } from './hosted-test-studio'
+import { homepageVisibilityError, pageVisibilityHelp, pageVisibilityLabel } from './page-visibility'
 import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants } from './types'
 import { readHeaderAction, safeLink, safePath, validateTheme } from './validate'
 import { readStudioConfig } from './studio-cinematic-data'
@@ -85,14 +86,19 @@ export const Pages: CollectionConfig = {
   },
   access: { create: canEdit, read: canEdit, update: canEdit, delete: ({req}) => hasRole(req.user,'admin','publisher'), readVersions: canEdit },
   hooks: {
-    beforeChange: [({ data, originalDoc, operation }) => ({
-      ...data, revision: nextRevision(data.revision, operation === 'update' ? originalDoc?.revision : 0),
-    })],
+    beforeChange: [({ data, originalDoc, operation }) => {
+      if ((data.path ?? originalDoc?.path) === '/' && (data.hidden ?? originalDoc?.hidden) === true) {
+        throw new APIError(homepageVisibilityError, 400)
+      }
+      return { ...data, revision: nextRevision(data.revision, operation === 'update' ? originalDoc?.revision : 0) }
+    }],
     afterChange: [async ({ req, doc }) => { await logChange(req,'save-page','pages/' + doc.id,'page/' + doc.id + '/' + doc.revision) }],
     afterDelete: [async ({ req, id }) => { await logChange(req,'delete-page','pages/' + id) }],
   },
   fields: [
     revisionField,
+    {name:'hidden',type:'checkbox',label:pageVisibilityLabel,defaultValue:false,
+      admin:{position:'sidebar',condition:data=>data.path !== '/',description:pageVisibilityHelp}},
     {type:'tabs',tabs:[
       {label:'Page header',admin:{description:'The top of this page. The Cinematic homepage has separate controls in Website settings.'},fields:[
         {...text('title',220,true),label:'Page heading'} as Field,

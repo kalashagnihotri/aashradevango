@@ -221,6 +221,7 @@ try {
     assert.equal(response,200)
   }
   await checkPages(page,guest)
+  await checkPageVisibility(page,guest)
   await checkNavigationPreview(page,guest)
   await checkAppearance(page,guest)
   await checkIntakePreview(page)
@@ -351,6 +352,96 @@ async function checkNavigationPreview(page,guest) {
   assert.doesNotMatch(await publicPage.text(),/Arrange a visit from Studio/)
   await page.reload()
   console.log('Navigation browser checks passed: unsaved header button label, destination and visibility preview without publication.')
+}
+
+async function checkPageVisibility(page, guest) {
+  const path = '/admissions'
+  const catalog = location('/admin/studio/pages')
+  const record = () => page.getByRole('listitem').filter({ has: page.getByText(path, { exact: true }) })
+  const publiclyAvailable = async () => (await guest.request.get(location(path))).status()
+  const release = async (status) => {
+    await page.goto(location('/admin'), { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Review saved draft' }).click()
+    const review = page.getByRole('region', { name: 'Review saved website draft' })
+    const summary = review.locator('details:not([open]) summary').filter({ hasText: 'Changes to the live website' })
+    await review.waitFor()
+    if (await summary.isVisible()) await summary.click()
+    const item = review.getByRole('listitem').filter({ has: page.getByText(path, { exact: true }) })
+    await expect(item.getByText(status, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Publish reviewed site…' }).click()
+    await page.getByRole('dialog', { name: 'Publish the reviewed website?' }).getByRole('button', { name: 'Publish website' }).click()
+    await expect.poll(publiclyAvailable).toBe(status === 'Hidden' ? 404 : 200)
+  }
+
+  assert.equal(await publiclyAvailable(), 200)
+  await page.goto(catalog, { waitUntil: 'networkidle' })
+  await record().getByRole('link').first().click()
+  const editor = page.url()
+  const pageUrl = location('/api/pages/' + encodeURIComponent(new URL(editor).searchParams.get('page')))
+  const head = location('/api/site-releases?sort=-revision&limit=1&select[revision]=true')
+  const liveRevision = async () => {
+    const response = await page.request.get(head)
+    assert.ok(response.ok())
+    return (await response.json()).docs[0].revision
+  }
+  const previous = await liveRevision()
+  const visibility = page.getByRole('checkbox', { name: 'Hide from website' })
+  const saved = page.getByText(/Saved · Revision/)
+  const frame = page.frameLocator('iframe[title="Private website preview"]')
+  const banner = frame.getByText(/Hidden in this draft/)
+  await expect(visibility).not.toBeChecked()
+  await expect(visibility).toBeEnabled()
+  try {
+    await visibility.press('Space')
+    await expect(banner).toBeVisible()
+    await expect(saved).toBeVisible()
+    await expect(page.getByText('Hide on publish', { exact: true })).toBeVisible()
+    assert.equal(await publiclyAvailable(), 200)
+    await snapshot(page, 'page-visibility-desktop')
+    await page.setViewportSize({ width: 390, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await snapshot(page, 'page-visibility-phone')
+    await page.setViewportSize({ width: 1440, height: 950 })
+
+    await release('Hidden')
+    const hiddenPage = await guest.request.get(location(path))
+    assert.match(await hiddenPage.text(), /Page unavailable/)
+    assert.equal((await guest.request.get(location(path + '?preview=1'))).status(), 404)
+    assert.equal((await guest.request.get(location(path + '/apply'))).status(), 200)
+    for (const route of ['/', '/about', '/sitemap']) {
+      const html = await (await guest.request.get(location(route))).text()
+      assert.doesNotMatch(html, /href="\/admissions"/)
+      if (route === '/') assert.match(html, /\/cinematic\/motion\.js/)
+    }
+    assert.doesNotMatch(await (await guest.request.get(location('/sitemap.xml'))).text(), /\/admissions<\/loc>/)
+    await page.goto(catalog, { waitUntil: 'networkidle' })
+    await expect(record().getByText('Hidden', { exact: true })).toBeVisible()
+    await expect(record().getByRole('link', { name: /^View live/ })).toHaveCount(0)
+    await page.goto(editor, { waitUntil: 'networkidle' })
+    await expect(banner).toBeVisible()
+    await visibility.uncheck()
+    await expect(banner).toHaveCount(0)
+    await expect(saved).toBeVisible()
+    await expect(page.getByText('Show on publish', { exact: true })).toBeVisible()
+    assert.equal(await publiclyAvailable(), 404)
+    await release('Shown')
+    assert.match(await (await guest.request.get(location('/'))).text(), /href="\/admissions"/)
+  } finally {
+    const response = await page.request.get(pageUrl)
+    assert.ok(response.ok())
+    const { hidden, revision } = await response.json()
+    const headers = { Origin: origin.origin }
+    if (hidden) assert.ok((await page.request.patch(pageUrl, { headers, data: { hidden: false, revision } })).ok())
+    if (await publiclyAvailable() === 404) {
+      const revision = await liveRevision()
+      const endpoint = location('/api/site-release-action')
+      const reviewed = await page.request.post(endpoint, { headers, data: { action: 'review-rollback', revision, source: previous } })
+      assert.ok(reviewed.ok())
+      const { checksum } = await reviewed.json()
+      assert.ok((await page.request.post(endpoint, { headers, data: { action: 'rollback', revision, source: previous, checksum } })).ok())
+    }
+  }
+  console.log('Page visibility browser checks passed: draft isolation, preview, hide and restore publication, navigation, and sitemap.')
 }
 
 async function checkAppearance(page,guest) {

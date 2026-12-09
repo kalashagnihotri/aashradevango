@@ -18,9 +18,10 @@ export interface ReleaseIssue {
 
 interface ReleaseChange {
   title: string
-  status: 'Added' | 'Updated' | 'Removed'
+  status: 'Added' | 'Updated' | 'Removed' | 'Hidden' | 'Shown'
   details?: string[]
   publicPath?: string
+  live?: boolean
 }
 
 export interface ReleaseReview {
@@ -74,17 +75,19 @@ export function releaseChanges(current: SiteData | undefined, next: SiteData): R
     currentPages.delete(page.path)
     const publicPath = page.path
     if (!previous) {
-      changes.push({ title: page.title, publicPath, status: 'Added' })
+      changes.push({ title: page.title, publicPath, status: page.hidden ? 'Hidden' : 'Added' })
       continue
     }
-    const details = changedFields(previous, page).map(key => {
+    const visibilityChanged = !!previous.hidden !== !!page.hidden
+    const details = changedFields(previous, page).filter(key => key !== 'hidden').map(key => {
       if (key === 'sections') return previous.sections.length === page.sections.length ? 'Section content or order'
         : `Sections (${previous.sections.length} → ${page.sections.length})`
       return pageLabels[key] ?? fieldLabel(key)
     })
-    if (details.length) changes.push({ title: page.title, publicPath, status: 'Updated', details })
+    if (visibilityChanged || details.length) changes.push({ title: page.title, publicPath, live: !previous.hidden,
+      status: visibilityChanged ? (page.hidden ? 'Hidden' : 'Shown') : 'Updated', details })
   }
-  for (const page of currentPages.values()) changes.push({ title: page.title, publicPath: page.path, status: 'Removed' })
+  for (const page of currentPages.values()) changes.push({ title: page.title, publicPath: page.path, live: !page.hidden, status: 'Removed' })
 
   const currentSettings = current ? { ...current, pages: undefined } : undefined
   const nextSettings = { ...next, pages: undefined }
