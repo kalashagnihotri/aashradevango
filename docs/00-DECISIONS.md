@@ -158,3 +158,7 @@ Use one bundled site fixture across routes for the explicitly enabled Vercel Pre
 ### Hosted test Studio
 
 The explicitly configured Vercel test hostname can issue a scoped editor session. The same Studio and Payload draft and release validation run for test visitors. Their release permission applies only to configured test-mode website publishing over the test domain. Disable the test origin and redeploy to restore staff sign-in before a public launch.
+
+### Admin Dashboard
+
+Use the existing Payload dashboard route, navigation and website editor rather than creating a second admin. Count real draft changes, pending media and readable intake queues. Present website activity from existing releases and audit records. Leave scheduled events, unread notifications and analytics outside the dashboard until those data sources exist.

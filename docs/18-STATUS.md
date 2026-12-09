@@ -134,3 +134,7 @@ In a section’s **Media** panel, staff can attach an existing MP4 from the Medi
 ### Hosted test Studio access
 
 The owner confirmed that the Vercel site is a test deployment and requested access without a password prompt. The configured Vercel test domain opens the Studio with a dedicated synthetic editor account. Visitors can edit shared drafts, open the actual website previews, and publish or restore test website releases. The test workspace hides login and account settings. Staff accounts and private operational records require their existing staff permissions. The visual Preview deployment continues to use bundled content.
+
+### Admin Dashboard
+
+The Dashboard at `/admin` follows section 5 of the admin design specification. It shows changed pages and settings in the saved draft, pending media, authorized intake counts, the published homepage image and release, editing shortcuts, publication review and recent website activity. Draft and publication previews still use the actual website. The hosted test workspace shows website tools and leaves out account controls.

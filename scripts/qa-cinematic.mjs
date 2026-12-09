@@ -82,7 +82,7 @@ async function staffPage() {
   await page.locator('input[name="email"]').fill(process.env.DEV_ADMIN_EMAIL)
   await page.locator('input[name="password"]').fill(process.env.DEV_ADMIN_PASSWORD)
   await page.locator('button[type="submit"]').click()
-  await page.getByRole('heading', {name:'Staff workspace'}).waitFor()
+  await page.getByRole('heading', {name:'Dashboard',exact:true}).waitFor()
   await toggle.selectOption('light')
   await page.locator('html[data-theme="light"]').waitFor()
   return page

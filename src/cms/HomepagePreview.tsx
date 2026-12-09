@@ -19,12 +19,15 @@ export default function HomepagePreview() {
   const viewport = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const [ready, setReady] = useState(false)
   const [device, setDevice] = useState<(typeof editorDevices)[number]['name']>('desktop')
   const [chapter, setChapter] = useState('memories')
   const [area, setArea] = useState({ width: 0, height: 0 })
   const screen = editorDevices.find(item => item.name === device) ?? editorDevices[2]
   const scale = Math.min(1, area.width / screen.width, area.height / screen.height)
   const url = previewPath + '#' + chapter
+
+  useEffect(() => setReady(true), [])
 
   useEffect(() => {
     if (!open || !viewport.current) return
@@ -38,11 +41,16 @@ export default function HomepagePreview() {
   }, [open])
 
   return <>
-    <button className={`${styles.action} ${styles.previewAction}`} type="button" onClick={() => {
+    <button className={`${styles.action} ${styles.previewAction}`} type="button" disabled={!ready} onClick={() => {
       dialog.current?.showModal()
       setOpen(true)
     }}><Monitor size={17} aria-hidden="true"/> Preview saved homepage</button>
-    <dialog className={styles.dialog} ref={dialog} aria-labelledby={titleID} onClose={() => setOpen(false)}>
+    <dialog className={styles.dialog} ref={dialog} aria-labelledby={titleID} onClose={() => setOpen(false)}
+      onKeyDown={event => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        dialog.current?.close()
+      }}>
       {open && <div className={styles.previewWindow}>
         <header className={styles.previewHeader}>
           <div>
