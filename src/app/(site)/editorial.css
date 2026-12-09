@@ -51,9 +51,9 @@
   gap: 2rem;
 }
 .intro[data-hero='landscape'] .hero-figure .photo-frame {
-  aspect-ratio: 2.5;
   border-top-left-radius: 12% 44%;
 }
+.intro[data-hero='landscape'] .hero-figure .photo-frame:not([data-crop]) { aspect-ratio: 2.5; }
 .photo-frame[data-crop='portrait'] { aspect-ratio: 4/5; }
 .photo-frame[data-crop='landscape'] { aspect-ratio: 3/2; }
 .photo-frame[data-crop='square'] { aspect-ratio: 1; }
@@ -88,10 +88,7 @@
 .chapter :where(.section-copy,.item-list) p { max-width: var(--reading); }
 .chapter-art figure { margin: 0; }
 @media (min-width:761px) { .chapter-editorial .chapter-art figure { margin-inline: auto; } }
-.chapter-art .photo-frame { aspect-ratio: 1.5; }
-.chapter-art .photo-frame[data-crop='portrait'] { aspect-ratio: 4/5; }
-.chapter-art .photo-frame[data-crop='square'] { aspect-ratio: 1; }
-.chapter-art .photo-frame[data-crop='natural'] { aspect-ratio: auto; }
+.chapter-art .photo-frame:not([data-crop]) { aspect-ratio: 1.5; }
 .chapter-care .chapter-art { margin-top: 1.4rem; max-width: 26rem; }
 .chapter-care .chapter-art img { max-width: 100%; }
 .chapter-care .item-list { margin-top: .25rem; }
@@ -137,11 +134,12 @@
 .editorial-mosaic > li:first-child { grid-column: span 6; }
 .editorial-mosaic > li:nth-child(2) { margin-top: 3rem; }
 .editorial-mosaic > li:nth-child(3) { margin-top: 6rem; }
-.editorial-mosaic .editorial-figure .photo-frame { aspect-ratio: 1.32; }
+.editorial-mosaic .photo-frame:not([data-crop]) { aspect-ratio: 1.32; }
 .editorial-mosaic :is(h3,p) { margin-block-start: .5rem; }
 .editorial-mosaic h3 { font-size: clamp(1.5rem,2.5vw,2rem); }
 .chapter-participation .chapter-art { width: min(100%,24rem); justify-self: center; }
-.chapter-participation .photo-frame { aspect-ratio: 4/5; border-top-left-radius: 46% 32%; }
+.chapter-participation .photo-frame { border-top-left-radius: 46% 32%; }
+.chapter-participation .photo-frame:not([data-crop]) { aspect-ratio: 4/5; }
 .chapter-participation .item-list { margin-top: 1.5rem; }
 .chapter-trust { background: var(--warm-paper); }
 .chapter-trust .chapter-inner {
@@ -213,7 +211,7 @@
   .editorial-mosaic > li:nth-child(n) { margin-top: 0; }
   .chapter-links .item-list:has(li:nth-child(2)) { grid-template-columns: 1fr; gap: 0; }
   .chapter-participation .chapter-art { order: 2; }
-  .chapter-participation .photo-frame { aspect-ratio: 1.35; }
+  .chapter-participation .photo-frame:not([data-crop]) { aspect-ratio: 1.35; }
   .chapter-closing .contours { display: block; }
   .motion-preference { margin-inline-start: 0; }
   .shelter-beats { margin-top: 1.2rem; }

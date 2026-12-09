@@ -58,7 +58,10 @@
   max-inline-size: 54ch;
   margin-inline-start: auto;
 }
+.interior .hero-figure::before { content: none; }
+.interior .photo-frame { border: 1px solid var(--line); }
 .interior .inner-intro .hero-figure .photo-frame {
+  border-color: var(--gold);
   border-radius: 2px;
 }
 
@@ -203,7 +206,6 @@
 }
 .support-interior .inner-intro .lead { max-inline-size: 48ch; }
 .support-interior .hero-figure { margin-inline: auto; }
-.support-interior .hero-figure::before { display: none; }
 .support-interior .inner-intro .hero-figure .photo-frame {
   border-radius: 1.5rem .35rem .35rem .35rem;
 }

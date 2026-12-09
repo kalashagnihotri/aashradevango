@@ -37,6 +37,39 @@ try {
         await expect(breadcrumbs.locator('[aria-current=page]')).not.toBeEmpty()
         const size = await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:innerWidth}))
         assert.ok(size.actual <= size.viewport,`${path} overflows at ${width}px (${size.actual}px)`)
+        const misplacedFrames = await page.locator('main .photo-frame').evaluateAll((frames, checkCrops) => frames.flatMap(frame => {
+          const image = frame.querySelector('img')
+          const hero = frame.closest('.hero-figure')
+          const detached = hero && getComputedStyle(hero, '::before').content !== 'none'
+          const name = image?.getAttribute('src') ?? 'missing image'
+          if (detached || !image) return [name]
+
+          const original = frame.getAttribute('data-crop')
+          const crops = checkCrops ? [original, 'landscape', 'portrait', 'square', 'natural'] : [original]
+          const expectedRatio = { landscape: 1.5, portrait: .8, square: 1 }
+          const failures = []
+          for (const crop of new Set(crops)) {
+            if (crop !== null) frame.dataset.crop = crop
+            const bounds = frame.getBoundingClientRect()
+            const photo = image.getBoundingClientRect()
+            const border = getComputedStyle(frame)
+            const edges = [
+              [photo.top - bounds.top, border.borderTopWidth],
+              [bounds.right - photo.right, border.borderRightWidth],
+              [bounds.bottom - photo.bottom, border.borderBottomWidth],
+              [photo.left - bounds.left, border.borderLeftWidth],
+            ]
+            const ratio = expectedRatio[crop]
+            const wrongCrop = ratio && Math.abs(bounds.width / bounds.height - ratio) > .02
+            if (wrongCrop || edges.some(([gap, width]) => parseFloat(width) <= 0 || Math.abs(gap - parseFloat(width)) > 1)) {
+              failures.push(`${name} (${crop ?? 'default'})`)
+            }
+          }
+          if (original === null) frame.removeAttribute('data-crop')
+          else frame.dataset.crop = original
+          return failures
+        }), path === '/about' || path === '/gallery')
+        assert.deepEqual(misplacedFrames, [], `${path} has images outside their frames at ${width}px`)
 
         if (representative.includes(path) && width !== 768) {
           await page.addScriptTag({content:axe.source})
@@ -82,7 +115,7 @@ try {
   await expect(page.getByRole('heading',{name:'Page unavailable',exact:true})).toBeVisible()
   await page.getByRole('link',{name:'Browse all pages'}).click()
   await expect(page).toHaveURL(new URL('/sitemap',origin).href)
-  console.log('Interior browser checks passed across 27 routes at desktop, tablet and phone widths, including mobile keyboard navigation, breadcrumbs, section links and photograph loading.')
+  console.log('Interior browser checks passed across 27 routes at desktop, tablet and phone widths, including image frame alignment, mobile keyboard navigation, breadcrumbs, section links and photograph loading.')
 } finally {
   await browser.close()
 }
