@@ -66,9 +66,9 @@ export async function render(site,photos,{assetDir=join(root,'public'),informati
   else {if(f.admissions.enabled)v.ACTIONS+=storyLink('Admission',route(f.admissions.route));if(f.visits.enabled)v.ACTIONS+=storyLink('Book a visit',route(f.visits.route));}
   if(f.donations.enabled)v.ACTIONS+=storyLink('Support our mission',route(f.donations.route));
   if(informationLinks) v.ACTIONS=Object.entries(h.informationActions).map(([key,{label,href}])=>storyLink(label,route(href),key)).join('');
-  v.DIRECTORY = informationLinks ? `<ul class="explore-fallback" role="list">${Object.values(h.informationActions)
-    .map(({label,href})=>`<li><a data-site-link href="${route(href)}">${escape(label)}</a></li>`).join('')}</ul>` : '';
-  v.SITE_MAP_LINK = informationLinks ? siteMapLink : '';
+  v.DIRECTORY = informationLinks ? `<ul class="explore-links" role="list">${Object.values(h.informationActions)
+    .map(({label,href})=>`<li><a data-site-link href="${route(href)}">${escape(label)}</a></li>`).join('')}</ul>` :
+    '<ul class="explore-links" role="list"><li><a href="#home">Home</a></li><li><a href="#mission">Our purpose</a></li></ul>';
   v.FOOTER_LINKS = informationLinks
     ? '<a data-site-link href="/contact">Contact</a>' + siteMapLink
     : '<a href="#mission">Our purpose</a>';

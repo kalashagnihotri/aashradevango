@@ -179,11 +179,11 @@ export const Website: GlobalConfig = {
           },
       ]},
       ]},
-      {label:'Navigation & footer',admin:{description:'Edit menus, footer details and the logo for the interior pages. The Cinematic homepage has its own navigation and footer.'},fields:[
+      {label:'Navigation & footer',admin:{description:'Edit the homepage Explore menu, interior navigation, footer details and logo.'},fields:[
         {name:'navigationPreview',type:'ui',admin:{components:{Field:'/cms/NavigationPreview#NavigationPreview'}}},
         {name:'logo',label:'Header logo',type:'select',options:logoOptions},
         {name:'navigation',label:'Header links',type:'array',maxRows:16,required:true,defaultValue:defaultNavigation,
-          admin:{initCollapsed:true,components:{RowLabel:'/cms/NavigationPreview#NavigationRowLabel'}},
+          admin:{initCollapsed:true,description:'These links appear in Explore on the homepage and in the interior page menus.',components:{RowLabel:'/cms/NavigationPreview#NavigationRowLabel'}},
           fields:[text('label',80,true),{...urlField,required:true} as Field]},
         {name:'headerAction',label:'Header button',type:'group',admin:{description:'The default button links to Support. Set both the label and destination to choose another action, or turn it off.'},fields:[
           {name:'enabled',label:'Show the header button',type:'checkbox',defaultValue:true},

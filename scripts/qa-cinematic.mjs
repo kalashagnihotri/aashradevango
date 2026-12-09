@@ -166,7 +166,7 @@ async function checkWebsiteEditor(mediaID) {
     await dialog.waitFor({state:'hidden'})
     assert.equal(await previewButton.evaluate(button => document.activeElement === button), true)
     await page.getByRole('button', {name:'Navigation & footer',exact:true}).click()
-    await page.getByText('The Cinematic homepage has its own navigation and footer.', {exact:false}).waitFor()
+    await page.getByText('Edit the homepage Explore menu, interior navigation, footer details and logo.', {exact:false}).waitFor()
     await page.getByRole('button', {name:'Appearance',exact:true}).click()
     await page.getByText('Motion level applies to the homepage and interior pages.', {exact:false}).waitFor()
     await page.setViewportSize({width:390,height:844})
@@ -360,7 +360,10 @@ try {
     if (width <= 820) {
       const explore = page.locator('.explore')
       await explore.locator('summary').click()
-      await explore.getByRole('navigation', { name: 'Explore the site' }).waitFor()
+      const menu = explore.getByRole('navigation', { name: 'Explore the site' })
+      await menu.waitFor()
+      assert.deepEqual(await menu.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+        ['/about','/care','/admissions','/get-involved'])
       await page.keyboard.press('Escape')
       assert.equal(await explore.evaluate(details => details.open), false)
     }

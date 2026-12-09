@@ -170,3 +170,7 @@ Record first-party counts in the site's Postgres database. Persist only the repo
 ### Page visibility
 
 Save visibility with the page draft and carry it into the immutable release. Omit the field for visible pages in snapshots so older releases remain readable and restorable. Public rendering removes hidden pages and their links, and release review labels visibility changes. Keep private previews available, preserve child pages' independent visibility, and reject hiding the homepage.
+
+### Landing site
+
+Use the shared Website header links for the homepage Explore menu and interior navigation. Keep Explore as a flat list. Use page visibility and existing homepage action controls for the landing-only release so the rest of the site can be restored in Studio.

@@ -207,15 +207,19 @@ export function cleanCinematicGallery(input: unknown, preview: boolean, snapshot
   if (count !== undefined || cards.length) return { count, cards }
 }
 
+export function readNavigation(value: unknown): SiteData['navigation'] {
+  return list(value, 16, 'navigation').map(raw => {
+    const n = object(raw)
+    return { label: words(n.label, 'navigation label', 80), href: link(n.href) }
+  })
+}
+
 export function cleanSite(pageInputs: unknown[], settings: unknown, preview = false, snapshot = false): SiteData {
   const cfg = object(settings)
   const pages = pageInputs.map(raw => cleanPage(raw, preview, snapshot)).sort((a,b) => a.path.localeCompare(b.path, 'en'))
   const paths = new Set(pages.map(p => p.path))
   if (!paths.has('/') || paths.size !== pages.length) throw new ContentError('Include one home page and unique page paths.')
-  const navigation = list(cfg.navigation, 16, 'navigation').map(raw => {
-    const n = object(raw)
-    return { label: words(n.label, 'navigation label', 80), href: link(n.href) }
-  })
+  const navigation = readNavigation(cfg.navigation)
   const footerGroups = cfg.footerGroups && list(cfg.footerGroups,4,'footer groups').length ? list(cfg.footerGroups,4,'footer groups').map(raw => {
     const group = object(raw)
     const links = list(group.links,10,'footer links').map(entry => {

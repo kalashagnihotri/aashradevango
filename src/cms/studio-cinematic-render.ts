@@ -2,16 +2,15 @@ import { readFile } from 'node:fs/promises'
 import { visibleGalleryCards } from './cinematic-gallery'
 import { join } from 'node:path'
 import { applyGallery, escapeHTML, galleryJSON } from '../../cinematic-homepage/scripts/gallery.mjs'
-import { siteMapSections, type SiteMapPage } from '@/content/site-map'
 import { bundledStudioPhotos, chapterKeys, chapterScrollScreens, cinematicDefaults, type StudioFraming, type StudioPhotoKey } from './studio-cinematic-model'
-import type { SiteData } from './types'
+import type { PageData, SiteData } from './types'
 import { isPublicPage, sitePagePath } from './page-visibility'
 import { ContentError } from './validate'
 
 const bundled = bundledStudioPhotos.map(photo => ({
   ...photo,id:photo.key,caption:photo.illustrative ? 'Illustrative photograph' : undefined,
 }))
-type CinematicPage = Pick<SiteData,'theme'|'cinematicGallery'|'cinematicStudio'> & {pages:SiteMapPage[]}
+type CinematicPage = Pick<SiteData,'theme'|'navigation'|'cinematicGallery'|'cinematicStudio'> & {pages:Pick<PageData,'path'|'hidden'>[]}
 
 function position(point:{x:number;y:number}) { return `${point.x * 100}% ${point.y * 100}%` }
 function framing(settings:StudioFraming | undefined) {
@@ -50,14 +49,13 @@ export function renderCinematicPage(template:string,site:CinematicPage,studioPre
 
   document = document.replace(/<a data-site-link href="([^"]+)">[^<]*<\/a>/g,(link,href:string) =>
     publishedPaths.has(href) ? link : '')
-  const directory = siteMapSections(site.pages).filter(section => section.kind === 'links').flatMap(section => {
-    const items = section.items?.filter(item => item.href && item.href !== '/')
-    if (!items?.length) return []
-    const links = items.map(item => `<li><a href="${escapeHTML(item.href)}">${escapeHTML(item.title)}</a></li>`).join('')
-    return [`<div class="explore-group"><p>${escapeHTML(section.title)}</p><ul role="list">${links}</ul></div>`]
-  })
+  const directory = site.navigation.filter(({ href }) => {
+    const target = sitePagePath(href)
+    return !target || publishedPaths.has(target)
+  }).map(({href,label}) => `<li><a href="${escapeHTML(href)}">${escapeHTML(label)}</a></li>`).join('')
   document = document.replace(/<!--site-directory:start-->[\s\S]*?<!--site-directory:end-->/, () =>
-    directory.length ? `<div class="explore-groups">${directory.join('')}</div>` : '')
+    directory ? `<ul class="explore-links" role="list">${directory}</ul>` : '')
+  if (!directory) document = document.replace('<details class="explore">', '<details class="explore" hidden>')
 
   const injections:string[] = []
   const addJSON = (id:string,data:unknown) => injections.push(`<script id="${id}" type="application/json">${galleryJSON(data)}</script>`)

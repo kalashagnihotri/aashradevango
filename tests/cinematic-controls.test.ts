@@ -4,8 +4,26 @@ import { readCinematicTemplate, renderCinematicPage } from '@/cms/studio-cinemat
 import { readStudioConfig } from '@/cms/studio-cinematic-data'
 import { chapterKeys, photoKeys } from '@/cms/studio-cinematic-model'
 import { defaultTheme } from '@/cms/types'
+import { landingActions, landingNavigation } from '@/content/landing-site'
+import { visualPreviewSite } from '@/cms/visual-preview'
 
-const site = { pages:[], theme:defaultTheme }
+const site = { pages:[], theme:defaultTheme, navigation:[] }
+
+test('Explore shows only configured visible pages, in order, without directory titles', async () => {
+  const template = await readCinematicTemplate()
+  const html = renderCinematicPage(template, {
+    navigation:[...landingNavigation,{href:'/about',label:'Hidden page'}], theme:defaultTheme,
+    pages:[...landingNavigation.map(({href})=>({path:href})),{path:'/about',hidden:true}],
+    cinematicStudio:{version:1,actions:landingActions},
+  })
+  const menu = html.match(/<nav class="explore-panel"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([,href,label])=>({href,label})),landingNavigation)
+  assert.doesNotMatch(menu, /<h[1-6]|<p|All pages|Get involved/)
+  assert.deepEqual(new Set(visualPreviewSite.pages.map(page=>page.path)), new Set(landingNavigation.map(({href})=>href)))
+  const actions = html.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? ''
+  assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(([,href])=>href).sort(),
+    landingNavigation.filter(({href})=>href!=='/').map(({href})=>href).sort())
+})
 
 test('chapter overrides use fixed anchors and keep the final postcard in the sticky stage', async () => {
   const template = await readCinematicTemplate()

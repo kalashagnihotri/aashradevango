@@ -2,7 +2,7 @@ import { APIError, type PayloadRequest } from 'payload'
 import { hostedTestStudioRequest } from './hosted-test-studio'
 import { lookupStudioAssets, resolveStudioConfig, studioAssetIDs, studioDraftFromSettings, StudioInputError } from './studio-cinematic-data'
 import type { StudioDraft } from './studio-cinematic-model'
-import { cleanCinematicGallery, cleanPage, validateTheme } from './validate'
+import { cleanCinematicGallery, readNavigation, validateTheme } from './validate'
 
 export const studioHeaders = { 'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow' }
 
@@ -60,14 +60,11 @@ export async function getStudioState(req:PayloadRequest) {
 
 export async function studioRenderData(req:PayloadRequest,draft:StudioDraft,preview=true) {
   const user = req.user!
-  const [assets,settings,pages,siteMap] = await Promise.all([
+  const [assets,settings,pages] = await Promise.all([
     lookupStudioAssets(req.payload,user,studioAssetIDs(draft),req),
-    req.payload.findGlobal({slug:'website',req,user,depth:0,overrideAccess:false,select:{theme:true}}),
+    req.payload.findGlobal({slug:'website',req,user,depth:0,overrideAccess:false,select:{theme:true,navigation:true}}),
     req.payload.find({collection:'pages',limit:501,pagination:false,depth:0,overrideAccess:false,req,user,
-      select:{path:true,title:true,intro:true,breadcrumbLabel:true,hidden:true}}),
-    req.payload.find({collection:'pages',limit:1,depth:0,overrideAccess:false,req,user,
-      where:{path:{equals:'/sitemap'}},select:{path:true,title:true,intro:true,
-        sections:{kind:true,title:true,visible:true,items:{title:true,href:true,body:true}}}}),
+      select:{path:true,hidden:true}}),
   ])
   for (const action of Object.values(draft.studio.actions ?? {})) {
     if (!action?.hidden && action?.href?.startsWith('/') && !pages.docs.some(page => page.path === action.href)) {
@@ -80,15 +77,10 @@ export async function studioRenderData(req:PayloadRequest,draft:StudioDraft,prev
     if (card.asset && card.enabled !== false && !asset) throw new StudioInputError(`Choose an available photo for “${card.title}”.`)
     return {...card,asset}
   })
-  const directorySections = siteMap.docs[0] ? cleanPage(siteMap.docs[0],true).sections : undefined
   return {
     cinematicStudio,cinematicGallery:cleanCinematicGallery({...draft.gallery,cards},preview),
     theme:validateTheme(settings.theme),
-    pages:pages.docs.flatMap(({path,title,intro,breadcrumbLabel,hidden})=>
-      typeof path === 'string' && typeof title === 'string' && typeof intro === 'string' ? [{
-        path,title,intro,breadcrumbLabel:typeof breadcrumbLabel === 'string' ? breadcrumbLabel : undefined,
-        hidden: hidden === true ? true as const : undefined,
-        ...(path === '/sitemap' ? {sections:directorySections} : {}),
-      }] : []),
+    navigation:readNavigation(settings.navigation),
+    pages:pages.docs.flatMap(({path,hidden})=>typeof path === 'string' ? [{path,hidden:hidden === true ? true as const : undefined}] : []),
   }
 }

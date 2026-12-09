@@ -146,3 +146,7 @@ Website traffic appears first on the Dashboard. The 7- and 30-day views use real
 In **Studio → Interior pages**, open a page and use **Hide from website**. The preview marks a hidden draft. Publication review lists the page as Hidden or Shown. After publishing, the public URL and site links follow that setting, while the CMS record and private preview remain available. The homepage stays visible.
 
 Interior photo borders now follow the same box that crops the image. Header, editorial and gallery photos share this treatment at all viewport widths, with captions below their frames. A crop selected in Studio takes precedence over the layout default.
+
+### Landing-site navigation
+
+Explore shows the ordered **Header links** from **Website settings → Navigation & footer**. The landing-site lineup is Home, Donate, Admission form and Request an appointment. Other pages can be kept hidden and edited in Studio. Page visibility and menu changes use the ordinary publication workflow. Giving and intake availability are controlled separately.
