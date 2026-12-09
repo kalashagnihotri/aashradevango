@@ -4,6 +4,7 @@ import * as migration_20261204_204304_hosted_media_columns from './20261204_2043
 import * as migration_20261204_211900_cinematic_photo_cards from './20261204_211900_cinematic_photo_cards';
 import * as migration_20261205_153600_cinematic_studio from './20261205_153600_cinematic_studio';
 import * as migration_20261205_181500_interior_page_settings from './20261205_181500_interior_page_settings';
+import * as migration_20261209_120000_site_traffic from './20261209_120000_site_traffic';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up:migration_20261205_181500_interior_page_settings.up,
     down:migration_20261205_181500_interior_page_settings.down,
     name:'20261205_181500_interior_page_settings',
+  },
+  {
+    up: migration_20261209_120000_site_traffic.up,
+    down: migration_20261209_120000_site_traffic.down,
+    name: '20261209_120000_site_traffic',
   },
 ];

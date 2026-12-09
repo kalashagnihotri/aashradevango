@@ -138,3 +138,5 @@ The owner confirmed that the Vercel site is a test deployment and requested acce
 ### Admin Dashboard
 
 The Dashboard at `/admin` follows section 5 of the admin design specification. It shows changed pages and settings in the saved draft, pending media, authorized intake counts, the published homepage image and release, editing shortcuts, publication review and recent website activity. Draft and publication previews still use the actual website. The hosted test workspace shows website tools and leaves out account controls.
+
+Website traffic appears first on the Dashboard. The 7- and 30-day views use real counts for browsing sessions and page loads, a daily chart, top pages and source categories. Tracking starts on the enabled site's published pages. Visual previews, drafts, admin pages and framed pages are excluded.

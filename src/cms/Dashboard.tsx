@@ -1,9 +1,11 @@
 import { Link } from '@payloadcms/ui'
 import type { NavGroupType } from '@payloadcms/ui/shared'
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ClipboardList, Files, ImagePlus, Images, Mail, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
+import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
 import type { Payload, SanitizedPermissions, TypedUser, Where } from 'payload'
 import { dayInIndia, queues } from '@/operations/model'
+import { readTraffic, trafficOrigin } from '@/traffic/server'
 import { canPublishWebsite, hasRole } from './access'
 import { isHostedTestEditor } from './hosted-test-studio'
 import HomepagePreview from './HomepagePreview'
@@ -15,12 +17,14 @@ import { draftSite, latestRelease } from './store'
 import { bundledStudioPhotos } from './studio-cinematic-model'
 import type { SiteData } from './types'
 import { ContentError } from './validate'
+import { WebsiteTraffic } from './WebsiteTraffic'
 
 type DashboardProps = {
   payload: Payload
   user: TypedUser
   permissions: SanitizedPermissions
   navGroups?: NavGroupType[]
+  searchParams?: Record<string, string | string[]>
 }
 
 const reviewQueues = [
@@ -94,7 +98,7 @@ function RecentActivity({ entries }: { entries: DashboardActivity[] }) {
   </section>
 }
 
-export default async function Dashboard({ payload, user, permissions, navGroups = [] }: DashboardProps) {
+export default async function Dashboard({ payload, user, permissions, navGroups = [], searchParams }: DashboardProps) {
   if (!user || !payload || !permissions) return null
   const admin = payload.config.routes.admin
   const allowed = new Set(navGroups.flatMap(group => group.entities.map(entity => entity.slug)))
@@ -102,10 +106,12 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
   const inbox = intakeDestination(user,permissions,admin)
   const canEditWebsite = !!permissions.globals?.website?.update
   const publisher = canPublishWebsite(user)
+  const period = searchParams?.traffic === '30' ? 30 : 7
+  const analyticsEnabled = publisher && trafficOrigin(await headers())
   const finance = hasRole(user, 'admin', 'finance')
   const canSeeWebsite = canEditWebsite || allowed.has('site-releases')
   const pendingMediaURL = admin + '/collections/media?' + new URLSearchParams({'where[status][equals]':'pending'})
-  const [head, queuesToReview, draft, pendingMedia, audit] = await Promise.all([
+  const [head, queuesToReview, draft, pendingMedia, audit, traffic] = await Promise.all([
     canSeeWebsite ? latestRelease(payload) : undefined,
     Promise.all(reviewQueues.filter(queue => allowed.has(queue.slug)).map(async queue => {
       const visit = queue.slug === queues.visit
@@ -129,6 +135,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
       select:{action:true,resource:true,createdAt:true},
       where:{action:{in:['save-page','save-settings','media-approved','media-pending']}},
     }).catch(()=>null) : undefined,
+    analyticsEnabled ? readTraffic(payload, period).catch(() => 'unavailable' as const) : 'disabled' as const,
   ])
   const published = head?.snapshot as SiteData | undefined
   const changes = draft && 'site' in draft ? releaseChanges(published,draft.site) : undefined
@@ -204,6 +211,8 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
       <Link className="staff-secondary" href="/" prefetch={false}>View live website <ArrowUpRight aria-hidden="true" size={16}/></Link>
     </header>
 
+    {publisher && <WebsiteTraffic admin={admin} period={period} report={traffic}
+      titles={new Map(published?.pages.map(page => [page.path, page.path === '/' ? 'Home' : page.title]))} />}
     <DashboardMetrics metrics={metrics} />
 
     {canSeeWebsite && <div className="staff-dashboard-grid">

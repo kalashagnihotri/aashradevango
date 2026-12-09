@@ -54,6 +54,7 @@ export function StudioCommandPalette({ destinations, staffID }: { destinations: 
   const list = useRef<HTMLUListElement>(null)
   const [query, setQuery] = useState('')
   const [recent, setRecent] = useState<string[]>([])
+  const [ready, setReady] = useState(false)
   const pathname = usePathname()
   const storageKey = 'aashrayalaya:admin-recent:' + staffID
 
@@ -70,6 +71,7 @@ export function StudioCommandPalette({ destinations, staffID }: { destinations: 
   }, [destinations, pathname, storageKey])
 
   useEffect(() => {
+    setReady(true)
     function handleShortcut(event: globalThis.KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
         !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
@@ -117,7 +119,7 @@ export function StudioCommandPalette({ destinations, staffID }: { destinations: 
 
   return <>
     <span className="staff-command-entry">
-      <button className="staff-command-trigger" type="button" aria-label="Search admin" aria-haspopup="dialog"
+      <button className="staff-command-trigger" type="button" aria-label="Search admin" aria-haspopup="dialog" disabled={!ready}
         aria-keyshortcuts="Control+K Meta+K" title="Search admin (Ctrl or Command + K)" onClick={openSearch}>
         <Search size={17} aria-hidden="true" /><span>Search</span>
       </button>

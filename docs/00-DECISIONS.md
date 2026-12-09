@@ -162,3 +162,7 @@ The explicitly configured Vercel test hostname can issue a scoped editor session
 ### Admin Dashboard
 
 Use the existing Payload dashboard route, navigation and website editor rather than creating a second admin. Count real draft changes, pending media and readable intake queues. Present website activity from existing releases and audit records. Leave scheduled events, unread notifications and analytics outside the dashboard until those data sources exist.
+
+### Website traffic
+
+Record first-party counts in the site's Postgres database. Persist only the reporting day, published path, source category and counters. A timestamp in tab session storage distinguishes a visit from another page view. Browser privacy signals suppress collection. Local and hosted test sites are enabled. Enable another CMS environment explicitly with `AASHRAYALAYA_ANALYTICS=1` after the launch privacy review. The reporting timezone is Asia/Kolkata.

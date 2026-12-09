@@ -10,6 +10,7 @@ import { studioBody, studioHeaders, studioRenderData } from '@/cms/studio-cinema
 import { escapeHTML } from '../../../../cinematic-homepage/scripts/gallery.mjs'
 import { ContentError } from '@/cms/validate'
 import { isVisualPreview, visualPreviewSite } from '@/cms/visual-preview'
+import { trafficProof } from '@/traffic/server'
 
 export const dynamic = 'force-dynamic'
 const htmlHeaders = { 'Content-Type':'text/html; charset=utf-8' }
@@ -35,7 +36,11 @@ export async function GET(request:Request) {
   } else {
     try {
       const site = await readPublishedSite()
-      if (site) document = renderCinematicPage(document,site)
+      if (site) {
+        document = renderCinematicPage(document,site)
+        const proof = trafficProof('/', request.headers)
+        if (proof) document = document.replace('</body>', `<script src="/site-traffic.js" data-page="/" data-proof="${proof}" referrerpolicy="no-referrer" async></script>\n</body>`)
+      }
     } catch {
       console.warn('Cinematic homepage is using its bundled content while the published release is unavailable.')
     }

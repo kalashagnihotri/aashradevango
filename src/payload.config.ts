@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { workflowCollections, workflowGlobals } from '@/operations/config'
 import { financeCollections } from '@/finance/config'
+import { SiteTraffic } from '@/traffic/config'
 import { hostedTestStudioOrigin } from './cms/hosted-test-studio'
 import { Media } from './cms/media'
 import { Audit, Pages, Releases, Users, Website } from './cms/schema'
@@ -42,7 +43,7 @@ export default buildConfig({
     meta:{titleSuffix:' · Aashrayalaya staff'},
   },
   typescript:{outputFile:path.resolve('src/payload-types.ts'),autoGenerate:false},
-  collections:[Users,Pages,Media,Releases,Audit,...workflowCollections,...financeCollections],
+  collections:[Users,Pages,Media,Releases,Audit,...workflowCollections,...financeCollections,SiteTraffic],
   globals:[Website,...workflowGlobals], endpoints:[releaseEndpoint,...studioCinematicEndpoints],
   plugins:[s3Storage({
     enabled: Boolean(bucket), alwaysInsertFields:true, bucket:bucket || '', collections:{media:true}, clientUploads:false,
