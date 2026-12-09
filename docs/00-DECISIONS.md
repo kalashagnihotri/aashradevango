@@ -154,3 +154,7 @@ Keep frequent website work visible and place operational queues and the complete
 ### 9 December 2026 — Full-site visual preview
 
 Use one bundled site fixture across routes for the explicitly enabled Vercel Preview environment. Staff editing and publication rehearsals use the isolated local database. The opening landscape and portrait load first on the cinematic route. Request later photos as the visitor approaches each scene and retain static image fallbacks.
+
+### Hosted test Studio
+
+The explicitly configured Vercel test hostname can issue a scoped editor session. The same Studio and Payload draft validation run for test visitors. Use the existing staff sign-in for publisher and administrator roles. Disable the test origin and redeploy before a public launch.

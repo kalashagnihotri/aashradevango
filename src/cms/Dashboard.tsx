@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { Payload, SanitizedPermissions, TypedUser, Where } from 'payload'
 import { dayInIndia, queues } from '@/operations/model'
 import { canRelease, hasRole } from './access'
+import { isHostedTestEditor } from './hosted-test-studio'
 import HomepagePreview from './HomepagePreview'
 import ReleaseControls from './ReleaseControls'
 import { intakeDestination, staffEntityLabel, staffGroupLabel, studioDestinations } from './StudioCommand'
@@ -108,6 +109,7 @@ export default async function Dashboard({ payload, user, permissions, navGroups 
       <h1>Staff workspace</h1>
       <Link className="staff-secondary" href="/" prefetch={false}>View live website <ArrowUpRight aria-hidden="true" size={16}/></Link>
     </header>
+    {isHostedTestEditor(user) && <p>You’re editing shared test drafts. Anyone with access to this test site can see those changes.</p>}
 
     {canSeeWebsite && <section className="staff-workspace" aria-labelledby="website-workspace-title">
       <header className="staff-website-header">

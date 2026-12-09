@@ -3,6 +3,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { APIError, type CollectionConfig } from 'payload'
 import { canEdit, canRelease, deny, hasRole } from './access'
+import { isHostedTestEditor } from './hosted-test-studio'
 import { hasFileCrop, imageFormats, mediaUploadLimit, storedImageEdgeLimit } from './media-framing'
 import { mediaUsageEndpoint } from './media-usage'
 import { logChange } from './schema'
@@ -17,7 +18,7 @@ export const Media: CollectionConfig = {
     description: 'Upload and frame photographs for the website. A publisher approves media before it can go live.' },
   endpoints: [mediaUsageEndpoint],
   access: {
-    create: canEdit, update: canEdit, delete: deny,
+    create: canEdit, update: args => !isHostedTestEditor(args.req.user) && canEdit(args), delete: deny,
     read: async ({req, data, isReadingStaticFile}) => {
       if (hasRole(req.user,'editor','publisher','admin')) return true
       if (!isReadingStaticFile || typeof data?.filename !== 'string') return false
@@ -90,7 +91,7 @@ export const Media: CollectionConfig = {
     {name:'transcript',type:'textarea',maxLength:8000,label:'Descriptive transcript for video'},
     {name:'caption',type:'text',maxLength:400,admin:{description:'Optional text shown with this media when a page or card uses it.'}},
     {name:'provenance',type:'select',required:true,options:['illustration','photograph','identity'],defaultValue:'illustration'},
-    {name:'rights',type:'textarea',maxLength:1500,label:'Private permission or licence review'},
+    {name:'rights',type:'textarea',maxLength:1500,label:'Private permission or licence review',access:{read:({req})=>!isHostedTestEditor(req.user)}},
     {name:'status',type:'select',required:true,defaultValue:'pending',options:['pending','approved','withdrawn']},
   ],
 }

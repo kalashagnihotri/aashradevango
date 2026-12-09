@@ -18,3 +18,10 @@ if (migrate && !visualPreview) {
   execFileSync(process.execPath, ['--import', 'tsx', 'node_modules/payload/bin.js', 'migrate', '--disable-transpile'], common)
   if (initialize) execFileSync(process.execPath, ['--import', 'tsx', 'scripts/bootstrap-hosted.ts'], common)
 }
+
+if (process.env.VERCEL_ENV === 'production' && process.env.AASHRAYALAYA_TEST_STUDIO_ORIGIN) {
+  execFileSync(process.execPath, ['--import', 'tsx', 'scripts/bootstrap-test-studio.ts'], {
+    env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL },
+    stdio: 'inherit',
+  })
+}

@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { workflowCollections, workflowGlobals } from '@/operations/config'
 import { financeCollections } from '@/finance/config'
+import { hostedTestStudioOrigin } from './cms/hosted-test-studio'
 import { Media } from './cms/media'
 import { Audit, Pages, Releases, Users, Website } from './cms/schema'
 import { editorDevices } from './cms/editor-devices'
@@ -15,10 +16,11 @@ const secret = process.env.PAYLOAD_SECRET
 const databaseURL = process.env.DATABASE_URL
 if (!secret || secret.length < 32 || !databaseURL) throw new Error('Provide DATABASE_URL and a PAYLOAD_SECRET with at least 32 characters.')
 const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin
+const csrf = [...new Set([origin, hostedTestStudioOrigin()?.origin ?? origin])]
 const bucket = process.env.S3_BUCKET
 const storageEndpoint = process.env.S3_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3
 export default buildConfig({
-  secret, sharp, serverURL:origin, csrf:[origin], cors:[origin], telemetry:false,
+  secret, sharp, serverURL:origin, csrf, cors:[origin], telemetry:false,
   graphQL:{ disable:true }, upload:{limits:{fileSize:8 * 1024 * 1024},abortOnLimit:true},
   db: postgresAdapter({pool:{connectionString:databaseURL},push:process.env.LOCAL_DEMO === 'true',migrationDir:path.resolve('src/migrations')}),
   admin: {

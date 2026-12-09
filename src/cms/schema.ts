@@ -3,6 +3,7 @@ import { maxGalleryCards } from '../../cinematic-homepage/scripts/gallery.mjs'
 import { illustrations, logoOptions } from '@/content/assets'
 import { APIError, type CollectionConfig, type Field, type GlobalConfig, type PayloadRequest } from 'payload'
 import { adminOnly, canEdit, canReview, deny, guardStaffCreate, hasRole, roles } from './access'
+import { hostedTestEditorEmail, isHostedTestEditor } from './hosted-test-studio'
 import { bundledImages, defaultFooter, defaultNavigation, defaultTheme, densities, imageCrops, interiorLayouts, motionPresets, sectionKinds, sectionVariants } from './types'
 import { readHeaderAction, safeLink, safePath, validateTheme } from './validate'
 import { readStudioConfig } from './studio-cinematic-data'
@@ -37,8 +38,13 @@ export const Users: CollectionConfig = {
     create: adminOnly, update: adminOnly, delete: deny, unlock: adminOnly,
   },
   hooks: {
-    beforeChange: [({ req, operation, data }) => {
+    beforeChange: [({ req, operation, data, originalDoc }) => {
       if (operation === 'create') guardStaffCreate(req)
+      const email = data.email ?? originalDoc?.email
+      if ((isHostedTestEditor(originalDoc) || email === hostedTestEditorEmail) &&
+          (email !== hostedTestEditorEmail || (data.role ?? originalDoc?.role) !== 'editor')) {
+        throw new APIError('The hosted test Studio account must keep its test address and editor role.', 400)
+      }
       if (process.env.LOCAL_DEMO === 'true' && data.email && !String(data.email).toLowerCase().endsWith('@example.test')) throw new APIError('Use a fictional @example.test staff address.',400)
       return data
     }],

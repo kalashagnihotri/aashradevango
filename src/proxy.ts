@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { hostedTestStudioRequest } from './cms/hosted-test-studio'
 import { localAdminCredentials } from './cms/local-admin'
 
 export const config = {
@@ -14,16 +15,20 @@ export const config = {
 }
 
 export function proxy(request: NextRequest) {
-  const demo = localAdminCredentials(request.headers)
-  if (!demo || request.method !== 'GET' || request.nextUrl.searchParams.get('manual') === '1') return
+  if (request.method !== 'GET' || request.nextUrl.searchParams.get('manual') === '1') return
 
-  const signIn = request.nextUrl.pathname === '/admin/login'
-  if (!signIn && request.cookies.has('payload-token')) return
+  const local = localAdminCredentials(request.headers)
+  const hosted = hostedTestStudioRequest(request.headers)
+  const origin = local?.origin ?? hosted
+  if (!origin) return
 
-  const destination = signIn
-    ? request.nextUrl.searchParams.get('redirect')
-    : request.nextUrl.pathname + request.nextUrl.search
-  const session = new URL('/admin/local-session', demo.origin)
+  const { pathname, search, searchParams } = request.nextUrl
+  const signIn = pathname === '/admin/login'
+  if (hosted && !signIn && pathname !== '/admin' && !/^\/admin\/(?:studio|collections\/(?:pages|media)|globals\/website)(?:\/|$)/.test(pathname)) return
+  if (request.cookies.has('payload-token') && (hosted || !signIn)) return
+
+  const destination = signIn ? searchParams.get('redirect') : pathname + search
+  const session = new URL(local ? '/admin/local-session' : '/admin/test-session', origin)
   if (destination) session.searchParams.set('redirect', destination)
   return NextResponse.redirect(session, { headers: { 'Cache-Control': 'private, no-store' } })
 }

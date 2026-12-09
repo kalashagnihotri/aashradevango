@@ -130,3 +130,7 @@ A review of the hosted candidate found that the XML sitemap assumed a configured
 ### Section videos in Page Studio
 
 In a section’s **Media** panel, staff can attach an existing MP4 from the Media Library. The production renderer shows the video, its optional caption and its transcript in the draft canvas. Use Interaction mode to play it. Video choices require a transcript, and the existing approval workflow controls publication.
+
+### Hosted test Studio access
+
+The owner confirmed that the Vercel site is a test deployment and requested access without a password prompt. The configured Vercel test domain opens the Studio with a dedicated synthetic editor account. Visitors can edit shared drafts and open the actual website previews. Publication, staff accounts and private operational records require their existing staff permissions. The visual Preview deployment continues to use bundled content.

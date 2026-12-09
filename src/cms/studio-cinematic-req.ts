@@ -1,4 +1,5 @@
 import { APIError, type PayloadRequest } from 'payload'
+import { hostedTestStudioRequest } from './hosted-test-studio'
 import { lookupStudioAssets, resolveStudioConfig, studioAssetIDs, studioDraftFromSettings, StudioInputError } from './studio-cinematic-data'
 import type { StudioDraft } from './studio-cinematic-model'
 import { cleanCinematicGallery, cleanPage, validateTheme } from './validate'
@@ -8,7 +9,9 @@ export const studioHeaders = { 'Cache-Control':'private, no-store', 'X-Robots-Ta
 export async function studioBody(request:{headers:Headers;url?:string;body?:ReadableStream<Uint8Array>|null}, form = false) {
   const configured = process.env.APP_ORIGIN || request.url
   const origin = configured ? new URL(configured).origin : ''
-  if (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site') {
+  const requestOrigin = request.headers.get('origin')
+  const testOrigin = hostedTestStudioRequest(request.headers)?.origin
+  if (!requestOrigin || (requestOrigin !== origin && requestOrigin !== testOrigin) || request.headers.get('sec-fetch-site') === 'cross-site') {
     throw new APIError('Open this editor from the same website.',403)
   }
   const type = request.headers.get('content-type')?.split(';')[0].trim()

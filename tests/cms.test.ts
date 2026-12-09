@@ -7,9 +7,20 @@ import {execFileSync} from 'node:child_process'
 import test from 'node:test'
 import pg from 'pg'
 import {cleanPage,validateTheme} from '@/cms/validate'
+import {hostedTestStudioOrigin,hostedTestStudioRequest} from '@/cms/hosted-test-studio'
 import {defaultTheme} from '@/cms/types'
 import {siteMapSections} from '@/content/site-map'
 import {pages} from '@/content/pages'
+
+test('the hosted test Studio only issues a session on its configured Vercel test host',()=>{
+  const env={NODE_ENV:'production' as const,VERCEL_ENV:'production',AASHRAYALAYA_TEST_STUDIO_ORIGIN:'https://studio-test.vercel.app'}
+  assert.equal(hostedTestStudioRequest(new Headers({host:'studio-test.vercel.app'}),env)?.origin,env.AASHRAYALAYA_TEST_STUDIO_ORIGIN)
+  assert.equal(hostedTestStudioRequest(new Headers({host:'wrong.vercel.app'}),env),undefined)
+  assert.equal(hostedTestStudioRequest(new Headers({host:'studio-test.vercel.app',origin:'https://different.example'}),env),undefined)
+  assert.equal(hostedTestStudioOrigin({...env,VERCEL_ENV:'preview'}),undefined)
+  assert.equal(hostedTestStudioOrigin({...env,LOCAL_DEMO:'true'}),undefined)
+  assert.equal(hostedTestStudioOrigin({...env,AASHRAYALAYA_TEST_STUDIO_ORIGIN:'https://example.com'}),undefined)
+})
 
 test('the site directory lists every available page once and ignores stale links',()=>{
   const published = pages.filter(page=>page.path !== '/events')

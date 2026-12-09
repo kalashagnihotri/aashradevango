@@ -1,9 +1,11 @@
 import { APIError, type Access, type PayloadRequest } from 'payload'
+import { hostedTestStudioOrigin, isHostedTestEditor } from './hosted-test-studio'
 
 export const roles = ['admin','publisher','editor','operations','finance','observer'] as const
 type Role = typeof roles[number]
 export function hasRole(user: unknown, ...allowed: Role[]): boolean {
   if (!user || typeof user !== 'object' || !('role' in user)) return false
+  if (isHostedTestEditor(user) && (!hostedTestStudioOrigin() || user.role !== 'editor')) return false
   return allowed.includes(user.role as Role)
 }
 export const canEdit: Access = ({ req }) => hasRole(req.user, 'admin', 'publisher', 'editor')
