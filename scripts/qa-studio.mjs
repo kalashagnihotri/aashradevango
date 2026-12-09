@@ -359,6 +359,11 @@ async function checkPageVisibility(page, guest) {
   const catalog = location('/admin/studio/pages')
   const record = () => page.getByRole('listitem').filter({ has: page.getByText(path, { exact: true }) })
   const publiclyAvailable = async () => (await guest.request.get(location(path))).status()
+  const liveRevision = async () => {
+    await page.goto(location('/admin'), { waitUntil: 'networkidle' })
+    const label = await page.getByText(/^Live release \d+$/, { exact: true }).innerText()
+    return Number(label.split(' ').at(-1))
+  }
   const release = async (status) => {
     await page.goto(location('/admin'), { waitUntil: 'networkidle' })
     await page.getByRole('button', { name: 'Review saved draft' }).click()
@@ -374,17 +379,11 @@ async function checkPageVisibility(page, guest) {
   }
 
   assert.equal(await publiclyAvailable(), 200)
+  const previous = await liveRevision()
   await page.goto(catalog, { waitUntil: 'networkidle' })
   await record().getByRole('link').first().click()
   const editor = page.url()
   const pageUrl = location('/api/pages/' + encodeURIComponent(new URL(editor).searchParams.get('page')))
-  const head = location('/api/site-releases?sort=-revision&limit=1&select[revision]=true')
-  const liveRevision = async () => {
-    const response = await page.request.get(head)
-    assert.ok(response.ok())
-    return (await response.json()).docs[0].revision
-  }
-  const previous = await liveRevision()
   const visibility = page.getByRole('checkbox', { name: 'Hide from website' })
   const saved = page.getByText(/Saved · Revision/)
   const frame = page.frameLocator('iframe[title="Private website preview"]')
@@ -427,10 +426,10 @@ async function checkPageVisibility(page, guest) {
     await release('Shown')
     assert.match(await (await guest.request.get(location('/'))).text(), /href="\/admissions"/)
   } finally {
-    const response = await page.request.get(pageUrl)
-    assert.ok(response.ok())
-    const { hidden, revision } = await response.json()
     const headers = { Origin: origin.origin }
+    const response = await page.request.get(pageUrl, { headers })
+    assert.ok(response.ok(), `Reading the page fixture returned ${response.status()}`)
+    const { hidden, revision } = await response.json()
     if (hidden) assert.ok((await page.request.patch(pageUrl, { headers, data: { hidden: false, revision } })).ok())
     if (await publiclyAvailable() === 404) {
       const revision = await liveRevision()
